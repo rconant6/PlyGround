@@ -1,0 +1,91 @@
+// Step P7's tests. Exact strings: when the knitter changes the wording, change it here first.
+import Testing
+@testable import PlyCore
+
+@Suite("PatternWriter") struct PatternWriterTests {
+	// MARK: one row
+
+	@Test func ribOnRSReadsRightToLeftWithEdges() throws {
+		let rib = try Chart(rows: [[.knit, .purl]])
+		#expect(PatternWriter.row(0, of: rib, label: 1, edgeStitches: 3)
+			== "Row 1 (RS): k3, *p1, k1; rep from * to last 3 sts, k3.")
+	}
+
+	@Test func seedOnWSReadsLeftToRightAndSwaps() {
+		// Row 1 is [purl, knit]; on WS, purl is worked k and knit is worked p.
+		#expect(PatternWriter.row(1, of: .seed, label: 2, edgeStitches: 0)
+			== "Row 2 (WS): *k1, p1; rep from * to end.")
+	}
+
+	@Test func laceOnRS() throws {
+		let lace = try Chart(rows: [[.k2tog, .yo, .knit, .yo, .ssk]])
+		#expect(PatternWriter.row(0, of: lace, label: 1, edgeStitches: 0)
+			== "Row 1 (RS): *ssk, yo, k1, yo, k2tog; rep from * to end.")
+	}
+
+	@Test func laceOnWS() throws {
+		let lace = try Chart(rows: [[.k2tog, .yo, .knit, .yo, .ssk]])
+		#expect(PatternWriter.row(0, of: lace, label: 2, edgeStitches: 0)
+			== "Row 2 (WS): *p2tog, yo, p1, yo, ssp; rep from * to end.")
+	}
+
+	@Test func runsGroupNeighbors() throws {
+		let c = try Chart(rows: [[.yo, .yo, .k2tog, .k2tog, .knit, .knit, .knit]])
+		#expect(PatternWriter.row(0, of: c, label: 1, edgeStitches: 0)
+			== "Row 1 (RS): *k3, [k2tog] 2 times, [yo] 2 times; rep from * to end.")
+	}
+
+	@Test func noStitchIsSkippedAndJoinsRuns() throws {
+		let c = try Chart(rows: [[.knit, .noStitch, .knit, .purl]])
+		#expect(PatternWriter.row(0, of: c, label: 1, edgeStitches: 0)
+			== "Row 1 (RS): *p1, k2; rep from * to end.")
+	}
+
+	@Test func theLabelDecidesTheSide() throws {
+		let rib = try Chart(rows: [[.knit, .purl]])
+		#expect(PatternWriter.row(0, of: rib, label: 7, edgeStitches: 0).hasPrefix("Row 7 (RS): "))
+		#expect(PatternWriter.row(0, of: rib, label: 8, edgeStitches: 0).hasPrefix("Row 8 (WS): "))
+	}
+
+	@Test func runsFromCellsInReadingOrder() {
+		let runs = PatternWriter.runs(of: [.knit, .knit, .purl, .yo], on: .rs)
+		#expect(runs.map(\.text) == ["k2", "p1", "yo"])
+	}
+
+	// MARK: the whole pattern
+
+	static func plan(repeatsUp: Int, borderRows: Int) -> ScarfPlan {
+		ScarfPlan(
+			castOn: 12, repeatsAcross: 4, repeatsUp: repeatsUp, borderRows: borderRows,
+			chartHeight: 2, totalRows: 2 * repeatsUp + 2 * borderRows,
+			widthCm: 0, lengthCm: 0, meters: 0, skeins: 0
+		)
+	}
+
+	@Test func wholePatternWithBordersAndRepeats() {
+		var spec = ScarfSpec.standard
+		spec.edgeStitches = 2
+		let lines = PatternWriter.pattern(spec: spec, plan: Self.plan(repeatsUp: 3, borderRows: 2), chart: .seed)
+		#expect(lines == [
+			"Cast on 12 sts.",
+			"Rows 1–2: knit.",
+			"Row 3 (RS): k2, *p1, k1; rep from * to last 2 sts, k2.",
+			"Row 4 (WS): k2, *k1, p1; rep from * to last 2 sts, k2.",
+			"Repeat rows 3–4 2 more times.",
+			"Rows 9–10: knit.",
+			"Bind off all sts knitwise.",
+		])
+	}
+
+	@Test func wholePatternWithNoBordersAndOneRepeat() {
+		var spec = ScarfSpec.standard
+		spec.edgeStitches = 0
+		let lines = PatternWriter.pattern(spec: spec, plan: Self.plan(repeatsUp: 1, borderRows: 0), chart: .seed)
+		#expect(lines == [
+			"Cast on 12 sts.",
+			"Row 1 (RS): *p1, k1; rep from * to end.",
+			"Row 2 (WS): *k1, p1; rep from * to end.",
+			"Bind off all sts knitwise.",
+		])
+	}
+}

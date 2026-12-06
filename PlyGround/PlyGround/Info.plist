@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!--
+	The file types the app knows. Xcode merges this with the keys it generates from build settings.
+	Editing in the target's Info tab may drop these comments; the keys are what matter.
+
+	A type is declared once (a UTI: what it is, what it conforms to, its extension), then a
+	document type says what the app does with it (its role, and how strongly it claims it).
+-->
+<plist version="1.0">
+<dict>
+	<!-- What the app opens: .plyknit, its own type; Owner, so Finder opens these here -->
+	<key>CFBundleDocumentTypes</key>
+	<array>
+		<dict>
+			<key>CFBundleTypeName</key>
+			<string>PlyGround design</string>
+			<key>CFBundleTypeRole</key>
+			<string>Editor</string>
+			<key>LSHandlerRank</key>
+			<string>Owner</string>
+			<key>LSItemContentTypes</key>
+			<array>
+				<string>$(PRODUCT_BUNDLE_IDENTIFIER).plyknit</string>
+			</array>
+		</dict>
+	</array>
+
+	<!-- The type this app defines: a design, which is JSON, extension .plyknit.
+	     The identifier follows the bundle ID; Swift declares it with UTType(exportedAs:) to match. -->
+	<key>UTExportedTypeDeclarations</key>
+	<array>
+		<dict>
+			<key>UTTypeIdentifier</key>
+			<string>$(PRODUCT_BUNDLE_IDENTIFIER).plyknit</string>
+			<key>UTTypeDescription</key>
+			<string>PlyGround design</string>
+			<key>UTTypeConformsTo</key>
+			<array>
+				<string>public.json</string>
+				<string>public.content</string>
+			</array>
+			<key>UTTypeTagSpecification</key>
+			<dict>
+				<key>public.filename-extension</key>
+				<array>
+					<string>plyknit</string>
+				</array>
+			</dict>
+		</dict>
+	</array>
+</dict>
+</plist>

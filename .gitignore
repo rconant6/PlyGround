@@ -1,0 +1,34 @@
+# PlyGround: track only what it takes to clone, build and run.
+# Kept: PlyKit/ (package, sources, tests), PlyGround/ (Xcode project, shared
+# scheme, app sources, AppIcon.icon, Assets.xcassets), .env.zsh, this file.
+
+# Plans, notes and working files (local only)
+claude-docs/
+CLAUDE.md
+.claude/
+design/
+
+# Build output
+build/
+.build/
+DerivedData/
+*.xcarchive
+*.dSYM/
+*.dSYM.zip
+
+# SwiftPM local state (no remote dependencies yet, so no Package.resolved)
+.swiftpm/
+Package.resolved
+
+# Xcode per-user state
+xcuserdata/
+*.xcuserstate
+*.xcscmblueprint
+*.xccheckout
+
+# Editors and macOS
+.DS_Store
+.vscode/
+.idea/
+*.swp
+*~
