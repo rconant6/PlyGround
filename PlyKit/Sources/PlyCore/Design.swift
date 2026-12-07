@@ -1,6 +1,6 @@
 import Foundation
 
-// Design and Derived: one design, what it derives to, and its .plyknit file. Step P8.
+// Design: one design, derive() into a Derived, and its .plyknit file. Step P8.
 
 ///  One design: what the app edits, saves and undoes.
 ///  A value: copying it is a snapshot.
@@ -68,15 +68,8 @@ public struct Design: Hashable, Sendable {
   }
 }
 
-///  Everything the app shows, derived from a design
-public struct Derived: Equatable, Sendable {
-  public let plan: Result<ScarfPlan, DesignError>
-  public let issues: [ChartIssue]
-  public let pattern: [String]  // empty when the plan fails
-}
-
 ///  The .plyknit JSON shape.
-struct DesignFile: Codable {
+fileprivate struct DesignFile: Codable {
   var version: Int
   var spec: ScarfSpec
   var chart: Chart

@@ -5,7 +5,6 @@ public struct Gauge: Hashable, Codable, Sendable {
   public var stitchesPer10cm: Double
   public var rowsPer10cm: Double
 
-  public static let cmPerInch = 2.54
   public static let loopFactor = 6.0  // loop length ÷ stitch width: TODO: calibrate
   public static let yardageBuffer = 1.10  // +10% so a project doesn't run short
 

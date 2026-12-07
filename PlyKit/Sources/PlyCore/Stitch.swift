@@ -1,20 +1,4 @@
-// Stitch and Side: what each stitch consumes and produces, how it is worked on each side. Step P4.
-
-public enum Side: Hashable, Sendable {
-  case rs, ws
-
-  // flat: row 0 from the cast-on is RS, then they alternate
-  public init(row: Int) {
-    self = row.isMultiple(of: 2) ? .rs : .ws
-  }
-
-  public var label: String {
-    switch self {
-    case .rs: "RS"
-    case .ws: "WS"
-    }
-  }
-}
+// Stitch: what each stitch consumes and produces, how it is worked on each side, its chart symbol. Step P4.
 
 public enum Stitch: String, CaseIterable, Codable, Sendable {
   case knit, purl, yo, k2tog, ssk, noStitch
