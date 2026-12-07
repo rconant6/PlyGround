@@ -8,6 +8,7 @@
 #   build      core, then app
 #   apptest    the app's unit tests             apptest-ui: the UI tests too
 #   xc         open the project in Xcode, when you do want it
+#   lsp        point Helix (sourcekit-lsp) at the app: writes buildServer.json, then builds
 #   clean      remove PlyKit/.build and build/
 
 PLYGROUND_ROOT=${${(%):-%x}:A:h}
@@ -26,6 +27,7 @@ _pg_run()     { _pg_app && { pkill -x PlyGround 2>/dev/null; open "$_pg_app_path
 _pg_build()   { _pg_core && _pg_app }
 _pg_apptest() { xcodebuild "${_pg_xcode[@]}" test -only-testing:PlyGroundTests -quiet "$@" }
 _pg_uitest()  { xcodebuild "${_pg_xcode[@]}" test -quiet "$@" }
+_pg_lsp()     { ( cd "$PLYGROUND_ROOT" && xcode-build-server config -project PlyGround/PlyGround.xcodeproj -scheme PlyGround --build_root "$PLYGROUND_ROOT/build/DerivedData" >/dev/null ) && { _pg_app; print 'lsp: ready (in Helix, :lsp-restart)' } }
 _pg_clean()   { rm -rf "$PLYGROUND_ROOT/PlyKit/.build" "$PLYGROUND_ROOT/build" && print cleaned }
 
 # Aliases, not functions named test/run: an alias only touches what you type,
@@ -38,4 +40,5 @@ alias build='_pg_build'
 alias apptest='_pg_apptest'
 alias apptest-ui='_pg_uitest'
 alias xc='open "$PLYGROUND_ROOT/PlyGround/PlyGround.xcodeproj"'
+alias lsp='_pg_lsp'
 alias clean='_pg_clean'

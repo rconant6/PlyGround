@@ -10,7 +10,7 @@ import Testing
 	}
 
 	@Test func swatchOver4InchesScalesTo10cm() throws {
-		let fourInches = 4 * Gauge.cmPerInch // 10.16 cm
+		let fourInches = 4 * Measure.cmPerInch // 10.16 cm
 		let g = try Gauge(swatchStitches: 18, swatchRows: 24, widthCm: fourInches, heightCm: fourInches)
 		#expect(close(g.stitchesPer10cm, 17.72))
 		#expect(close(g.rowsPer10cm, 23.62))

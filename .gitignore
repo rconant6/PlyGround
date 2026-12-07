@@ -32,3 +32,7 @@ xcuserdata/
 .idea/
 *.swp
 *~
+
+# Editor build server (xcode-build-server, machine-specific paths)
+buildServer.json
+.compile

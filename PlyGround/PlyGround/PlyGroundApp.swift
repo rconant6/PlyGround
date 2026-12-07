@@ -9,11 +9,11 @@ import SwiftUI
 
 @main
 struct PlyGroundApp: App {
-    var body: some Scene {
-        DocumentGroup { document in
-            ContentView(document: document)
-        } makeDocument: { configuration, context in
-            PlyGroundDocument()
-        }
+  var body: some Scene {
+    DocumentGroup { document in
+      ContentView(document: document)
+    } makeDocument: { _, _ in
+      KnitDocument()
     }
+  }
 }
