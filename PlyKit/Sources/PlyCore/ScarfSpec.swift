@@ -12,8 +12,9 @@ public struct ScarfSpec: Hashable, Codable, Sendable {
 
   private static let okWidth = 5.0...300
   private static let okLength = 5.0...400
-  private static let okEdgeStitches = 0...20
-  private static let okBorderRidges = 0...50
+  /// Public so a form's steppers use the same limits validate() checks.
+  public static let okEdgeStitches = 0...20
+  public static let okBorderRidges = 0...50
 
   public init(
     widthCm: Double = 20, lengthCm: Double = 150, edgeStitches: Int = 3,

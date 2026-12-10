@@ -5,6 +5,19 @@ struct PatternView: View {
   let lines: [String]
 
   var body: some View {
-    ContentUnavailableView("Pattern", systemImage: "text.alignleft", description: Text("A8"))
+    VStack {
+      List {
+        ForEach(lines.enumerated(), id: \.offset) { _, line in
+          Text(line).monospaced()
+        }
+      }.textSelection(.enabled)
+      Button("Copy pattern") {
+        // A pasteboard must be cleared before writing, or setData is refused.
+        NSPasteboard.general.clearContents()
+        NSPasteboard.general.setData(
+          lines.joined(separator: "\n").data(using: .utf8),
+          forType: .string)
+      }
+    }
   }
 }
