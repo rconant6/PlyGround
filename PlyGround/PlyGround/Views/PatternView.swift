@@ -18,6 +18,7 @@ struct PatternView: View {
           lines.joined(separator: "\n").data(using: .utf8),
           forType: .string)
       }
+      .padding(.bottom, 12)  // off the window's bottom edge
     }
   }
 }

@@ -10,29 +10,30 @@ import SwiftUI
 
 // MARK: View
 
-/// The window: setup on the left; chart on top, schematic and pattern below.
+/// The window: the chart fills the centre. On the left, a collapsible sidebar with the scarf's
+/// shape over the written pattern; on the right, the setup form as a collapsible inspector.
 struct ContentView: View {
   @Bindable var document: KnitDocument
 
   @AppStorage("units") private var units: Units = .metric
+  /// Per window, and restored with it.
+  @SceneStorage("showSetup") private var showSetup = true
 
   var body: some View {
-    HSplitView {
-      SetupForm(document: document, units: units)
-        .frame(minWidth: 260, idealWidth: 300, maxWidth: 400)
-
+    NavigationSplitView {
       VSplitView {
-        ChartEditor(document: document)
-          .frame(minHeight: 240)
-
-        HSplitView {
-          SchematicView(spec: document.design.spec, plan: document.derived.plan, units: units)
-            .frame(minWidth: 240)
-          PatternView(lines: document.derived.pattern)
-            .frame(minWidth: 280)
-        }
-        .frame(minHeight: 200)
+        SchematicView(spec: document.design.spec, plan: document.derived.plan, units: units)
+          .frame(minHeight: 220, idealHeight: 300)
+        PatternView(lines: document.derived.pattern)
+          .frame(minHeight: 200)
       }
+      .navigationSplitViewColumnWidth(min: 300, ideal: 380, max: 560)
+    } detail: {
+      ChartEditor(document: document)
+        .inspector(isPresented: $showSetup) {
+          SetupForm(document: document, units: units)
+            .inspectorColumnWidth(min: 260, ideal: 300, max: 400)
+        }
     }
     .toolbar {
       ToolbarItem {
@@ -40,6 +41,14 @@ struct ContentView: View {
           ForEach(Units.allCases, id: \.self) { Text($0.lengthLabel) }
         }
         .pickerStyle(.segmented)
+      }
+      ToolbarItem {
+        Button {
+          showSetup.toggle()
+        } label: {
+          Label("Setup", systemImage: "sidebar.trailing")
+        }
+        .help(showSetup ? "Hide setup" : "Show setup")
       }
     }
   }

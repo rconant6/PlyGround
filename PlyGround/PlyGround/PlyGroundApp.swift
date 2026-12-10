@@ -18,5 +18,9 @@ struct PlyGroundApp: App {
     } makeDocument: { _, _ in
       KnitDocument()
     }
+    // A new window opens big enough for the sidebar, a full chart and readable pattern lines:
+    // fits a 14" MacBook Pro's default 1512 × 982 pt screen, and is a comfortable start on a monitor.
+    // macOS remembers each window's size after the user changes it.
+    .defaultSize(width: 1440, height: 900)
   }
 }

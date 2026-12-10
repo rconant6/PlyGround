@@ -18,12 +18,6 @@ struct ChartEditor: View {
 
   var body: some View {
     VStack(alignment: .leading) {
-      HStack {
-        StitchPalette(brush: $brush)
-        Spacer()
-        Stepper("Width \(shown.width)", value: widthBinding, in: Chart.sides)
-        Stepper("Height \(shown.height)", value: heightBinding, in: Chart.sides)
-      }
       ScrollView([.horizontal, .vertical]) {
         Canvas { ctx, _ in draw(&ctx, chart: shown, issues: shown.issues()) }
           .frame(width: canvasSize(shown).width, height: canvasSize(shown).height)
@@ -36,6 +30,13 @@ struct ChartEditor: View {
         Text("Charts for flat knitting need an even number of rows.")
           .font(.caption)
           .foregroundColor(.red)
+      }
+      // One tool bar along the bottom: the brush on the left, the chart's size on the right.
+      HStack {
+        StitchPalette(brush: $brush)
+        Spacer()
+        Stepper("Width \(shown.width)", value: widthBinding, in: Chart.sides)
+        Stepper("Height \(shown.height)", value: heightBinding, in: Chart.sides)
       }
     }
     .padding()
@@ -247,37 +248,60 @@ struct ChartEditor: View {
   }  // chart coords: row 0 bottom, col 0 left
 }
 
+/// A tool strip: one labeled swatch per stitch, the current brush highlighted.
 private struct StitchPalette: View {
   @Binding var brush: Stitch
 
   var body: some View {
-    HStack(spacing: 4) {
+    HStack(spacing: 2) {
       ForEach(Stitch.allCases, id: \.self) { stitch in
+        let picked = stitch == brush
         Button {
           brush = stitch
         } label: {
-          ZStack {
-            Rectangle().fill(stitch.cellFill)
-            Text(stitch.symbol)
-              .foregroundStyle(.black)
+          VStack(spacing: 3) {
+            // The swatch looks exactly like a chart cell.
+            ZStack {
+              Rectangle().fill(stitch.cellFill)
+              Text(stitch.symbol).foregroundStyle(.black)
+            }
+            .frame(width: 22, height: 22)
+            .overlay { Rectangle().strokeBorder(.black.opacity(0.3), lineWidth: 0.5) }
+
+            Text(stitch.paletteLabel)
+              .font(.caption2.monospaced())
+              .foregroundStyle(picked ? .primary : .secondary)
           }
-          .frame(width: 24, height: 24)
-          .overlay {
-            Rectangle().strokeBorder(
-              stitch == brush ? Color.accentColor : Color.secondary,
-              lineWidth: stitch == brush ? 2 : 0.5)
+          .frame(minWidth: 40)
+          .padding(.vertical, 4)
+          .padding(.horizontal, 4)
+          .background {
+            RoundedRectangle(cornerRadius: 6)
+              .fill(picked ? Color.accentColor.opacity(0.25) : .clear)
           }
+          .contentShape(Rectangle())  // the whole tile is clickable, not just the swatch and text
         }
         .buttonStyle(.plain)
-        .help(stitch.name)
+        // No keyboard focus ring: the tinted tile already shows the brush, and the ring
+        // stayed on whichever tile had focus, so the two could disagree.
+        .focusEffectDisabled()
+        .help(stitch.name)  // tooltip: "Knit two together"
       }
     }
+    .padding(3)
+    .background(RoundedRectangle(cornerRadius: 8).fill(.quaternary))
   }
 }
 
 extension Stitch {
   fileprivate var cellFill: Color {
     return self == .noStitch ? Color.gray.opacity(0.45) : Color.white
+  }
+
+  /// The palette's short name: the stitch's right-side abbreviation, as a chart key lists it
+  /// (k, p, yo, k2tog, ssk). No stitch has no abbreviation, since it isn't worked.
+  fileprivate var paletteLabel: String {
+    self == .noStitch ? "no st" : abbreviation(on: .rs)
   }
 }
 

@@ -1,5 +1,6 @@
 // SchematicView: the scarf's shape, dimensions and numbers. Step A7.
 //
+// Drawn lengthwise (cast-on at the left), with its numbers under it, for the left sidebar.
 // Draws the scarf as it will really come out (the plan's size, after rounding to whole chart
 // repeats), with the garter border shaded, and grey "asked" sizes when rounding moved them.
 // All unit conversion goes through PlyCore's Units.
@@ -15,18 +16,19 @@ struct SchematicView: View {
   /// the gap between asked and knitted size isn't worth pointing out.
   private static let showTargetOver = 0.5  // cm
   private static let pad: CGFloat = 16
-  /// Space right of the shape (length label) and below it (width label).
-  private static let labelRoom = CGSize(width: 110, height: 44)
+  /// Space right of the shape (width label) and below it (length label).
+  private static let labelRoom = CGSize(width: 90, height: 40)
   private static let tick: CGFloat = 5
 
   var body: some View {
     switch plan {
     case .success(let plan):
-      VStack(spacing: 12) {
+      VStack(alignment: .leading, spacing: 12) {
         Canvas { ctx, size in
           drawShape(&ctx, size: size, plan: plan)
         }
         numbers(plan)
+          .fixedSize()
       }
       .padding()
     case .failure(let error):
@@ -42,11 +44,12 @@ struct SchematicView: View {
     let room = CGSize(
       width: max(1, size.width - 2 * Self.pad - Self.labelRoom.width),
       height: max(1, size.height - 2 * Self.pad - Self.labelRoom.height))
+    // Lengthwise: length runs across (x), width runs down (y).
     // points per cm, the same on both axes so the shape keeps its real proportions
-    let scale = min(room.width / plan.widthCm, room.height / plan.lengthCm)
-    let w = plan.widthCm * scale
-    let h = plan.lengthCm * scale
-    return CGRect(x: Self.pad + (room.width - w) / 2, y: Self.pad, width: w, height: h)
+    let scale = min(room.width / plan.lengthCm, room.height / plan.widthCm)
+    let w = plan.lengthCm * scale
+    let h = plan.widthCm * scale
+    return CGRect(x: Self.pad, y: Self.pad + (room.height - h) / 2, width: w, height: h)
   }
 
   private func drawShape(_ ctx: inout GraphicsContext, size: CGSize, plan: ScarfPlan) {
@@ -54,28 +57,29 @@ struct SchematicView: View {
     ctx.fill(Path(r), with: .color(.accentColor.opacity(0.12)))
 
     // Garter bands as fractions of the whole, from the same counts the pattern uses:
-    // borderRows of totalRows at each end, edgeStitches of castOn at each side.
-    let border = r.height * CGFloat(plan.borderRows) / CGFloat(plan.totalRows)
-    let edge = r.width * CGFloat(spec.edgeStitches) / CGFloat(plan.castOn)
+    // borderRows of totalRows at each end (left and right, since rows run across),
+    // edgeStitches of castOn along each side (top and bottom).
+    let border = r.width * CGFloat(plan.borderRows) / CGFloat(plan.totalRows)
+    let edge = r.height * CGFloat(spec.edgeStitches) / CGFloat(plan.castOn)
     let garter = GraphicsContext.Shading.color(.accentColor.opacity(0.28))
-    ctx.fill(Path(CGRect(x: r.minX, y: r.minY, width: r.width, height: border)), with: garter)
-    ctx.fill(Path(CGRect(x: r.minX, y: r.maxY - border, width: r.width, height: border)), with: garter)
-    ctx.fill(Path(CGRect(x: r.minX, y: r.minY + border, width: edge, height: r.height - 2 * border)), with: garter)
-    ctx.fill(Path(CGRect(x: r.maxX - edge, y: r.minY + border, width: edge, height: r.height - 2 * border)), with: garter)
+    ctx.fill(Path(CGRect(x: r.minX, y: r.minY, width: border, height: r.height)), with: garter)
+    ctx.fill(Path(CGRect(x: r.maxX - border, y: r.minY, width: border, height: r.height)), with: garter)
+    ctx.fill(Path(CGRect(x: r.minX + border, y: r.minY, width: r.width - 2 * border, height: edge)), with: garter)
+    ctx.fill(Path(CGRect(x: r.minX + border, y: r.maxY - edge, width: r.width - 2 * border, height: edge)), with: garter)
     ctx.stroke(Path(r), with: .color(.primary.opacity(0.6)), lineWidth: 1)
 
-    // Width: a line under the shape, its label below the middle.
+    // Length: a line under the shape, its label below the middle.
     let y = r.maxY + 10
     ctx.stroke(dimensionLine(from: CGPoint(x: r.minX, y: y), to: CGPoint(x: r.maxX, y: y)),
                with: .color(.secondary), lineWidth: 1)
-    ctx.draw(dimension(plan.widthCm, target: spec.widthCm),
+    ctx.draw(dimension(plan.lengthCm, target: spec.lengthCm),
              at: CGPoint(x: r.midX, y: y + 4), anchor: .top)
 
-    // Length: a line right of the shape, its label beside the middle.
+    // Width: a line right of the shape, its label beside the middle.
     let x = r.maxX + 10
     ctx.stroke(dimensionLine(from: CGPoint(x: x, y: r.minY), to: CGPoint(x: x, y: r.maxY)),
                with: .color(.secondary), lineWidth: 1)
-    ctx.draw(dimension(plan.lengthCm, target: spec.lengthCm),
+    ctx.draw(dimension(plan.widthCm, target: spec.widthCm),
              at: CGPoint(x: x + 6, y: r.midY), anchor: .leading)
   }
 
@@ -129,5 +133,5 @@ struct SchematicView: View {
 #Preview {
   let design = Design()
   SchematicView(spec: design.spec, plan: design.derive().plan, units: .metric)
-    .frame(width: 360, height: 520)
+    .frame(width: 380, height: 320)
 }
