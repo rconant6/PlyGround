@@ -1,4 +1,5 @@
-// PatternWriter: chart rows and the whole pattern as written instructions. Step P7.
+// PatternWriter: chart rows as written instructions, shared by every template. Step P7.
+// Each template's whole pattern is an extension in its own folder: Templates/<Name>/PatternWriter+<Name>.swift.
 
 ///  Charts and plans as written instructions
 ///  TODO: update working for knitter preference
@@ -29,26 +30,6 @@ public enum PatternWriter {
     return e > 0
       ? "\(head) k\(e), *\(body); rep from * to last \(e) sts, k\(e)."
       : "\(head) *\(body); rep from * to end."
-  }
-
-  /// The whole scarf, line by line: cast on, border, the chart rows once,
-  /// the repeat, border, bind off. Rows are numbered from 1.
-  public static func scarf(spec: ScarfSpec, plan: ScarfPlan, chart: Chart) -> [String] {
-    let b = plan.borderRows
-    let h = plan.chartHeight
-    var lines = ["Cast on \(plan.castOn) sts."]
-
-    if b > 0 { lines.append("Rows 1–\(b): knit.") }  // en dash
-    for r in 0..<h {
-      lines.append(row(r, of: chart, label: b + r + 1, edgeStitches: spec.edgeStitches))
-    }
-    if plan.repeatsUp > 1 {
-      lines.append("Repeat rows \(b + 1)–\(b + h) \(plan.repeatsUp - 1) more times.")
-    }
-    if b > 0 { lines.append("Rows \(b + h * plan.repeatsUp + 1)–\(plan.totalRows): knit.") }
-
-    lines.append("Bind off all sts knitwise.")
-    return lines
   }
 
   static func runs(of cells: [Stitch], on side: Side) -> [Run] {
