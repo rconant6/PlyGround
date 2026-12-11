@@ -62,10 +62,19 @@ import Testing
 		)
 	}
 
+	/// M2 (G3) renames PatternWriter.pattern to PatternWriter.scarf.
+	static func whole(spec: ScarfSpec, plan: ScarfPlan, chart: Chart) -> [String] {
+		#if M2_G
+		PatternWriter.scarf(spec: spec, plan: plan, chart: chart)
+		#else
+		PatternWriter.pattern(spec: spec, plan: plan, chart: chart)
+		#endif
+	}
+
 	@Test func wholePatternWithBordersAndRepeats() {
 		var spec = ScarfSpec.standard
 		spec.edgeStitches = 2
-		let lines = PatternWriter.pattern(spec: spec, plan: Self.plan(repeatsUp: 3, borderRows: 2), chart: .seed)
+		let lines = Self.whole(spec: spec, plan: Self.plan(repeatsUp: 3, borderRows: 2), chart: .seed)
 		#expect(lines == [
 			"Cast on 12 sts.",
 			"Rows 1–2: knit.",
@@ -80,7 +89,7 @@ import Testing
 	@Test func wholePatternWithNoBordersAndOneRepeat() {
 		var spec = ScarfSpec.standard
 		spec.edgeStitches = 0
-		let lines = PatternWriter.pattern(spec: spec, plan: Self.plan(repeatsUp: 1, borderRows: 0), chart: .seed)
+		let lines = Self.whole(spec: spec, plan: Self.plan(repeatsUp: 1, borderRows: 0), chart: .seed)
 		#expect(lines == [
 			"Cast on 12 sts.",
 			"Row 1 (RS): *p1, k1; rep from * to end.",

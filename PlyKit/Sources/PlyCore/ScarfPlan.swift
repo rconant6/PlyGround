@@ -18,6 +18,10 @@ public struct ScarfPlan: Hashable, Sendable {
   public let meters: Double
   public let skeins: Int
 
+  public var stitchesMade: Int {
+    castOn * totalRows
+  }
+
   /// 'r' counts from the cast-on, from 0.
   public func row(at r: Int) -> Row {
     let bodyEnd = borderRows + repeatsUp * chartHeight

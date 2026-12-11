@@ -12,7 +12,7 @@ import PackageDescription
 // After M2: delete this list, the flags in the tests, and their #else branches.
 let m2Steps: [String] = [
 	"M2_G1",  // ClosedRange+Require, Yarn
-	// "M2_G",   // Materials, Construction, ScarfSpec, Chart, Template, Plan, Derived, PatternWriter, Design v2
+	"M2_G",      // Materials, Construction, ScarfSpec, Chart, Template, Plan, Derived, PatternWriter, Design v2
 	// "M2_R1",  // DesignError.invalidShaping, Rib, EvenSpread
 	// "M2_R2",  // RoundSizing, CowlSpec, CowlPlan
 	// "M2_R3",  // HatSpec, HatPlan

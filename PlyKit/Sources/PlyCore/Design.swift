@@ -1,43 +1,53 @@
 import Foundation
 
-// Design: one design, derive() into a Derived, and its .plyknit file. Step P8.
+// Design: one design, derive() into a Derived, and its .plyknit file. Step P8, rewritten in G4 (file version 2).
 
 ///  One design: what the app edits, saves and undoes.
 ///  A value: copying it is a snapshot.
 public struct Design: Hashable, Sendable {
-  public static let fileVersion = 1
+  /// v1 (M1): a ScarfSpec that held gauge and yarn. v2 (M2): materials and template split apart.
+  public static let fileVersion = 2
 
-  public var spec: ScarfSpec
+  public var materials: Materials
+  public var template: Template
   public var chart: Chart
 
-  public init(spec: ScarfSpec = .standard, chart: Chart = .seed) {
-    self.spec = spec
+  public init(
+    materials: Materials = .standard,
+    template: Template = .standard(.scarf),
+    chart: Chart = .seed
+  ) {
+    self.materials = materials
+    self.template = template
     self.chart = chart
   }
+
+  /// Reads the header first, then decodes the shape that version wrote. A v1 file migrates to v2 in memory.
   public init(fileData: Data) throws(DesignError) {
-    let decoder = JSONDecoder()
-
-    let version: Int
-    do {
-      version = try decoder.decode(FileHeader.self, from: fileData).version
-    } catch {
-      throw .unreadable
-    }
-
+    let version = try decode(FileHeader.self, from: fileData).version
     guard version <= Self.fileVersion else { throw .unsupportedVersion(version) }
-    guard version >= 1 else { throw .unreadable }
 
-    let file: DesignFile
-    do {
-      file = try decoder.decode(DesignFile.self, from: fileData)
-    } catch {
+    switch version {
+    case 1:
+      let v1 = try decode(DesignFileV1.self, from: fileData)
+      self.init(
+        materials: Materials(gauge: v1.spec.gauge, yarn: v1.spec.yarn),
+        template: .scarf(
+          spec: ScarfSpec(
+            widthCm: v1.spec.widthCm, lengthCm: v1.spec.lengthCm,
+            edgeStitches: v1.spec.edgeStitches, borderRidges: v1.spec.borderRidges)),
+        chart: v1.chart)
+    case 2:
+      let file = try decode(DesignFile.self, from: fileData)
+      self.init(materials: file.materials, template: file.template, chart: file.chart)
+    default:  // 0 or negative: no PlyKit ever wrote it
       throw .unreadable
     }
 
-    self.init(spec: file.spec, chart: file.chart)
     try validate()
   }
 
+  /// Always writes the current version, so saving an opened v1 file upgrades it to v2.
   public func fileData() throws(DesignError) -> Data {
     try validate()
 
@@ -45,34 +55,55 @@ public struct Design: Hashable, Sendable {
     encoder.outputFormatting = [.prettyPrinted, .sortedKeys]
 
     do {
-      return try encoder.encode(DesignFile(version: Self.fileVersion, spec: spec, chart: chart))
+      return try encoder.encode(
+        DesignFile(version: Self.fileVersion, materials: materials, template: template, chart: chart))
     } catch {
       throw .unreadable
     }
   }
 
   public func validate() throws(DesignError) {
-    try spec.validate()
+    try materials.validate()
+    try template.validate()
     try chart.validate()
   }
 
   public func derive() -> Derived {
-    let plan = Result { () throws(DesignError) in try spec.plan(body: chart) }
+    template.derive(chart: chart, materials: materials)
+  }
+}
 
-    let pattern: [String] =
-      switch plan {
-      case .success(let p): PatternWriter.pattern(spec: spec, plan: p, chart: chart)
-      case .failure: []
-      }
-    return Derived(plan: plan, issues: chart.issues(), pattern: pattern)
+/// JSON decode with every failure mapped to `.unreadable`: a file that doesn't parse isn't a design.
+fileprivate func decode<T: Decodable>(_ type: T.Type, from data: Data) throws(DesignError) -> T {
+  do {
+    return try JSONDecoder().decode(type, from: data)
+  } catch {
+    throw .unreadable
   }
 }
 
 ///  The .plyknit JSON shape.
+// v2: what fileData() writes
 fileprivate struct DesignFile: Codable {
   var version: Int
-  var spec: ScarfSpec
+  var materials: Materials
+  var template: Template
   var chart: Chart
+}
+
+// v1: read only, never written. Frozen: a v1 file must always decode as M1 wrote it,
+// even if ScarfSpec changes again, so these don't reuse ScarfSpec.
+fileprivate struct DesignFileV1: Decodable {
+  var spec: ScarfSpecV1
+  var chart: Chart
+}
+
+// v1's scarf, which still held gauge and yarn
+fileprivate struct ScarfSpecV1: Decodable {
+  var widthCm, lengthCm: Double
+  var edgeStitches, borderRidges: Int
+  var gauge: Gauge
+  var yarn: Yarn
 }
 
 private struct FileHeader: Decodable { var version: Int }

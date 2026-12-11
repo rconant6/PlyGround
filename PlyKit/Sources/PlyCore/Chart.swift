@@ -71,10 +71,38 @@ public struct Chart: Hashable, Codable, Sendable {
   }
 
   /// Odd height, then unbalanced rows, then mismatches, each bottom to top.
+  /// TODO: REMOVE and end of M2
   public func issues() -> [ChartIssue] {
     var found: [ChartIssue] = []
     if !height.isMultiple(of: 2) {
       found.append(ChartIssue(row: 0, kind: .oddHeight, delta: 0))
+    }
+
+    let used = (0..<height).map { consumed(inRow: $0) }
+    let made = (0..<height).map { produced(inRow: $0) }
+
+    for r in 0..<height where made[r] != used[r] {
+      found.append(ChartIssue(row: r, kind: .unbalanced, delta: made[r] - used[r]))
+    }
+
+    // The repeat stacks, so row 0 sits on the top row.
+    // Skip rows next to an unbalanced one so one mistake isn't reported twice.
+    for r in 0..<height {
+      let below = r == 0 ? height - 1 : r - 1
+      guard made[r] == used[r], made[below] == used[below] else { continue }
+      if used[r] != made[below] {
+        found.append(ChartIssue(row: r, kind: .mismatch, delta: used[r] - made[below]))
+      }
+    }
+    return found
+  }
+
+  public func issues(for construction: Construction) -> [ChartIssue] {
+    var found: [ChartIssue] = []
+    if construction == .flat {
+      if !height.isMultiple(of: 2) {
+        found.append(ChartIssue(row: 0, kind: .oddHeight, delta: 0))
+      }
     }
 
     let used = (0..<height).map { consumed(inRow: $0) }

@@ -18,7 +18,8 @@ public enum PatternWriter {
 
   /// One chart row as written. `label` is the 1-based row number the knitter sees,
   /// and it decides the side: odd labels are RS.
-  public static func row(_ r: Int, of chart: Chart, label: Int, edgeStitches e: Int) -> String {
+  public static func row(_ r: Int, of chart: Chart, label: Int,
+  edgeStitches e: Int, construction: Construction = .flat) -> String {
     let side = Side(row: label - 1)
     // RS reads right to left. `reversed()` is a lazy view, so wrap it in Array to get [Stitch].
     let cells = side == .rs ? Array(chart.row(r).reversed()) : Array(chart.row(r))
@@ -32,7 +33,7 @@ public enum PatternWriter {
 
   /// The whole scarf, line by line: cast on, border, the chart rows once,
   /// the repeat, border, bind off. Rows are numbered from 1.
-  public static func pattern(spec: ScarfSpec, plan: ScarfPlan, chart: Chart) -> [String] {
+  public static func scarf(spec: ScarfSpec, plan: ScarfPlan, chart: Chart) -> [String] {
     let b = plan.borderRows
     let h = plan.chartHeight
     var lines = ["Cast on \(plan.castOn) sts."]
