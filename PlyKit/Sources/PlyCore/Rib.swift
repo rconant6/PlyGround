@@ -1,0 +1,25 @@
+//
+//  Rib.swift
+//  PlyKit
+//
+//  Created by Randy Conant on 12/10/26.
+//
+
+/// A rib: knit k, purl p, repeated. k2, p2 is the classic hat brim (stretchy, grips the head).
+public struct Rib: Hashable, Codable, Sendable {
+	public var knit: Int
+	public var purl: Int
+
+	public static let k2p2 = Rib(knit: 2, purl: 2)
+
+	/// Each count, knit and purl alike. Wider ribs stop pulling in, so they stop behaving like rib (to confirm).
+	static let okCount = 1...4
+
+	public var repeatWidth: Int { knit + purl } // castOn must be multiple of this
+	
+	public func validate() throws(DesignError) {
+		// Each count on its own: the sum would pass k0 p2 (no knit column) and refuse k2 p4.
+		try Self.okCount.require(knit, or: .invalidSize)
+		try Self.okCount.require(purl, or: .invalidSize)
+	}
+}

@@ -13,7 +13,7 @@ import PackageDescription
 let m2Steps: [String] = [
 	"M2_G1",  // ClosedRange+Require, Yarn
 	"M2_G",      // Materials, Construction, ScarfSpec, Chart, Template, Plan, Derived, PatternWriter, Design v2
-	// "M2_R1",  // DesignError.invalidShaping, Rib, EvenSpread
+	"M2_R1",  // DesignError.invalidShaping, Rib, EvenSpread
 	// "M2_R2",  // RoundSizing, CowlSpec, CowlPlan
 	// "M2_R3",  // HatSpec, HatPlan
 	// "M2_R4",  // PatternWriter+Round
