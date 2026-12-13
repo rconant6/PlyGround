@@ -1,4 +1,4 @@
-// ChartEditor: palette, Canvas grid, drag to paint. Step A6 (stub: the layout builds; fill in from the stage page).
+// ChartEditor: palette, Canvas grid, drag to paint. Issues and row numbers follow the template's construction.
 import PlyCore
 import SwiftUI
 
@@ -19,14 +19,15 @@ struct ChartEditor: View {
   var body: some View {
     VStack(alignment: .leading) {
       ScrollView([.horizontal, .vertical]) {
-        Canvas { ctx, _ in draw(&ctx, chart: shown, issues: shown.issues()) }
+        Canvas { ctx, _ in draw(&ctx, chart: shown, issues: shown.issues(for: construction)) }
           .frame(width: canvasSize(shown).width, height: canvasSize(shown).height)
           .gesture(
             DragGesture(minimumDistance: 0, coordinateSpace: .local)
               .onChanged { paint(at: $0.location) }
               .onEnded { _ in commitDraft() })
       }
-      if shown.issues().enumerated().contains(where: { $0.element.kind == .oddHeight }) {
+      // Only flat charts can have an odd height issue: in the round every row is RS.
+      if shown.issues(for: construction).contains(where: { $0.kind == .oddHeight }) {
         Text("Charts for flat knitting need an even number of rows.")
           .font(.caption)
           .foregroundColor(.red)
@@ -44,6 +45,10 @@ struct ChartEditor: View {
 
   private var shown: Chart {
     draft ?? document.design.chart
+  }
+  /// Flat or round, from the template: decides which issues apply and where row numbers go.
+  private var construction: Construction {
+    document.design.template.construction
   }
   private var gridOrigin: CGPoint {
     return CGPoint(x: Self.badge + Self.numbers, y: 0)
@@ -208,11 +213,13 @@ struct ChartEditor: View {
       ctx.stroke(line, with: heavy ? thick : thin, lineWidth: heavy ? 1 : 0.5)
     }
   }
+  /// Row numbers on the side the row starts: RS rows at the right, WS rows at the left.
+  /// In the round every row is RS, so every number is on the right, where every round starts.
   private func drawNumber(_ ctx: inout GraphicsContext, chart: Chart) {
     for r in 0..<chart.height {
       let y = cellRect(Cell(col: 0, row: r), in: chart).midY
       let x =
-        Side(row: r) == .rs
+        construction.side(ofRow: r) == .rs
         ? gridEnd(chart) + Self.numbers / 2
         : Self.badge + Self.numbers / 2
       ctx.draw(label("\(r + 1)"), at: CGPoint(x: x, y: y), anchor: .center)
