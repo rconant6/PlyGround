@@ -1,5 +1,4 @@
 // Step R3's tests (M2): the hat and its wedge crown. The worked example is on the M2 page, R3.
-#if M2_R3
 import Testing
 @testable import PlyCore
 
@@ -142,4 +141,3 @@ import Testing
 		#expect(String(decoding: data, as: UTF8.self).contains("\"hat\" : {\n      \"spec\" : {"))
 	}
 }
-#endif

@@ -1,4 +1,4 @@
-// PatternView: the written pattern. Step A8 (stub: the layout builds; fill in from the stage page).
+// PatternView: the written pattern, one line per row, with a button that copies it all.
 import SwiftUI
 
 struct PatternView: View {

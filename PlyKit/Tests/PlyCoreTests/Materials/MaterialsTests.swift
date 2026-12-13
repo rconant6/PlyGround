@@ -1,5 +1,4 @@
 // Step G2's tests (M2): Materials, Construction, and the chart checks per construction.
-#if M2_G
 import Foundation
 import Testing
 @testable import PlyCore
@@ -61,11 +60,4 @@ import Testing
 			ChartIssue(row: 1, kind: .mismatch, delta: -1),
 		])
 	}
-
-	@Test func issuesWithoutAConstructionMeansFlat() throws {
-		// Kept so M1's code and tests still compile; removed at the end of M2.
-		let c = try Chart(width: 2, height: 3)
-		#expect(c.issues() == c.issues(for: .flat))
-	}
 }
-#endif

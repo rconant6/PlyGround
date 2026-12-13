@@ -1,5 +1,4 @@
 // Step G3's tests (M2): Template over TemplateSpec, Plan, Derived, and PatternWriter's flat row.
-#if M2_G
 import Testing
 @testable import PlyCore
 
@@ -62,11 +61,7 @@ import Testing
 		#expect(plan.yarn.stitches > 0)
 		#expect(plan.yarn.meters > 0)
 		#expect(plan.yarn.skeins >= 1)
-		#if M2_R4
 		#expect(!derived.pattern.isEmpty)
-		#else
-		if kind == .scarf { #expect(!derived.pattern.isEmpty) } // the round templates write nothing until R4
-		#endif
 	}
 
 	// MARK: PatternWriter's row, flat by default
@@ -77,4 +72,3 @@ import Testing
 			== PatternWriter.row(0, of: rib, label: 1, edgeStitches: 0, construction: .flat))
 	}
 }
-#endif

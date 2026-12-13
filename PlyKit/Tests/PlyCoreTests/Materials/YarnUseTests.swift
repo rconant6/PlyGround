@@ -1,5 +1,4 @@
 // M2's tests: YarnUse, the yarn every plan takes, built one way for every template.
-#if M2_G
 import Testing
 @testable import PlyCore
 
@@ -35,4 +34,3 @@ import Testing
 		#expect(fat.meters > fine.meters)
 	}
 }
-#endif

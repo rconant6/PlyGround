@@ -1,5 +1,4 @@
 // Step R1's tests (M2): Rib, and spreading increases or decreases evenly.
-#if M2_R1
 import Testing
 @testable import PlyCore
 
@@ -91,4 +90,3 @@ import Testing
 		#expect(throws: DesignError.invalidShaping) { try EvenSpread(from: 10, to: 0, construction: .flat) }
 	}
 }
-#endif

@@ -1,6 +1,5 @@
 // Step R4's tests (M2): written rounds, spreads and crowns. Exact strings: when the knitter
 // changes the wording, change it here first.
-#if M2_R4
 import Testing
 @testable import PlyCore
 
@@ -127,4 +126,3 @@ import Testing
 		#expect(hat.pattern.count == 27)
 	}
 }
-#endif

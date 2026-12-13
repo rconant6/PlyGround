@@ -74,24 +74,24 @@ import Testing
 	// MARK: issues
 
 	@Test func seedHasNoIssues() {
-		#expect(Chart.seed.issues().isEmpty)
+		#expect(Chart.seed.issues(for: .flat).isEmpty)
 	}
 
 	@Test func anExtraYoIsUnbalancedPlusOne() throws {
 		let c = try Chart(rows: [[.yo, .knit, .knit], [.knit, .knit, .knit]])
 		// Row 1 sits on an unbalanced row, so it isn't also reported as a mismatch.
-		#expect(c.issues() == [ChartIssue(row: 0, kind: .unbalanced, delta: 1)])
+		#expect(c.issues(for: .flat) == [ChartIssue(row: 0, kind: .unbalanced, delta: 1)])
 	}
 
 	@Test func aLoneDecreaseIsUnbalancedMinusOne() throws {
 		let c = try Chart(rows: [[.k2tog, .knit, .knit], [.knit, .knit, .knit]])
-		#expect(c.issues() == [ChartIssue(row: 0, kind: .unbalanced, delta: -1)])
+		#expect(c.issues(for: .flat) == [ChartIssue(row: 0, kind: .unbalanced, delta: -1)])
 	}
 
 	@Test func balancedRowsOfDifferentCountsMismatch() throws {
 		// Row 0 uses 3 and makes 3; row 1 uses 2 and makes 2. Row 0 also follows row 1 (the repeat stacks).
 		let c = try Chart(rows: [[.knit, .knit, .knit], [.noStitch, .knit, .knit]])
-		#expect(c.issues() == [
+		#expect(c.issues(for: .flat) == [
 			ChartIssue(row: 0, kind: .mismatch, delta: 1),
 			ChartIssue(row: 1, kind: .mismatch, delta: -1),
 		])
@@ -99,15 +99,15 @@ import Testing
 
 	@Test func oddHeightIsFlagged() throws {
 		let c = try Chart(width: 2, height: 3)
-		#expect(c.issues() == [ChartIssue(row: 0, kind: .oddHeight, delta: 0)])
+		#expect(c.issues(for: .flat) == [ChartIssue(row: 0, kind: .oddHeight, delta: 0)])
 	}
 
 	@Test func issuesFollowTheCells() throws {
 		var c = Chart.seed
 		try c.set(col: 0, row: 0, to: .yo)
-		#expect(c.issues() == [ChartIssue(row: 0, kind: .unbalanced, delta: 1)])
+		#expect(c.issues(for: .flat) == [ChartIssue(row: 0, kind: .unbalanced, delta: 1)])
 		try c.set(col: 1, row: 0, to: .k2tog)
-		#expect(c.issues().isEmpty)
+		#expect(c.issues(for: .flat).isEmpty)
 	}
 
 	// MARK: resizing

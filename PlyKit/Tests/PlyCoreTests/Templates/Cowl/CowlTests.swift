@@ -1,5 +1,4 @@
 // Step R2's tests (M2): sizing a tube, and the cowl.
-#if M2_R2
 import Testing
 @testable import PlyCore
 
@@ -111,4 +110,3 @@ import Testing
 		#expect(try Design(fileData: d.fileData()) == d)
 	}
 }
-#endif

@@ -1,5 +1,4 @@
 // Step G1's tests (M2): the shared range check, and Yarn using it.
-#if M2_G1
 import Testing
 @testable import PlyCore
 
@@ -31,4 +30,3 @@ import Testing
 		#expect(throws: DesignError.invalidYarn) { try Yarn(weight: .lace, metersPerSkein: 0.05).validate() }
 	}
 }
-#endif

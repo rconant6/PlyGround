@@ -1,6 +1,6 @@
-// ChartIssue: one problem Chart.issues() finds. Step P5.
+// ChartIssue: one problem Chart.issues(for:) finds.
 
-/// One problem `Chart.issues()` finds.
+/// One problem `Chart.issues(for:)` finds.
 public struct ChartIssue: Hashable, Sendable {
   public enum Kind: Hashable, Sendable { case unbalanced, mismatch, oddHeight }
   public let row: Int  // chart row, 0 = bottom (oddHeight: 0)
