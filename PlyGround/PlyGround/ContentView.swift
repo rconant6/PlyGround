@@ -10,7 +10,7 @@ import SwiftUI
 
 // MARK: View
 
-/// The window: the chart fills the centre. On the left, a collapsible sidebar with the scarf's
+/// The window: the chart fills the centre. On the left, a collapsible sidebar with the piece's
 /// shape over the written pattern; on the right, the setup form as a collapsible inspector.
 struct ContentView: View {
   @Bindable var document: KnitDocument
@@ -18,11 +18,12 @@ struct ContentView: View {
   @AppStorage("units") private var units: Units = .metric
   /// Per window, and restored with it.
   @SceneStorage("showSetup") private var showSetup = true
+  @State private var showSpread = false
 
   var body: some View {
     NavigationSplitView {
       VSplitView {
-        SchematicView(spec: document.design.spec, plan: document.derived.plan, units: units)
+        SchematicView(design: document.design, plan: document.derived.plan, units: units)
           .frame(minHeight: 220, idealHeight: 300)
         PatternView(lines: document.derived.pattern)
           .frame(minHeight: 200)
@@ -41,6 +42,15 @@ struct ContentView: View {
           ForEach(Units.allCases, id: \.self) { Text($0.lengthLabel) }
         }
         .pickerStyle(.segmented)
+      }
+      ToolbarItem {
+        Button {
+          showSpread.toggle()
+        } label: {
+          Label("Spread evenly", systemImage: "plusminus")
+        }
+        .help("Increase or decrease evenly across a row")
+        .popover(isPresented: $showSpread) { SpreadCalculator() }
       }
       ToolbarItem {
         Button {
