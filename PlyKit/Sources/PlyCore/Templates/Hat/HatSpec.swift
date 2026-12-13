@@ -1,0 +1,98 @@
+//
+//  HatSpec.swift
+//  PlyKit
+//
+//  Created by Randy Conant on 12/12/26.
+//
+
+/// A beanie: rib brim, chart body, wedge crown, all in the round
+public struct HatSpec: TemplateSpec {
+
+  public typealias Planned = HatPlan
+
+  public var headCm: Double  // the head's circumference, around the forehead
+  public var easePercent: Int  // negative: knit smaller than the head so it grips
+  public var heightCm: Double  // brim edge to crown top, as worn
+  public var brimCm: Double  // 0 = no brim
+  public var rib: Rib
+  public var crownSections: Int
+
+  static let okHead = 30.0...70  // newborn (~33 cm) to a large adult (~64 cm)
+  public static let okEase = -25...0  // hats aren't knit bigger than the head
+  static let okHeight = 10.0...35
+  static let okBrim = 0.0...15
+  public static let okSections = 4...12
+  public static let standard = HatSpec(
+    headCm: 56,
+    easePercent: -10,
+    heightCm: 21,
+    brimCm: 5,
+    rib: .k2p2,
+    crownSections: 8
+  )
+
+  public var construction: Construction { .round }
+  public var targetCm: Double { headCm * (1 + Double(easePercent) / 100.0) }
+
+  public func plan(body: Chart, materials: Materials) throws(DesignError) -> HatPlan {
+    try validate()
+    try materials.validate()
+    let g = materials.gauge
+
+    let repeats = brimCm > 0 ? [body.width, rib.repeatWidth] : [body.width]
+    let castOn = RoundSizing.castOn(aroundCm: targetCm, gauge: g, repeats: repeats)
+    let brimRounds = Int(g.rows(forCm: brimCm).rounded())
+
+    let crown = try HatSpec.makeCrown(from: castOn, sections: crownSections)
+    let crownCm = g.heightCm(ofRows: crown.rounds)
+
+    let bodyCm = heightCm - g.heightCm(ofRows: brimRounds) - crownCm
+    guard bodyCm > 0 else { throw .invalidShaping }
+    let repeatsUp = max(1, Int((g.rows(forCm: bodyCm) / Double(body.height)).rounded()))
+    let bodyRounds = repeatsUp * body.height
+    let totalRounds = brimRounds + bodyRounds + crown.rounds
+    let circumferenceCm = g.widthCm(ofStitches: castOn)
+    let heightCm = g.heightCm(ofRows: totalRounds)
+    let yarn = YarnUse(
+      stitches: castOn * (brimRounds + bodyRounds) + crown.stitchesMade, materials: materials)
+
+    return HatPlan(
+      castOn: castOn, brimRounds: brimRounds, repeatsAround: castOn / body.width,
+      repeatsUp: repeatsUp,
+      chartHeight: body.height, bodyRounds: bodyRounds, totalRounds: totalRounds, crown: crown,
+      circumferenceCm: circumferenceCm, heightCm: heightCm, crownCm: crownCm, yarn: yarn)
+  }
+
+  public func pattern(plan: HatPlan, chart: Chart) -> [String] {
+    PatternWriter.hat(spec: self, plan: plan, chart: chart)
+  }
+
+  public func validate() throws(DesignError) {
+    guard Self.okHead.contains(self.headCm),
+      Self.okEase.contains(self.easePercent),
+      Self.okHeight.contains(self.heightCm),
+      Self.okBrim.contains(self.brimCm),
+      Self.okSections.contains(self.crownSections)
+    else { throw .invalidSize }
+    try rib.validate()  // the rib checks its own counts (k0 p2 has no knit column)
+  }
+
+  private static func makeCrown(from n: Int, sections s: Int) throws(DesignError) -> HatPlan.Crown {
+    let start = n - n % s
+    let setup = start == n ? nil : try EvenSpread(from: n, to: start, construction: .round)
+    let k = start / s
+    guard k >= 2 else { throw .invalidShaping }
+    let decreaseRounds = k - 1
+    let plainRounds = k - 2
+    let rounds = (setup == nil ? 0 : 1) + decreaseRounds + plainRounds
+
+    var stitchesMade = (setup == nil ? 0 : start)
+    for j in stride(from: k - 1, through: 1, by: -1) {
+      stitchesMade += s * j
+      if j > 1 { stitchesMade += s * j }
+    }
+
+    return HatPlan.Crown(
+      setup: setup, sections: s, perSection: k, rounds: rounds, stitchesMade: stitchesMade)
+  }
+}

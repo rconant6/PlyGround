@@ -17,19 +17,31 @@ public enum PatternWriter {
     }
   }
 
-  /// One chart row as written. `label` is the 1-based row number the knitter sees,
-  /// and it decides the side: odd labels are RS.
-  public static func row(_ r: Int, of chart: Chart, label: Int,
-  edgeStitches e: Int, construction: Construction = .flat) -> String {
-    let side = Side(row: label - 1)
+  /// One chart row as written. `label` is the 1-based row number the knitter sees.
+  /// Flat, it decides the side (odd labels are RS); in the round every row is RS.
+  public static func row(
+    _ r: Int, of chart: Chart, label: Int,
+    edgeStitches e: Int, construction: Construction = .flat
+  ) -> String {
+    let side = construction.side(ofRow: label - 1)
     // RS reads right to left. `reversed()` is a lazy view, so wrap it in Array to get [Stitch].
+    // In the round every row is RS, so a round chart row is always reversed.
     let cells = side == .rs ? Array(chart.row(r).reversed()) : Array(chart.row(r))
     let body = runs(of: cells, on: side).map(\.text).joined(separator: ", ")
-    let head = "Row \(label) (\(side.label)):"
-    // The edges are garter, so they're knit on both sides.
-    return e > 0
-      ? "\(head) k\(e), *\(body); rep from * to last \(e) sts, k\(e)."
-      : "\(head) *\(body); rep from * to end."
+
+    switch construction {
+    case .flat:
+      // "Row 1 (RS):": the side matters, because the knitter turns the work each row.
+      let head = "\(construction.rowWord) \(label) (\(side.label)):"
+      // The edges are garter, so they're knit on both sides.
+      return e > 0
+        ? "\(head) k\(e), *\(body); rep from * to last \(e) sts, k\(e)."
+        : "\(head) *\(body); rep from * to end."
+    case .round:
+      // "Rnd 7:": no side tag, the work is never turned. No edges either: a tube has none,
+      // so the repeat runs all the way around and `e` is ignored.
+      return "\(construction.rowWord) \(label): *\(body); rep from * around."
+    }
   }
 
   static func runs(of cells: [Stitch], on side: Side) -> [Run] {

@@ -72,9 +72,7 @@ public struct ScarfSpec: TemplateSpec {
       materials.gauge.widthCm(ofStitches: castOn)
     let knitLengthCm: Double =
       materials.gauge.heightCm(ofRows: totalRows)
-    // every stitch in the scarf; Int, so no rounding drift before the yardage math
-    let meters: Double =
-      materials.gauge.meters(forStitches: castOn * totalRows)
+    let yarn = YarnUse(stitches: castOn * totalRows, materials: materials)
 
     return ScarfPlan(
       castOn: castOn,
@@ -85,8 +83,7 @@ public struct ScarfSpec: TemplateSpec {
       totalRows: totalRows,
       widthCm: knitWidthCm,
       lengthCm: knitLengthCm,
-      meters: meters,
-      skeins: materials.yarn.skeins(forMeters: meters)
+      yarn: yarn
     )
   }
 

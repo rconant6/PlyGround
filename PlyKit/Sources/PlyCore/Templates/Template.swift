@@ -8,17 +8,19 @@
 // The template a designe uses. Labelled payloads give the file { "hat": {"spec": ...}}}
 public enum Template: Hashable, Codable, Sendable {
   case scarf(spec: ScarfSpec)
-  // case cowl(spec: CowlSpec)
-  // case hat(spec: HatSpec)
+  case cowl(spec: CowlSpec)
+  case hat(spec: HatSpec)
 
   public enum Kind: String, CaseIterable, Sendable {
-    case scarf  //cowl, hat
+    case scarf
+    case cowl
+    case hat
 
     public var name: String {
       switch self {
       case .scarf: "Scarf"
-      // case .cowl: "Cowl"
-      // case .hat: "Hat"
+      case .cowl: "Cowl"
+      case .hat: "Hat"
       }
     }
   }
@@ -26,24 +28,32 @@ public enum Template: Hashable, Codable, Sendable {
   public static func standard(_ kind: Kind) -> Template {
     switch kind {
     case .scarf: .scarf(spec: .standard)
+    case .cowl: .cowl(spec: .standard)
+    case .hat: .hat(spec: .standard)
     }
   }
 
   public var kind: Kind {
     switch self {
     case .scarf: .scarf
+    case .cowl: .cowl
+    case .hat: .hat
     }
   }
 
   public var construction: Construction {
     switch self {
     case .scarf(let s): s.construction
+    case .cowl(let c): c.construction
+    case .hat(let h): h.construction
     }
   }
 
   public func validate() throws(DesignError) {
     switch self {
     case .scarf(let s): try s.validate()
+    case .cowl(let c): try c.validate()
+    case .hat(let h): try h.validate()
     }
   }
 
@@ -52,6 +62,12 @@ public enum Template: Hashable, Codable, Sendable {
     case .scarf(let s):
       Self.derive(
         s, chart: chart, materials: materials, wrap: Plan.scarf)
+    case .cowl(let c):
+      Self.derive(
+        c, chart: chart, materials: materials, wrap: Plan.cowl)
+    case .hat(let h):
+      Self.derive(
+        h, chart: chart, materials: materials, wrap: Plan.hat)
     }
   }
 

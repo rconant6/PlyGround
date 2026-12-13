@@ -54,11 +54,12 @@ import Testing
 
 	// MARK: the whole pattern
 
+	/// The writer never reads the size or the yarn, so they're zero.
 	static func plan(repeatsUp: Int, borderRows: Int) -> ScarfPlan {
 		ScarfPlan(
 			castOn: 12, repeatsAcross: 4, repeatsUp: repeatsUp, borderRows: borderRows,
 			chartHeight: 2, totalRows: 2 * repeatsUp + 2 * borderRows,
-			widthCm: 0, lengthCm: 0, meters: 0, skeins: 0
+			widthCm: 0, lengthCm: 0, yarn: YarnUse(stitches: 0, materials: .standard)
 		)
 	}
 

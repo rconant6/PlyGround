@@ -35,9 +35,9 @@ import Testing
 		#expect(close(p.widthCm, 19))
 		#expect(close(p.lengthCm, 150))
 		// 38 × 420 = 15 960 sts × 0.5 cm × 6 ÷ 100 × 1.1 = 526.68 m → 3 skeins of 200 m.
-		#expect(p.stitchesMade == 15_960)
-		#expect(close(p.meters, 526.68, within: 0.5))
-		#expect(p.skeins == 3)
+		#expect(p.yarn.stitches == 15_960)
+		#expect(close(p.yarn.meters, 526.68, within: 0.5))
+		#expect(p.yarn.skeins == 3)
 	}
 
 	@Test func rowsMapToBorderOrChartRow() throws {

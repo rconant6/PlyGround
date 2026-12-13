@@ -36,8 +36,7 @@ import Testing
 		}
 		#expect(p.castOn == 36 && p.totalRows == 360)
 		#expect(plan.castOn == 36) // the shared summary agrees
-		#expect(close(plan.meters, p.meters))
-		#expect(plan.skeins == p.skeins)
+		#expect(plan.yarn == p.yarn) // the shared summary agrees
 		#expect(derived.pattern == PatternWriter.scarf(spec: .standard, plan: p, chart: .seed))
 	}
 
@@ -60,8 +59,9 @@ import Testing
 		let derived = Template.standard(kind).derive(chart: .seed, materials: .standard)
 		let plan = try derived.plan.get()
 		#expect(plan.castOn > 0)
-		#expect(plan.meters > 0)
-		#expect(plan.skeins >= 1)
+		#expect(plan.yarn.stitches > 0)
+		#expect(plan.yarn.meters > 0)
+		#expect(plan.yarn.skeins >= 1)
 		#if M2_R4
 		#expect(!derived.pattern.isEmpty)
 		#else

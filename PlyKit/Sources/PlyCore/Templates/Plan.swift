@@ -7,21 +7,22 @@
 
 /// One template's plan, plus the numbers every plan has (for the schematic's summary)
 public enum Plan: Hashable, Sendable {
-  case scarf(ScarfPlan)  // cowl(CowlPlan), hat(HatPlan)
+  case scarf(ScarfPlan)
+  case cowl(CowlPlan)
+  case hat(HatPlan)
 
   public var castOn: Int {
     switch self {
     case .scarf(let s): s.castOn
+    case .cowl(let c): c.castOn
+    case .hat (let h): h.castOn
     }
   }
-  public var meters: Double {
+  public var yarn: YarnUse {
     switch self {
-    case .scarf(let s): s.meters
-    }
-  }
-  public var skeins: Int {
-    switch self {
-    case .scarf(let s): s.skeins
+    case .scarf(let s): s.yarn
+    case .cowl(let c): c.yarn
+    case .hat(let h): h.yarn
     }
   }
 }

@@ -15,12 +15,7 @@ public struct ScarfPlan: Hashable, Sendable {
   public let totalRows: Int
   public let widthCm: Double  // as knitted, after rounding
   public let lengthCm: Double
-  public let meters: Double
-  public let skeins: Int
-
-  public var stitchesMade: Int {
-    castOn * totalRows
-  }
+  public let yarn: YarnUse
 
   /// 'r' counts from the cast-on, from 0.
   public func row(at r: Int) -> Row {
