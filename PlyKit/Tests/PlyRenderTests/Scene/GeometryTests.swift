@@ -80,6 +80,8 @@
       #expect(close(g.stitchSize, SIMD2(0.5, 0.4)))
       #expect(close(g.size, SIMD2(1.0, 1.2)))
       #expect(close(g.instances[0].center, SIMD2(0.25, 0.2)))
+      // the next row up is one row's height higher, not 1 cm: rows stack at the gauge's pitch
+      #expect(close(g.instances[2].center, SIMD2(0.25, 0.6)))
     }
 
     @Test func oneInstancePerStitch() {

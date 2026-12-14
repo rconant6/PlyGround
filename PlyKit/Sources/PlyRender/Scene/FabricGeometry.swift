@@ -25,7 +25,7 @@ public struct FabricGeometry: Sendable {
       let n = Float(row.count)
       for (i, s) in row.enumerated() {
         let x = size.x / 2 + (Float(i) - (n - 1) / 2) * w
-        let y = Float(r) + 0.5 * h
+        let y = (Float(r) + 0.5) * h
         instances.append(
           StitchInstance(
             center: SIMD2<Float>(x, y),
