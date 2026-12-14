@@ -22,4 +22,16 @@ public struct Rib: Hashable, Codable, Sendable {
     try Self.okCount.require(knit, or: .invalidSize)
     try Self.okCount.require(purl, or: .invalidSize)
   }
+
+  /// One round of rib in worked order: `knit` knits, then `purl` purls, repeated across `count`.
+  /// Precondition: count is a multiple of repeatWidth (the plan makes it one whenever there's a brim).
+  public func worked(count: Int) -> [Stitch] {
+    precondition(count.isMultiple(of: repeatWidth))
+
+    let one: [Stitch] =
+      Array(repeating: .knit, count: knit)
+      + Array(repeating: .purl, count: purl)
+
+    return Array(repeating: one, count: count / repeatWidth).flatMap { $0 }
+  }
 }

@@ -1,0 +1,45 @@
+//
+//  Fabric.swift
+//  PlyKit
+//
+//  Created by Randy Conant on 12/13/26.
+//
+
+/// The finished piece as seen from the right side: every stitch the knitter makes, row by row, at
+/// the gauge's size. Knitting knowledge only: which stitch shows where. How it's drawn is PlyRender's.
+public struct Fabric: Hashable, Sendable {
+  public let rows: [[Stitch]]  // cast-on first; each row left -> right as seen from the RS; never .noStitch
+  public let stitchCm: Double  // one stitch's width: 10 / stitchesPer10cm
+  public let rowCm: Double  // one row's height: 10 / rowsPer10cm
+
+  /// the most stitches in any row (the piece's width in stitches)
+  public var widest: Int {
+    rows.lazy.map(\.count).max() ?? 0
+  }
+  /// the number of stitches in the piece
+  public var stitchCount: Int { rows.reduce(0) { $0 + $1.count } }
+
+  public var widthCm: Double { Double(widest) * stitchCm }
+  public var heightCm: Double { Double(rows.count) * rowCm }
+
+  public init(rows: [[Stitch]], gauge: Gauge) {
+    self.rows = rows
+    self.rowCm = gauge.heightCm(ofRows: 1)
+    self.stitchCm = gauge.stitchWidthCm
+  }
+
+  /// One chart row as it shows in the fabric, `repeats` times across. A chart cell already shows the RS
+  /// (that's what a chart is), so cells go in unchanged on either side. No-stitch cells are dropped:
+  /// they make nothing, so they take no room.
+  public static func chartRow(_ r: Int, of chart: Chart, repeats: Int) -> [Stitch] {
+    let one = chart.row(r).filter { $0 != .noStitch }
+
+    return Array(repeating: one, count: repeats).flatMap { $0 }
+  }
+
+  /// A round's stitches in worked order, turned to read left → right from the RS. A round is worked
+  /// right to left as you look at the RS, so the first stitch worked is the rightmost one.
+  public static func seenFromRS(round worked: [Stitch]) -> [Stitch] {
+    worked.reversed()
+  }
+}

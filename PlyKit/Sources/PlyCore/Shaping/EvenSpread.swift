@@ -18,6 +18,18 @@ public struct EvenSpread: Hashable, Sendable {
   public let construction: Construction
   public let steps: [Step]
 
+  /// The stitches this spread makes, in worked order. A decrease makes one k2tog. An increase (m1)
+  /// makes one new stitch, drawn as a plain knit until M5 brings twisted stitches (to confirm).
+  public var worked: [Stitch] {
+    steps.flatMap { s -> [Stitch] in
+      switch s {
+      case .knit(let n): Array(repeating: .knit, count: n)
+      case .decrease: [.k2tog]
+      case .increase: [.knit]
+      }
+    }
+  }
+
   public init(from: Int, to: Int, construction: Construction) throws(DesignError) {
     guard from > 0, to > 0 else { throw .invalidShaping }
 

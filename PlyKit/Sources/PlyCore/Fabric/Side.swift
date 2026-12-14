@@ -14,4 +14,16 @@ public enum Side: Hashable, Sendable {
     case .ws: "WS"
     }
   }
+
+  /// How a knit or purl worked on this side shows on the right side. A knit worked on the WS is
+  /// a purl bump from the front, and the reverse: the same loop, seen from the other side.
+  /// Precondition: `worked` is .knit or .purl.
+  public func rsFace(ofWorked worked: Stitch) -> Stitch {
+    precondition(worked == .knit || worked == .purl)
+
+    return switch self {
+    case .rs: worked
+    case .ws: worked == .knit ? .purl : .knit
+    }
+  }
 }

@@ -1,7 +1,20 @@
-// Stitch: what each stitch consumes and produces, how it is worked on each side, its chart symbol. Step P4.
-
+/// Stitch: what each stitch consumes and produces, how it is worked on each side, its chart symbol. Step P4.
 public enum Stitch: String, CaseIterable, Codable, Sendable {
   case knit, purl, yo, k2tog, ssk, noStitch
+
+  public enum Lean: Hashable, Sendable {
+    case left, right
+
+  }
+
+  /// Which way a decrease tilts. The stitch on top decides it
+  public var lean: Lean? {
+    switch self {
+    case .k2tog: .right
+    case .ssk: .left
+    case .knit, .purl, .yo, .noStitch: nil
+    }
+  }
 
   /// stitches taken off the left needle
   public var consumes: Int {
