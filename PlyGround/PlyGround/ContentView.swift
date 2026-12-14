@@ -10,10 +10,12 @@ import SwiftUI
 
 // MARK: View
 
-/// The window: the chart fills the centre. On the left, a collapsible sidebar with the piece's
+/// The window: the chart or fabric fills the center. On the left, a collapsible sidebar with the piece's
 /// shape over the written pattern; on the right, the setup form as a collapsible inspector.
 struct ContentView: View {
   @Bindable var document: KnitDocument
+  /// What fills the center, per window and restored with it.
+  @SceneStorage("center") private var center: Center = .chart
 
   @AppStorage("units") private var units: Units = .metric
   /// Per window, and restored with it.
@@ -30,13 +32,24 @@ struct ContentView: View {
       }
       .navigationSplitViewColumnWidth(min: 300, ideal: 380, max: 560)
     } detail: {
-      ChartEditor(document: document)
-        .inspector(isPresented: $showSetup) {
-          SetupForm(document: document, units: units)
-            .inspectorColumnWidth(min: 260, ideal: 300, max: 400)
+      Group {
+        switch center {
+        case .chart: ChartEditor(document: document)
+        case .fabric: FabricPane(derived: document.derived)
         }
+      }
+      .inspector(isPresented: $showSetup) {
+        SetupForm(document: document, units: units)
+          .inspectorColumnWidth(min: 260, ideal: 300, max: 400)
+      }
     }
     .toolbar {
+      ToolbarItem(placement: .principal) {
+        Picker("View", selection: $center) {
+          ForEach(Center.allCases, id: \.self) { Text($0.name) }
+        }
+        .pickerStyle(.segmented)
+      }
       ToolbarItem {
         Picker("Units", selection: $units) {
           ForEach(Units.allCases, id: \.self) { Text($0.lengthLabel) }
@@ -66,4 +79,16 @@ struct ContentView: View {
 
 #Preview {
   ContentView(document: KnitDocument())
+}
+
+/// What fills the center: serves only ContentView.
+fileprivate enum Center: String, CaseIterable {
+  case chart, fabric
+
+  var name: String {
+    switch self {
+    case .chart: "Chart"
+    case .fabric: "Fabric"
+    }
+  }
 }

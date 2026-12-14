@@ -34,6 +34,7 @@
     },
     { "kind": "folder", "path": "PlyGroundTests", "target-membership": [ "PlyGroundTests" ] },
     { "kind": "folder", "path": "PlyGroundUITests", "target-membership": [ "PlyGroundUITests" ] },
+    { "kind": "group", "name": "Frameworks" },
     {
       "kind": "group",
       "name": "Products",
@@ -58,6 +59,10 @@
       "package-product-members": [
         {
           "product-name": "PlyCore",
+          "build-phase": { "build-phase": "frameworks" },
+        }, {
+          "package": "PlyKit",
+          "product-name": "PlyRender",
           "build-phase": { "build-phase": "frameworks" },
         },
       ],
