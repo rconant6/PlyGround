@@ -65,4 +65,8 @@ public struct CowlSpec: TemplateSpec {
       Self.okBorderRidges.contains(self.borderRidges)
     else { throw .invalidSize }
   }
+
+  public func fabric(plan: CowlPlan, chart: Chart, gauge: Gauge) -> Fabric {
+    Fabric.cowl(spec: self, plan: plan, chart: chart, gauge: gauge)
+  }
 }

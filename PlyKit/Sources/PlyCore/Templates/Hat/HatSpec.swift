@@ -111,4 +111,8 @@ public struct HatSpec: TemplateSpec {
       stitchesMade: stitchesMade,
     )
   }
+
+  public func fabric(plan: HatPlan, chart: Chart, gauge: Gauge) -> Fabric {
+    Fabric.hat(spec: self, plan: plan, chart: chart, gauge: gauge)
+  }
 }

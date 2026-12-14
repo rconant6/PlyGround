@@ -1,0 +1,43 @@
+//
+//  Fabric+Cowl.swift
+//  PlyKit
+//
+//  Created by Randy Conant on 12/13/26.
+//
+
+extension Fabric {
+  /// The whole cowl, first round first: garter rounds (knit, purl, knit…), the chart, garter rounds.
+  /// Every round is RS, so a purl round shows as bumps; no rsFace needed.
+  public static func cowl(
+    spec: CowlSpec,
+    plan: CowlPlan,
+    chart: Chart,
+    gauge: Gauge,
+  ) -> Fabric {
+    let b = plan.borderRounds
+    let n = plan.totalRounds
+
+    func garter(_ k: Int) -> [Stitch] {
+      Array(
+        repeating: (k.isMultiple(of: 2) ? Stitch.knit : Stitch.purl),
+        count: plan.castOn,
+      )
+    }
+
+    let rows = (0..<n).map { i in
+      if i < b {
+        garter(i)
+      } else if i >= n - b {
+        garter(i - (n - b))
+      } else {
+        chartRow(
+          (i - b) % plan.chartHeight,
+          of: chart,
+          repeats: plan.repeatsAround,
+        )
+      }
+    }
+
+    return Fabric(rows: rows, gauge: gauge)
+  }
+}

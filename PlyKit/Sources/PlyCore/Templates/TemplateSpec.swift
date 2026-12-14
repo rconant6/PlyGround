@@ -7,13 +7,14 @@
 
 /// What every templat's spec can do. Template.derive gets written once per generically
 public protocol TemplateSpec: Hashable, Codable, Sendable {
-	associatedtype Planned: Hashable & Sendable // ScarfPlan, CowlPlan, HatPlan
+  associatedtype Planned: Hashable & Sendable  // ScarfPlan, CowlPlan, HatPlan
 
-	static var standard: Self { get } 
+  static var standard: Self { get }
 
-	var construction: Construction { get } 
+  var construction: Construction { get }
 
-	func validate() throws(DesignError)
-	func plan(body: Chart, materials: Materials) throws(DesignError) -> Planned
-	func pattern(plan: Planned, chart: Chart) -> [String]  // each spec hands off to PatternWritter
+  func validate() throws(DesignError)
+  func plan(body: Chart, materials: Materials) throws(DesignError) -> Planned
+  func pattern(plan: Planned, chart: Chart) -> [String]  // each spec hands off to PatternWritter
+  func fabric(plan: Planned, chart: Chart, gauge: Gauge) -> Fabric
 }

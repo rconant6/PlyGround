@@ -1,0 +1,31 @@
+//
+//  Fabric+Scarf.swift
+//  PlyKit
+//
+//  Created by Randy Conant on 12/13/26.
+//
+
+extension Fabric {
+  /// The whole flat scarf, cast-on row first: garter border, then the body (garter edges around the
+  /// chart's repeats), then garter border. Garter is knit every row, so its face follows the row's side.
+  public static func scarf(
+    spec: ScarfSpec,
+    plan: ScarfPlan,
+    chart: Chart,
+    gauge: Gauge,
+  ) -> Fabric {
+    let e = spec.edgeStitches
+
+    let rows = (0..<plan.totalRows).map { r -> [Stitch] in
+      let face = Side(row: r).rsFace(ofWorked: .knit)  // garter: knit every row → V on RS rows, bump on WS rows
+      let edge = Array(repeating: face, count: e)
+
+      return switch plan.row(at: r) {
+      case .border: Array(repeating: face, count: plan.castOn)
+      case .body(let c): edge + chartRow(c, of: chart, repeats: plan.repeatsAcross) + edge
+      }
+    }
+
+    return Fabric(rows: rows, gauge: gauge)
+  }
+}

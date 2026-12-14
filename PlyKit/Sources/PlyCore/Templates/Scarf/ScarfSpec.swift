@@ -92,4 +92,8 @@ public struct ScarfSpec: TemplateSpec {
   public func pattern(plan: ScarfPlan, chart: Chart) -> [String] {
     PatternWriter.scarf(spec: self, plan: plan, chart: chart)
   }
+
+  public func fabric(plan: ScarfPlan, chart: Chart, gauge: Gauge) -> Fabric {
+    Fabric.scarf(spec: self, plan: plan, chart: chart, gauge: gauge)
+  }
 }
