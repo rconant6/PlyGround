@@ -5,17 +5,6 @@
 // PlyRender draws a PlyCore Fabric with Metal. It imports PlyCore; PlyCore never imports it.
 import PackageDescription
 
-// M3's tests are written ahead of the code and switched on one step at a time.
-// Uncomment a step's flag when you start it: its suite compiles from then on, and the step is
-// done when `test` is green. After M3: delete this list and the #if M3_* lines in the tests.
-let m3Steps: [String] = [
-  "M3_K1",  // Stitch.lean, Side.rsFace, Rib.worked, EvenSpread.worked, Fabric
-  "M3_K2",  // TemplateSpec.fabric, Fabric+Scarf/Cowl/Hat, Derived.fabric
-  "M3_R1",  // StitchShape, StitchInstance, Palette, FabricGeometry
-  "M3_R2",  // FabricCamera, FabricUniforms
-  "M3_R3",  // RenderError, FabricShaders.metal, FabricRenderer
-]
-
 let package = Package(
   name: "PlyKit",
   platforms: [.macOS("27.0"), .iOS("27.0")],
@@ -28,7 +17,6 @@ let package = Package(
     .testTarget(
       name: "PlyCoreTests",
       dependencies: ["PlyCore"],
-      swiftSettings: m3Steps.map { .define($0) },
     ),
 
     // PlyRender's shaders: the .metal file is copied as text and compiled at runtime with
@@ -41,7 +29,6 @@ let package = Package(
     .testTarget(
       name: "PlyRenderTests",
       dependencies: ["PlyRender", "PlyCore"],  // the tests build Fabric values
-      swiftSettings: m3Steps.map { .define($0) },
     ),
   ],
 )
