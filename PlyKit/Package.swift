@@ -13,7 +13,7 @@ let m3Steps: [String] = [
   "M3_K2",  // TemplateSpec.fabric, Fabric+Scarf/Cowl/Hat, Derived.fabric
   "M3_R1",  // StitchShape, StitchInstance, Palette, FabricGeometry
   "M3_R2",  // FabricCamera, FabricUniforms
-  // "M3_R3",  // RenderError, FabricShaders.metal, FabricRenderer
+  "M3_R3",  // RenderError, FabricShaders.metal, FabricRenderer
 ]
 
 let package = Package(
@@ -36,7 +36,7 @@ let package = Package(
     .target(
       name: "PlyRender",
       dependencies: ["PlyCore"],
-      // resources: [.copy("GPU/Shaders/FabricShaders.metal")],  // R3: uncomment when the file exists
+      resources: [.copy("GPU/Shaders/FabricShaders.metal")],  // source text, compiled at runtime
     ),
     .testTarget(
       name: "PlyRenderTests",
