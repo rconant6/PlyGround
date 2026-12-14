@@ -81,21 +81,24 @@ import Testing
   // MARK: Fabric.chartRow
 
   @Test func seedRowsRepeatAcross() {
-    #expect(Fabric.chartRow(0, of: .seed, repeats: 3) == [k, p, k, p, k, p])
-    #expect(Fabric.chartRow(1, of: .seed, repeats: 2) == [p, k, p, k])
+    #expect(stitches(Fabric.chartRow(0, of: StitchChart.seed, repeats: 3)) == [k, p, k, p, k, p])
+    #expect(stitches(Fabric.chartRow(1, of: StitchChart.seed, repeats: 2)) == [p, k, p, k])
   }
 
   @Test func noStitchTakesNoRoom() throws {
     // A chart cell already shows the RS, so the rest go in unchanged, on either side.
-    let lace = try Chart(rows: [[.yo, .knit, .ssk, .noStitch]])
-    #expect(Fabric.chartRow(0, of: lace, repeats: 2) == [.yo, k, .ssk, .yo, k, .ssk])
+    let lace = try StitchChart(rows: [[.yo, .knit, .ssk, .noStitch]])
+    #expect(stitches(Fabric.chartRow(0, of: lace, repeats: 2)) == [.yo, k, .ssk, .yo, k, .ssk])
   }
 
   // MARK: Fabric's size
 
   @Test func cellsComeFromTheGauge() {
     // 20 sts and 25 rows per 10 cm: a stitch is 0.5 cm wide, a row 0.4 cm tall.
-    let f = Fabric(rows: [[k, k, k], [k]], gauge: Gauge(stitchesPer10cm: 20, rowsPer10cm: 25))
+    let f = Fabric(
+      rows: mainRows([[k, k, k], [k]]),
+      gauge: Gauge(stitchesPer10cm: 20, rowsPer10cm: 25),
+    )
     #expect(close(f.stitchCm, 0.5, within: 1e-9))
     #expect(close(f.rowCm, 0.4, within: 1e-9))
     #expect(f.widest == 3)

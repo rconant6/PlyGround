@@ -9,7 +9,11 @@
 extension PatternWriter {
   /// Cast on and join, rib brim, the chart rounds and repeat, then the crown and finishing.
   /// Rounds are numbered from 1.
-  public static func hat(spec: HatSpec, plan: HatPlan, chart: Chart) -> [String] {
+  public static func hat(
+    spec: HatSpec,
+    plan: HatPlan,
+    chart: Chart<some ChartCell>,
+  ) -> [String] {
     let brim = plan.brimRounds
     var lines = castOnAndJoin(plan.castOn)
 

@@ -3,7 +3,11 @@
 extension PatternWriter {
   /// The whole scarf, line by line: cast on, border, the chart rows once,
   /// the repeat, border, bind off. Rows are numbered from 1.
-  public static func scarf(spec: ScarfSpec, plan: ScarfPlan, chart: Chart) -> [String] {
+  public static func scarf(
+    spec: ScarfSpec,
+    plan: ScarfPlan,
+    chart: Chart<some ChartCell>,
+  ) -> [String] {
     let b = plan.borderRows
     let h = plan.chartHeight
     var lines = ["Cast on \(plan.castOn) sts."]

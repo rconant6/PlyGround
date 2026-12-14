@@ -14,17 +14,17 @@ import Testing
     // Row 1 of the seed chart is [purl, knit]: flat it's a WS row (k1, p1 swapped);
     // in the round it's read right to left as it is.
     #expect(
-      PatternWriter.row(0, of: .seed, label: 7, edgeStitches: 0, construction: .round)
+      PatternWriter.row(0, of: StitchChart.seed, label: 7, edgeStitches: 0, construction: .round)
         == "Rnd 7: *p1, k1; rep from * around."
     )
     #expect(
-      PatternWriter.row(1, of: .seed, label: 8, edgeStitches: 0, construction: .round)
+      PatternWriter.row(1, of: StitchChart.seed, label: 8, edgeStitches: 0, construction: .round)
         == "Rnd 8: *k1, p1; rep from * around."
     )
   }
 
   @Test func laceIsNeverWorkedAsItsWSOpposite() throws {
-    let lace = try Chart(rows: [[.k2tog, .yo, .knit, .yo, .ssk]])
+    let lace = try StitchChart(rows: [[.k2tog, .yo, .knit, .yo, .ssk]])
     #expect(
       PatternWriter.row(0, of: lace, label: 2, edgeStitches: 0, construction: .round)
         == "Rnd 2: *ssk, yo, k1, yo, k2tog; rep from * around."
@@ -59,9 +59,9 @@ import Testing
 
   @Test func standardCowl() throws {
     let spec = CowlSpec.standard
-    let plan = try spec.plan(body: .seed, materials: worsted)
+    let plan = try spec.plan(body: StitchChart.seed, materials: worsted)
     #expect(
-      PatternWriter.cowl(spec: spec, plan: plan, chart: .seed) == [
+      PatternWriter.cowl(spec: spec, plan: plan, chart: StitchChart.seed) == [
         "Cast on 108 sts.",
         Self.join,
         "Rnds 1–6: alternate knit and purl rounds, starting with knit.",
@@ -78,9 +78,9 @@ import Testing
 
   @Test func standardHat() throws {
     let spec = HatSpec.standard
-    let plan = try spec.plan(body: .seed, materials: worsted)
+    let plan = try spec.plan(body: StitchChart.seed, materials: worsted)
     #expect(
-      PatternWriter.hat(spec: spec, plan: plan, chart: .seed) == [
+      PatternWriter.hat(spec: spec, plan: plan, chart: StitchChart.seed) == [
         "Cast on 92 sts.",
         Self.join,
         "Rnds 1–12: *k2, p2; rep from * around.",
@@ -115,7 +115,7 @@ import Testing
   @Test func aCrownWithoutSetupStartsDecreasing() throws {
     var spec = HatSpec.standard
     spec.headCm = 59.3  // 96 sts: 12 per section, no setup round
-    let plan = try spec.plan(body: .seed, materials: worsted)
+    let plan = try spec.plan(body: StitchChart.seed, materials: worsted)
     let crown = PatternWriter.crownLines(plan.crown, firstRound: 31)
     #expect(crown.first == "Rnd 31: *k10, k2tog; rep from * around — 88 sts.")
     #expect(crown.count == plan.crown.rounds + 1)  // one line per round, plus the finishing line
@@ -124,8 +124,8 @@ import Testing
   @Test func aHatWithoutABrimStartsWithTheChart() throws {
     var spec = HatSpec.standard
     spec.brimCm = 0
-    let plan = try spec.plan(body: .seed, materials: worsted)
-    let lines = PatternWriter.hat(spec: spec, plan: plan, chart: .seed)
+    let plan = try spec.plan(body: StitchChart.seed, materials: worsted)
+    let lines = PatternWriter.hat(spec: spec, plan: plan, chart: StitchChart.seed)
     #expect(lines[2] == "Rnd 1: *p1, k1; rep from * around.")
   }
 
@@ -136,10 +136,10 @@ import Testing
   // MARK: through the template
 
   @Test func templatesWriteTheirOwnPatterns() throws {
-    let cowl = Template.standard(.cowl).derive(chart: .seed, materials: worsted)
+    let cowl = Template.standard(.cowl).derive(chart: StitchChart.seed, materials: worsted)
     #expect(cowl.pattern.first == "Cast on 108 sts.")
     #expect(cowl.pattern.last == "Bind off loosely.")
-    let hat = Template.standard(.hat).derive(chart: .seed, materials: worsted)
+    let hat = Template.standard(.hat).derive(chart: StitchChart.seed, materials: worsted)
     #expect(hat.pattern.count == 27)
   }
 }

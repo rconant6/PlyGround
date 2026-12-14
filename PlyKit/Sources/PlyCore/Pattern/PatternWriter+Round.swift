@@ -33,7 +33,11 @@ extension PatternWriter {
   }
 
   /// The chart's rounds once, from round `first`, then the repeat line when there's more than one repeat.
-  static func chartRounds(_ chart: Chart, from first: Int, repeatsUp: Int) -> [String] {
+  static func chartRounds(
+    _ chart: Chart<some ChartCell>,
+    from first: Int,
+    repeatsUp: Int,
+  ) -> [String] {
     let h = chart.height
     var lines = (0..<h).map { r in
       row(r, of: chart, label: first + r, edgeStitches: 0, construction: .round)

@@ -7,7 +7,7 @@ import Testing
   // MARK: one row
 
   @Test func ribOnRSReadsRightToLeftWithEdges() throws {
-    let rib = try Chart(rows: [[.knit, .purl]])
+    let rib = try StitchChart(rows: [[.knit, .purl]])
     #expect(
       PatternWriter.row(0, of: rib, label: 1, edgeStitches: 3)
         == "Row 1 (RS): k3, *p1, k1; rep from * to last 3 sts, k3."
@@ -17,13 +17,13 @@ import Testing
   @Test func seedOnWSReadsLeftToRightAndSwaps() {
     // Row 1 is [purl, knit]; on WS, purl is worked k and knit is worked p.
     #expect(
-      PatternWriter.row(1, of: .seed, label: 2, edgeStitches: 0)
+      PatternWriter.row(1, of: StitchChart.seed, label: 2, edgeStitches: 0)
         == "Row 2 (WS): *k1, p1; rep from * to end."
     )
   }
 
   @Test func laceOnRS() throws {
-    let lace = try Chart(rows: [[.k2tog, .yo, .knit, .yo, .ssk]])
+    let lace = try StitchChart(rows: [[.k2tog, .yo, .knit, .yo, .ssk]])
     #expect(
       PatternWriter.row(0, of: lace, label: 1, edgeStitches: 0)
         == "Row 1 (RS): *ssk, yo, k1, yo, k2tog; rep from * to end."
@@ -31,7 +31,7 @@ import Testing
   }
 
   @Test func laceOnWS() throws {
-    let lace = try Chart(rows: [[.k2tog, .yo, .knit, .yo, .ssk]])
+    let lace = try StitchChart(rows: [[.k2tog, .yo, .knit, .yo, .ssk]])
     #expect(
       PatternWriter.row(0, of: lace, label: 2, edgeStitches: 0)
         == "Row 2 (WS): *p2tog, yo, p1, yo, ssp; rep from * to end."
@@ -39,7 +39,7 @@ import Testing
   }
 
   @Test func runsGroupNeighbors() throws {
-    let c = try Chart(rows: [[.yo, .yo, .k2tog, .k2tog, .knit, .knit, .knit]])
+    let c = try StitchChart(rows: [[.yo, .yo, .k2tog, .k2tog, .knit, .knit, .knit]])
     #expect(
       PatternWriter.row(0, of: c, label: 1, edgeStitches: 0)
         == "Row 1 (RS): *k3, [k2tog] 2 times, [yo] 2 times; rep from * to end."
@@ -47,7 +47,7 @@ import Testing
   }
 
   @Test func noStitchIsSkippedAndJoinsRuns() throws {
-    let c = try Chart(rows: [[.knit, .noStitch, .knit, .purl]])
+    let c = try StitchChart(rows: [[.knit, .noStitch, .knit, .purl]])
     #expect(
       PatternWriter.row(0, of: c, label: 1, edgeStitches: 0)
         == "Row 1 (RS): *p1, k2; rep from * to end."
@@ -55,13 +55,18 @@ import Testing
   }
 
   @Test func theLabelDecidesTheSide() throws {
-    let rib = try Chart(rows: [[.knit, .purl]])
+    let rib = try StitchChart(rows: [[.knit, .purl]])
     #expect(PatternWriter.row(0, of: rib, label: 7, edgeStitches: 0).hasPrefix("Row 7 (RS): "))
     #expect(PatternWriter.row(0, of: rib, label: 8, edgeStitches: 0).hasPrefix("Row 8 (WS): "))
   }
 
   @Test func runsFromCellsInReadingOrder() {
-    let runs = PatternWriter.runs(of: [.knit, .knit, .purl, .yo], on: .rs)
+    #if M4_C5
+      let cells = [Stitch.knit, .knit, .purl, .yo].map { ColorStitch($0) }
+      let runs = PatternWriter.runs(of: cells, on: .rs, colored: false)
+    #else
+      let runs = PatternWriter.runs(of: [.knit, .knit, .purl, .yo], on: .rs)
+    #endif
     #expect(runs.map(\.text) == ["k2", "p1", "yo"])
   }
 
@@ -69,28 +74,45 @@ import Testing
 
   /// The writer never reads the size or the yarn, so they're zero.
   static func plan(repeatsUp: Int, borderRows: Int) -> ScarfPlan {
-    ScarfPlan(
-      castOn: 12,
-      repeatsAcross: 4,
-      repeatsUp: repeatsUp,
-      borderRows: borderRows,
-      chartHeight: 2,
-      totalRows: 2 * repeatsUp + 2 * borderRows,
-      widthCm: 0,
-      lengthCm: 0,
-      yarn: YarnUse(stitches: 0, materials: .standard),
-    )
+    #if M4_C4  // M4: plans no longer carry yarn
+      ScarfPlan(
+        castOn: 12,
+        repeatsAcross: 4,
+        repeatsUp: repeatsUp,
+        borderRows: borderRows,
+        chartHeight: 2,
+        totalRows: 2 * repeatsUp + 2 * borderRows,
+        widthCm: 0,
+        lengthCm: 0,
+      )
+    #else
+      ScarfPlan(
+        castOn: 12,
+        repeatsAcross: 4,
+        repeatsUp: repeatsUp,
+        borderRows: borderRows,
+        chartHeight: 2,
+        totalRows: 2 * repeatsUp + 2 * borderRows,
+        widthCm: 0,
+        lengthCm: 0,
+        yarn: YarnUse(stitches: 0, materials: .standard),
+      )
+    #endif
   }
 
   /// M2 (G3) renames PatternWriter.pattern to PatternWriter.scarf.
-  static func whole(spec: ScarfSpec, plan: ScarfPlan, chart: Chart) -> [String] {
+  static func whole(spec: ScarfSpec, plan: ScarfPlan, chart: StitchChart) -> [String] {
     PatternWriter.scarf(spec: spec, plan: plan, chart: chart)
   }
 
   @Test func wholePatternWithBordersAndRepeats() {
     var spec = ScarfSpec.standard
     spec.edgeStitches = 2
-    let lines = Self.whole(spec: spec, plan: Self.plan(repeatsUp: 3, borderRows: 2), chart: .seed)
+    let lines = Self.whole(
+      spec: spec,
+      plan: Self.plan(repeatsUp: 3, borderRows: 2),
+      chart: StitchChart.seed,
+    )
     #expect(
       lines == [
         "Cast on 12 sts.",
@@ -107,7 +129,11 @@ import Testing
   @Test func wholePatternWithNoBordersAndOneRepeat() {
     var spec = ScarfSpec.standard
     spec.edgeStitches = 0
-    let lines = Self.whole(spec: spec, plan: Self.plan(repeatsUp: 1, borderRows: 0), chart: .seed)
+    let lines = Self.whole(
+      spec: spec,
+      plan: Self.plan(repeatsUp: 1, borderRows: 0),
+      chart: StitchChart.seed,
+    )
     #expect(
       lines == [
         "Cast on 12 sts.",

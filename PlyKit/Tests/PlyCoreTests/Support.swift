@@ -24,3 +24,32 @@ let worsted = Materials.standard
 func times(_ n: Int, _ stitches: [Stitch]) -> [Stitch] {
   Array(repeating: stitches, count: n).flatMap { $0 }
 }
+
+// MARK: M4's bridges
+// M4 changes the chart's type (C1), the design's cells (C3) and the fabric's stitches (C4). These
+// let the same test read correctly before and after each step. After M4, keep the #if branches
+// and drop the #else ones.
+
+#if M4_C1
+  /// A stitch-only chart: one color, all A. Chart is generic from C1.
+  typealias StitchChart = Chart<Stitch>
+#else
+  typealias StitchChart = Chart
+#endif
+
+#if M4_C3
+  /// One cell of a design's chart: the stitch in A.
+  func cell(_ s: Stitch) -> ColorStitch { ColorStitch(s) }
+#else
+  func cell(_ s: Stitch) -> Stitch { s }
+#endif
+
+#if M4_C4
+  /// A fabric row's stitches, without their colors.
+  func stitches(_ row: some Sequence<ColorStitch>) -> [Stitch] { row.map(\.stitch) }
+  /// Rows of stitches as fabric rows, all in A.
+  func mainRows(_ rows: [[Stitch]]) -> [[ColorStitch]] { rows.map(Fabric.inMain) }
+#else
+  func stitches(_ row: some Sequence<Stitch>) -> [Stitch] { Array(row) }
+  func mainRows(_ rows: [[Stitch]]) -> [[Stitch]] { rows }
+#endif

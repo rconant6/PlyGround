@@ -23,7 +23,7 @@ public struct CowlSpec: TemplateSpec {
 
   public var construction: Construction { .round }
 
-  public func plan(body: Chart, materials: Materials) throws(DesignError) -> CowlPlan {
+  public func plan(body: Chart<some ChartCell>, materials: Materials) throws(DesignError) -> CowlPlan {
     try validate()
     try materials.validate()
 
@@ -55,7 +55,7 @@ public struct CowlSpec: TemplateSpec {
     )
   }
 
-  public func pattern(plan: CowlPlan, chart: Chart) -> [String] {
+  public func pattern(plan: CowlPlan, chart: Chart<some ChartCell>) -> [String] {
     PatternWriter.cowl(spec: self, plan: plan, chart: chart)
   }
 
@@ -66,7 +66,7 @@ public struct CowlSpec: TemplateSpec {
     else { throw .invalidSize }
   }
 
-  public func fabric(plan: CowlPlan, chart: Chart, gauge: Gauge) -> Fabric {
+  public func fabric(plan: CowlPlan, chart: Chart<some ChartCell>, gauge: Gauge) -> Fabric {
     Fabric.cowl(spec: self, plan: plan, chart: chart, gauge: gauge)
   }
 }

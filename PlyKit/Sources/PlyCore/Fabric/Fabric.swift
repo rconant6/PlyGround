@@ -31,8 +31,12 @@ public struct Fabric: Hashable, Sendable {
   /// One chart row as it shows in the fabric, `repeats` times across. A chart cell already shows the RS
   /// (that's what a chart is), so cells go in unchanged on either side. No-stitch cells are dropped:
   /// they make nothing, so they take no room.
-  public static func chartRow(_ r: Int, of chart: Chart, repeats: Int) -> [Stitch] {
-    let one = chart.row(r).filter { $0 != .noStitch }
+  public static func chartRow(
+    _ r: Int,
+    of chart: Chart<some ChartCell>,
+    repeats: Int,
+  ) -> [Stitch] {
+    let one = chart.row(r).map(\.stitch).filter { $0 != .noStitch }
 
     return Array(repeating: one, count: repeats).flatMap { $0 }
   }

@@ -65,3 +65,17 @@ public enum Stitch: String, CaseIterable, Codable, Sendable {
     }
   }
 }
+
+/// A stitch on its own is the cell of a stitch-only chart: a one-color chart, all in A. v1 and v2 files,
+/// the tests' charts, and stitch library are Chart<Stitch>
+extension Stitch: ChartCell {
+  public init(_ stitch: Stitch) {
+    self = stitch
+  }
+  public var stitch: Stitch {
+    self
+  }
+  public var color: Int {
+    0
+  }
+}

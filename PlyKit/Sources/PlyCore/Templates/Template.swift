@@ -57,7 +57,7 @@ public enum Template: Hashable, Codable, Sendable {
     }
   }
 
-  public func derive(chart: Chart, materials: Materials) -> Derived {
+  public func derive(chart: Chart<some ChartCell>, materials: Materials) -> Derived {
     switch self {
     case .scarf(let s):
       Self.derive(
@@ -85,7 +85,7 @@ public enum Template: Hashable, Codable, Sendable {
 
   private static func derive<S: TemplateSpec>(
     _ spec: S,
-    chart: Chart,
+    chart: Chart<some ChartCell>,
     materials: Materials,
     wrap: (S.Planned) -> Plan,
   ) -> Derived {

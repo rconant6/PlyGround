@@ -10,12 +10,12 @@ public struct Design: Hashable, Sendable {
 
   public var materials: Materials
   public var template: Template
-  public var chart: Chart
+  public var chart: Chart<Stitch>
 
   public init(
     materials: Materials = .standard,
     template: Template = .standard(.scarf),
-    chart: Chart = .seed,
+    chart: Chart<Stitch> = .seed,
   ) {
     self.materials = materials
     self.template = template
@@ -99,14 +99,14 @@ fileprivate struct DesignFile: Codable {
   var version: Int
   var materials: Materials
   var template: Template
-  var chart: Chart
+  var chart: Chart<Stitch>
 }
 
 // v1: read only, never written. Frozen: a v1 file must always decode as M1 wrote it,
 // even if ScarfSpec changes again, so these don't reuse ScarfSpec.
 fileprivate struct DesignFileV1: Decodable {
   var spec: ScarfSpecV1
-  var chart: Chart
+  var chart: Chart<Stitch>
 }
 
 // v1's scarf, which still held gauge and yarn

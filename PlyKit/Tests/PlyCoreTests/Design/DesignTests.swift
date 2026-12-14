@@ -32,7 +32,7 @@ import Testing
   @Test func badMaterialsDeriveAFailureButStillCheckTheChart() throws {
     var d = Design()
     d.materials.gauge.stitchesPer10cm = 0
-    try d.chart.set(col: 0, row: 0, to: .yo)
+    try d.chart.set(col: 0, row: 0, to: cell(.yo))
     let derived = d.derive()
     #expect(derived.plan == .failure(.invalidGauge))
     #expect(derived.pattern.isEmpty)
@@ -42,7 +42,7 @@ import Testing
   @Test func designsAreValues() throws {
     let before = Design()
     var after = before
-    try after.chart.set(col: 0, row: 0, to: .purl)
+    try after.chart.set(col: 0, row: 0, to: cell(.purl))
     after.template = .scarf(spec: ScarfSpec(widthCm: 30))
     #expect(before == Design())
     #expect(after != before)
@@ -69,7 +69,7 @@ import Testing
       spec: ScarfSpec(widthCm: 25, lengthCm: 180, edgeStitches: 4, borderRidges: 2)
     )
     try d.chart.resize(width: 4, height: 2)
-    try d.chart.set(col: 2, row: 1, to: .ssk)
+    try d.chart.set(col: 2, row: 1, to: cell(.ssk))
     return d
   }
 
@@ -93,10 +93,14 @@ import Testing
     #expect(try Design(fileData: d.fileData()).fileData() == d.fileData())
   }
 
-  @Test func fileIsVersion2() throws {
+  @Test func fileIsTheCurrentVersion() throws {
     let object = try JSONSerialization.jsonObject(with: Design().fileData()) as? [String: Any]
-    #expect(object?["version"] as? Int == 2)
-    #expect(Design.fileVersion == 2)
+    #expect(object?["version"] as? Int == Design.fileVersion)
+    #if M4_C3
+      #expect(Design.fileVersion == 3)
+    #else
+      #expect(Design.fileVersion == 2)
+    #endif
   }
 
   @Test func templateSavesAsItsCaseAndLabel() throws {
@@ -171,10 +175,10 @@ import Testing
     )
   }
 
-  @Test func aMigratedFileSavesAsVersion2() throws {
+  @Test func aMigratedFileSavesAsTheCurrentVersion() throws {
     let migrated = try Design(fileData: Data(Self.version1.utf8))
     let object = try JSONSerialization.jsonObject(with: migrated.fileData()) as? [String: Any]
-    #expect(object?["version"] as? Int == 2)
+    #expect(object?["version"] as? Int == Design.fileVersion)
     #expect(object?["spec"] == nil)
     #expect(object?["template"] != nil)
   }
@@ -196,8 +200,9 @@ import Testing
   }
 
   @Test func aNewerVersionIsRefused() throws {
-    let data = try edit(Self.handWritten) { $0["version"] = 3 }
-    #expect(throws: DesignError.unsupportedVersion(3)) { try Design(fileData: data) }
+    let newer = Design.fileVersion + 1
+    let data = try edit(Self.handWritten) { $0["version"] = newer }
+    #expect(throws: DesignError.unsupportedVersion(newer)) { try Design(fileData: data) }
   }
 
   @Test func versionZeroIsUnreadable() throws {

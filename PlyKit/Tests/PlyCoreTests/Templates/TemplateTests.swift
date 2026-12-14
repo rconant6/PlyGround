@@ -28,7 +28,7 @@ import Testing
   // MARK: derive
 
   @Test func aScarfDerivesTheSameAsM1() throws {
-    let derived = Template.standard(.scarf).derive(chart: .seed, materials: .standard)
+    let derived = Template.standard(.scarf).derive(chart: StitchChart.seed, materials: .standard)
     let plan = try derived.plan.get()
     guard case .scarf(let p) = plan else {
       Issue.record("expected a scarf plan")
@@ -36,13 +36,17 @@ import Testing
     }
     #expect(p.castOn == 36 && p.totalRows == 360)
     #expect(plan.castOn == 36)  // the shared summary agrees
-    #expect(plan.yarn == p.yarn)  // the shared summary agrees
-    #expect(derived.pattern == PatternWriter.scarf(spec: .standard, plan: p, chart: .seed))
+    #if !M4_C4  // M4 moves the yarn from the plans to Derived
+      #expect(plan.yarn == p.yarn)  // the shared summary agrees
+    #endif
+    #expect(
+      derived.pattern == PatternWriter.scarf(spec: .standard, plan: p, chart: StitchChart.seed)
+    )
   }
 
   @Test func aBadSpecDerivesAFailureAndNoPattern() {
     let derived = Template.scarf(spec: ScarfSpec(widthCm: 1)).derive(
-      chart: .seed,
+      chart: StitchChart.seed,
       materials: .standard,
     )
     #expect(derived.plan == .failure(.invalidSize))
@@ -50,7 +54,7 @@ import Testing
   }
 
   @Test func aFlatTemplateFlagsAnOddHeight() throws {
-    let threeRows = try Chart(width: 2, height: 3)
+    let threeRows = try StitchChart(width: 2, height: 3)
     let flat = Template.standard(.scarf).derive(chart: threeRows, materials: .standard)
     #expect(flat.issues == [ChartIssue(row: 0, kind: .oddHeight, delta: 0)])
   }
@@ -59,19 +63,24 @@ import Testing
   func everyStandardPlans(kind: Template.Kind) throws {
     // Each standard, at worsted with the seed chart, must give a knittable plan and a pattern.
     // This grows by itself as R2 and R3 add kinds.
-    let derived = Template.standard(kind).derive(chart: .seed, materials: .standard)
+    let derived = Template.standard(kind).derive(chart: StitchChart.seed, materials: .standard)
     let plan = try derived.plan.get()
     #expect(plan.castOn > 0)
-    #expect(plan.yarn.stitches > 0)
-    #expect(plan.yarn.meters > 0)
-    #expect(plan.yarn.skeins >= 1)
+    #if M4_C4
+      let yarn = try #require(derived.yarn.first)
+    #else
+      let yarn = plan.yarn
+    #endif
+    #expect(yarn.stitches > 0)
+    #expect(yarn.meters > 0)
+    #expect(yarn.skeins >= 1)
     #expect(!derived.pattern.isEmpty)
   }
 
   // MARK: PatternWriter's row, flat by default
 
   @Test func rowDefaultsToFlat() throws {
-    let rib = try Chart(rows: [[.knit, .purl]])
+    let rib = try StitchChart(rows: [[.knit, .purl]])
     #expect(
       PatternWriter.row(0, of: rib, label: 1, edgeStitches: 0)
         == PatternWriter.row(0, of: rib, label: 1, edgeStitches: 0, construction: .flat)

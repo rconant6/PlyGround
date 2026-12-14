@@ -5,7 +5,7 @@ import Testing
 
 // M2 (G2): gauge and yarn come from Materials. Same numbers as M1.
 @Suite("Scarf") struct ScarfTests {
-  let body4x4 = try! Chart(width: 4, height: 4)
+  let body4x4 = try! StitchChart(width: 4, height: 4)
 
   @Test func sizingRoundsToWholeRepeats() throws {
     // 20 sts/10 cm × 19 cm = 38; minus 2 × 3 edge = 32; ÷ 4 = 8 repeats.
@@ -37,10 +37,12 @@ import Testing
     let p = try testSpec().plan(body: body4x4, materials: testMaterials())
     #expect(close(p.widthCm, 19))
     #expect(close(p.lengthCm, 150))
-    // 38 × 420 = 15 960 sts × 0.5 cm × 6 ÷ 100 × 1.1 = 526.68 m → 3 skeins of 200 m.
-    #expect(p.yarn.stitches == 15_960)
-    #expect(close(p.yarn.meters, 526.68, within: 0.5))
-    #expect(p.yarn.skeins == 3)
+    #if !M4_C4  // M4: these numbers move to YardageTests, counted from the fabric
+      // 38 × 420 = 15 960 sts × 0.5 cm × 6 ÷ 100 × 1.1 = 526.68 m → 3 skeins of 200 m.
+      #expect(p.yarn.stitches == 15_960)
+      #expect(close(p.yarn.meters, 526.68, within: 0.5))
+      #expect(p.yarn.skeins == 3)
+    #endif
   }
 
   @Test func rowsMapToBorderOrChartRow() throws {
@@ -57,7 +59,7 @@ import Testing
   @Test func tooNarrowStillGetsOneRepeat() throws {
     var spec = testSpec()
     spec.widthCm = 5  // 10 sts − 6 = 4, against a 16-wide chart
-    let p = try spec.plan(body: Chart(width: 16, height: 2), materials: testMaterials())
+    let p = try spec.plan(body: StitchChart(width: 16, height: 2), materials: testMaterials())
     #expect(p.repeatsAcross == 1)
     #expect(p.castOn == 22)
   }
@@ -73,7 +75,10 @@ import Testing
   }
 
   @Test func oddChartHeightStillPlans() throws {
-    let p = try testSpec().plan(body: Chart(width: 2, height: 3), materials: testMaterials())
+    let p = try testSpec().plan(
+      body: StitchChart(width: 2, height: 3),
+      materials: testMaterials(),
+    )
     #expect(p.repeatsUp == 136)  // (420 − 12) ÷ 3
     #expect(p.totalRows == 420)
   }

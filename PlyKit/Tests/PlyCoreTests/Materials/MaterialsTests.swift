@@ -46,16 +46,16 @@ import Testing
   // MARK: chart issues per construction
 
   @Test func oddHeightIsFlatOnly() throws {
-    let c = try Chart(width: 2, height: 3)
+    let c = try StitchChart(width: 2, height: 3)
     #expect(c.issues(for: .flat) == [ChartIssue(row: 0, kind: .oddHeight, delta: 0)])
     #expect(c.issues(for: .round).isEmpty)
   }
 
   @Test func roundStillFindsUnbalancedAndMismatchedRows() throws {
-    let yo = try Chart(rows: [[.yo, .knit, .knit], [.knit, .knit, .knit]])
+    let yo = try StitchChart(rows: [[.yo, .knit, .knit], [.knit, .knit, .knit]])
     #expect(yo.issues(for: .round) == [ChartIssue(row: 0, kind: .unbalanced, delta: 1)])
     // The repeat stacks in the round too: row 0 sits on the top row.
-    let narrow = try Chart(rows: [[.knit, .knit, .knit], [.noStitch, .knit, .knit]])
+    let narrow = try StitchChart(rows: [[.knit, .knit, .knit], [.noStitch, .knit, .knit]])
     #expect(
       narrow.issues(for: .round) == [
         ChartIssue(row: 0, kind: .mismatch, delta: 1),

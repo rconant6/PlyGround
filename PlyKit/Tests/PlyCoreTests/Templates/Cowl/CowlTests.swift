@@ -40,7 +40,7 @@ import Testing
 
   @Test func standardPlansAtWorsted() throws {
     // 108 sts around; 25 cm × 2.4 = 60 rounds: 6 + 6 garter, (60 − 12) ÷ 2 = 24 repeats.
-    let p = try CowlSpec.standard.plan(body: .seed, materials: worsted)
+    let p = try CowlSpec.standard.plan(body: StitchChart.seed, materials: worsted)
     #expect(p.castOn == 108)
     #expect(p.repeatsAround == 54)
     #expect(p.borderRounds == 6)
@@ -49,13 +49,15 @@ import Testing
     #expect(p.totalRounds == 60)
     #expect(close(p.circumferenceCm, 60))
     #expect(close(p.heightCm, 25))
-    #expect(p.yarn == YarnUse(stitches: 108 * 60, materials: worsted))
+    #if !M4_C4  // M4: moves to YardageTests
+      #expect(p.yarn == YarnUse(stitches: 108 * 60, materials: worsted))
+    #endif
   }
 
   @Test func theBorderChangesRoundsNotTheCastOn() throws {
     var s = CowlSpec.standard
     s.borderRidges = 0
-    let p = try s.plan(body: .seed, materials: worsted)
+    let p = try s.plan(body: StitchChart.seed, materials: worsted)
     #expect(p.castOn == 108)
     #expect(p.borderRounds == 0)
     #expect(p.totalRounds == 60)  // 60 ÷ 2 = 30 repeats
@@ -65,14 +67,14 @@ import Testing
     // 26 cm × 2.4 = 62.4 rounds − 12 = 50.4 ÷ 2 → 25 repeats → 62 rounds = 25.83 cm, not 25.
     var s = CowlSpec.standard
     s.heightCm = 26
-    let p = try s.plan(body: .seed, materials: worsted)
+    let p = try s.plan(body: StitchChart.seed, materials: worsted)
     #expect(p.totalRounds == 62)
     #expect(close(p.heightCm, 25.83))
   }
 
   @Test func aWideChartRoundsTheCircumference() throws {
     // 108 ÷ 5 = 21.6 → 22 repeats → 110 sts, 61.1 cm: the schematic shows the gap.
-    let p = try CowlSpec.standard.plan(body: Chart(width: 5, height: 2), materials: worsted)
+    let p = try CowlSpec.standard.plan(body: StitchChart(width: 5, height: 2), materials: worsted)
     #expect(p.castOn == 110)
     #expect(close(p.circumferenceCm, 61.11))
   }
@@ -81,7 +83,7 @@ import Testing
     func plan(_ change: (inout CowlSpec) -> Void) throws(DesignError) {
       var s = CowlSpec.standard
       change(&s)
-      _ = try s.plan(body: .seed, materials: worsted)
+      _ = try s.plan(body: StitchChart.seed, materials: worsted)
     }
     #expect(throws: DesignError.invalidSize) { try plan { $0.circumferenceCm = 29 } }
     #expect(throws: DesignError.invalidSize) { try plan { $0.circumferenceCm = 201 } }
@@ -92,7 +94,7 @@ import Testing
     var bad = worsted
     bad.gauge.stitchesPer10cm = 0
     #expect(throws: DesignError.invalidGauge) {
-      try CowlSpec.standard.plan(body: .seed, materials: bad)
+      try CowlSpec.standard.plan(body: StitchChart.seed, materials: bad)
     }
   }
 
@@ -103,7 +105,7 @@ import Testing
     #expect(Template.standard(.cowl) == .cowl(spec: .standard))
     #expect(Template.standard(.cowl).construction == .round)
     let derived = Template.standard(.cowl).derive(
-      chart: try Chart(width: 2, height: 3),
+      chart: try StitchChart(width: 2, height: 3),
       materials: worsted,
     )
     #expect(derived.issues.isEmpty)  // an odd height is fine in the round

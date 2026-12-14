@@ -17,7 +17,7 @@ import Testing
 
   @Test func castOnRoundsToTheChartAndTheRib() throws {
     // 50.4 cm → 90.72 sts; lcm(2, 4) = 4 → 23 × 4 = 92.
-    let p = try HatSpec.standard.plan(body: .seed, materials: worsted)
+    let p = try HatSpec.standard.plan(body: StitchChart.seed, materials: worsted)
     #expect(p.castOn == 92)
     #expect(p.repeatsAround == 46)
     #expect(close(p.circumferenceCm, 51.11))
@@ -25,7 +25,7 @@ import Testing
 
   @Test func theCrownNeedsASetupRound() throws {
     // 92 isn't a multiple of 8: decrease evenly to 88, then 11 per section.
-    let c = try HatSpec.standard.plan(body: .seed, materials: worsted).crown
+    let c = try HatSpec.standard.plan(body: StitchChart.seed, materials: worsted).crown
     #expect(c.setup == (try EvenSpread(from: 92, to: 88, construction: .round)))
     #expect(c.sections == 8)
     #expect(c.perSection == 11)
@@ -36,7 +36,7 @@ import Testing
 
   @Test func theBodyGetsWhatTheBrimAndCrownLeave() throws {
     // brim 12 rnds (5.0 cm); crown 20 rnds (8.33 cm); body 7.67 cm → 18.4 rnds → 9 repeats.
-    let p = try HatSpec.standard.plan(body: .seed, materials: worsted)
+    let p = try HatSpec.standard.plan(body: StitchChart.seed, materials: worsted)
     #expect(p.brimRounds == 12)
     #expect(close(p.crownCm, 8.33))
     #expect(p.chartHeight == 2)
@@ -46,13 +46,15 @@ import Testing
     #expect(close(p.heightCm, 20.83))
   }
 
-  @Test func yarnCountsTheShrinkingCrown() throws {
-    // 92 × (12 + 18) + 960 = 3720 sts.
-    let p = try HatSpec.standard.plan(body: .seed, materials: worsted)
-    #expect(p.yarn.stitches == 3720)
-    #expect(close(p.yarn.meters, worsted.gauge.meters(forStitches: 3720)))
-    #expect(p.yarn.skeins == 1)
-  }
+  #if !M4_C4  // M4: moves to YardageTests, counted from the fabric
+    @Test func yarnCountsTheShrinkingCrown() throws {
+      // 92 × (12 + 18) + 960 = 3720 sts.
+      let p = try HatSpec.standard.plan(body: StitchChart.seed, materials: worsted)
+      #expect(p.yarn.stitches == 3720)
+      #expect(close(p.yarn.meters, worsted.gauge.meters(forStitches: 3720)))
+      #expect(p.yarn.skeins == 1)
+    }
+  #endif
 
   // MARK: other crowns
 
@@ -60,7 +62,7 @@ import Testing
     // 59.3 cm head → 53.37 cm → 96.07 sts → 96 = 8 × 12.
     var s = HatSpec.standard
     s.headCm = 59.3
-    let p = try s.plan(body: .seed, materials: worsted)
+    let p = try s.plan(body: StitchChart.seed, materials: worsted)
     #expect(p.castOn == 96)
     #expect(p.crown.setup == nil)
     #expect(p.crown.perSection == 12)
@@ -71,7 +73,7 @@ import Testing
   @Test func noBrimDropsTheRibFromTheRounding() throws {
     var s = HatSpec.standard
     s.brimCm = 0
-    let p = try s.plan(body: .seed, materials: worsted)
+    let p = try s.plan(body: StitchChart.seed, materials: worsted)
     #expect(p.castOn == 90)  // 90.72 → nearest multiple of 2 only
     #expect(p.brimRounds == 0)
     #expect(p.crown.setup == (try EvenSpread(from: 90, to: 88, construction: .round)))
@@ -80,7 +82,7 @@ import Testing
   @Test func moreSectionsMeanAShorterCrown() throws {
     var s = HatSpec.standard
     s.crownSections = 10  // 92 → 90, 9 per section: 1 + 8 + 7 = 16 rounds
-    let p = try s.plan(body: .seed, materials: worsted)
+    let p = try s.plan(body: StitchChart.seed, materials: worsted)
     #expect(p.crown.perSection == 9)
     #expect(p.crown.rounds == 16)
   }
@@ -91,7 +93,9 @@ import Testing
     // brim 5 cm + crown 8.33 cm already pass 12 cm.
     var s = HatSpec.standard
     s.heightCm = 12
-    #expect(throws: DesignError.invalidShaping) { try s.plan(body: .seed, materials: worsted) }
+    #expect(throws: DesignError.invalidShaping) {
+      try s.plan(body: StitchChart.seed, materials: worsted)
+    }
   }
 
   @Test func tooFewStitchesForTheSections() {
@@ -103,14 +107,16 @@ import Testing
       gauge: YarnWeight.jumbo.typicalGauge,
       yarn: Yarn(weight: .jumbo, metersPerSkein: 50),
     )
-    #expect(throws: DesignError.invalidShaping) { try s.plan(body: .seed, materials: jumbo) }
+    #expect(throws: DesignError.invalidShaping) {
+      try s.plan(body: StitchChart.seed, materials: jumbo)
+    }
   }
 
   @Test func invalidHatsThrow() {
     func plan(_ change: (inout HatSpec) -> Void) throws(DesignError) {
       var s = HatSpec.standard
       change(&s)
-      _ = try s.plan(body: .seed, materials: worsted)
+      _ = try s.plan(body: StitchChart.seed, materials: worsted)
     }
     #expect(throws: DesignError.invalidSize) { try plan { $0.headCm = 29 } }
     #expect(throws: DesignError.invalidSize) { try plan { $0.headCm = 71 } }
@@ -133,7 +139,7 @@ import Testing
     #expect(Template.standard(.hat) == .hat(spec: .standard))
     #expect(Template.standard(.hat).construction == .round)
     let derived = Template.standard(.hat).derive(
-      chart: try Chart(width: 2, height: 3),
+      chart: try StitchChart(width: 2, height: 3),
       materials: worsted,
     )
     #expect(derived.issues.isEmpty)

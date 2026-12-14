@@ -21,7 +21,7 @@ public enum PatternWriter {
   /// Flat, it decides the side (odd labels are RS); in the round every row is RS.
   public static func row(
     _ r: Int,
-    of chart: Chart,
+    of chart: Chart<some ChartCell>,
     label: Int,
     edgeStitches e: Int,
     construction: Construction = .flat,
@@ -29,7 +29,8 @@ public enum PatternWriter {
     let side = construction.side(ofRow: label - 1)
     // RS reads right to left. `reversed()` is a lazy view, so wrap it in Array to get [Stitch].
     // In the round every row is RS, so a round chart row is always reversed.
-    let cells = side == .rs ? Array(chart.row(r).reversed()) : Array(chart.row(r))
+    let stitches = chart.row(r).map(\.stitch)
+    let cells = side == .rs ? stitches.reversed() : stitches
     let body = runs(of: cells, on: side).map(\.text).joined(separator: ", ")
 
     switch construction {

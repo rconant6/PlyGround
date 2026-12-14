@@ -34,7 +34,7 @@ public struct HatSpec: TemplateSpec {
   public var construction: Construction { .round }
   public var targetCm: Double { headCm * (1 + Double(easePercent) / 100.0) }
 
-  public func plan(body: Chart, materials: Materials) throws(DesignError) -> HatPlan {
+  public func plan(body: Chart<some ChartCell>, materials: Materials) throws(DesignError) -> HatPlan {
     try validate()
     try materials.validate()
     let g = materials.gauge
@@ -74,7 +74,7 @@ public struct HatSpec: TemplateSpec {
     )
   }
 
-  public func pattern(plan: HatPlan, chart: Chart) -> [String] {
+  public func pattern(plan: HatPlan, chart: Chart<some ChartCell>) -> [String] {
     PatternWriter.hat(spec: self, plan: plan, chart: chart)
   }
 
@@ -112,7 +112,7 @@ public struct HatSpec: TemplateSpec {
     )
   }
 
-  public func fabric(plan: HatPlan, chart: Chart, gauge: Gauge) -> Fabric {
+  public func fabric(plan: HatPlan, chart: Chart<some ChartCell>, gauge: Gauge) -> Fabric {
     Fabric.hat(spec: self, plan: plan, chart: chart, gauge: gauge)
   }
 }

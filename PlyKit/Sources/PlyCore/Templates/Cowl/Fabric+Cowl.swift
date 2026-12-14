@@ -11,7 +11,7 @@ extension Fabric {
   public static func cowl(
     spec: CowlSpec,
     plan: CowlPlan,
-    chart: Chart,
+    chart: Chart<some ChartCell>,
     gauge: Gauge,
   ) -> Fabric {
     let b = plan.borderRounds

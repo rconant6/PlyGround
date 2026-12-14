@@ -2,15 +2,17 @@
 
 /// A stitch-pattern repeat.
 /// Codable as { "cells", "height", "width" }; decoding doesn't validate.
-public struct Chart: Hashable, Codable, Sendable {
+public struct Chart<Cell: ChartCell>: Hashable, Codable, Sendable {
   public private(set) var width: Int
   public private(set) var height: Int
-  public private(set) var cells: [Stitch]  // cells[row * width + col]; row 0 bottom, col 0 left
+  public private(set) var cells: [Cell]  // cells[row * width + col]; row 0 bottom, col 0 left
 
-  public static let sides = 1...64
-  public static let seed: Chart = try! Chart(rows: [[.knit, .purl], [.purl, .knit]])
+  public static var sides: ClosedRange<Int> { 1...64 }
+  public static var seed: Chart<Cell> {
+    try! Chart(rows: [[Cell(.knit), Cell(.purl)], [Cell(.purl), Cell(.knit)]])
+  }
 
-  public init(width: Int, height: Int, fill: Stitch = .knit) throws(DesignError) {
+  public init(width: Int, height: Int, fill: Cell = Cell(.knit)) throws(DesignError) {
     self.width = width
     self.height = height
     // Array(repeating:count:) traps on a negative count, so only fill a valid size;
@@ -20,7 +22,7 @@ public struct Chart: Hashable, Codable, Sendable {
     try validate()
   }
 
-  public init(width: Int, height: Int, cells: [Stitch]) throws(DesignError) {
+  public init(width: Int, height: Int, cells: [Cell]) throws(DesignError) {
     self.width = width
     self.height = height
     self.cells = cells
@@ -28,30 +30,38 @@ public struct Chart: Hashable, Codable, Sendable {
   }
 
   /// Bottom row first, each row left → right.
-  public init(rows: [[Stitch]]) throws(DesignError) {
+  public init(rows: [[Cell]]) throws(DesignError) {
     guard let first = rows.first, !first.isEmpty,
       rows.allSatisfy({ $0.count == first.count })
     else { throw .invalidSize }
     try self.init(width: first.count, height: rows.count, cells: rows.flatMap { $0 })
   }
 
+  /// no check: for map, whose size is already this chart's.
+  fileprivate init(unchecked width: Int, height: Int, cells: [Cell]) {
+    self.width = width
+    self.height = height
+    self.cells = cells
+  }
+
   /// Precondition: inside the grid.
-  public subscript(col: Int, row: Int) -> Stitch {
+  public subscript(col: Int, row: Int) -> Cell {
     precondition((0..<width).contains(col) && (0..<height).contains(row), "cell outside the chart")
     return cells[row * width + col]
   }
 
-  public func row(_ r: Int) -> ArraySlice<Stitch> {
+  public func row(_ r: Int) -> ArraySlice<Cell> {
     cells[r * width..<(r + 1) * width]
   }
 
-  public mutating func set(col: Int, row: Int, to stitch: Stitch) throws(DesignError) {
+  public mutating func set(col: Int, row: Int, to stitch: Cell) throws(DesignError) {
     guard (0..<width).contains(col), (0..<height).contains(row) else { throw .outOfRange }
     cells[row * width + col] = stitch
   }
 
   /// Keeps the bottom-left overlap; new cells take `fill`. A bad size changes nothing.
-  public mutating func resize(width: Int, height: Int, fill: Stitch = .knit) throws(DesignError) {
+  public mutating func resize(width: Int, height: Int, fill: Cell = Cell(.knit)) throws(DesignError)
+  {
     var next = try Chart(width: width, height: height, fill: fill)
     // Each grid indexes with its own width.
     for row in 0..<min(height, self.height) {
@@ -62,12 +72,21 @@ public struct Chart: Hashable, Codable, Sendable {
     self = next
   }
 
+  /// The same grid with every cell transformed: Chart<Stitch> -> Chart<ColorStitch>, or recoloring
+  public func map<T: ChartCell>(_ transform: (Cell) -> T) -> Chart<T> {
+    Chart<T>(unchecked: width, height: height, cells: cells.map(transform))
+  }
+  /// The colors the chart's stitches use, ascending. No-sttich cells aren't worked, so they dont' count.
+  public var colorsUsed: [Int] {
+    Set(cells.lazy.filter { $0.stitch != .noStitch }.map(\.color)).sorted()
+  }
+
   public func consumed(inRow r: Int) -> Int {
-    row(r).reduce(0) { $0 + $1.consumes }
+    row(r).reduce(0) { $0 + $1.stitch.consumes }
   }
 
   public func produced(inRow r: Int) -> Int {
-    row(r).reduce(0) { $0 + $1.produces }
+    row(r).reduce(0) { $0 + $1.stitch.produces }
   }
 
   /// Odd height (flat only: in the round every row is RS, so an odd chart is fine),
@@ -103,5 +122,12 @@ public struct Chart: Hashable, Codable, Sendable {
     guard Self.sides.contains(width), Self.sides.contains(height),
       cells.count == width * height
     else { throw .invalidSize }
+  }
+}
+
+extension Chart where Cell == ColorStitch {
+  /// A stitch chart with every cell in A: how v1 and v2 files' charts come in.
+  public init(_ stitches: Chart<Stitch>) {
+    self = stitches.map { ColorStitch($0) }
   }
 }

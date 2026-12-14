@@ -14,7 +14,7 @@ public protocol TemplateSpec: Hashable, Codable, Sendable {
   var construction: Construction { get }
 
   func validate() throws(DesignError)
-  func plan(body: Chart, materials: Materials) throws(DesignError) -> Planned
-  func pattern(plan: Planned, chart: Chart) -> [String]  // each spec hands off to PatternWritter
-  func fabric(plan: Planned, chart: Chart, gauge: Gauge) -> Fabric
+  func plan(body: Chart<some ChartCell>, materials: Materials) throws(DesignError) -> Planned
+  func pattern(plan: Planned, chart: Chart<some ChartCell>) -> [String]  // each spec hands off to PatternWritter
+  func fabric(plan: Planned, chart: Chart<some ChartCell>, gauge: Gauge) -> Fabric
 }

@@ -46,7 +46,7 @@ public struct ScarfSpec: TemplateSpec {
   //   counts  (Int)     whole stitches, rows and repeats: what actually gets knitted
   // The flow is cm → ideal → round to whole repeats → counts → back to cm and meters.
   // Every Int ↔ Double crossing is explicit, so each rounding point is visible.
-  public func plan(body: Chart, materials: Materials) throws(DesignError) -> ScarfPlan {
+  public func plan(body: Chart<some ChartCell>, materials: Materials) throws(DesignError) -> ScarfPlan {
     try validate()
     try materials.validate()
 
@@ -89,11 +89,11 @@ public struct ScarfSpec: TemplateSpec {
     )
   }
 
-  public func pattern(plan: ScarfPlan, chart: Chart) -> [String] {
+  public func pattern(plan: ScarfPlan, chart: Chart<some ChartCell>) -> [String] {
     PatternWriter.scarf(spec: self, plan: plan, chart: chart)
   }
 
-  public func fabric(plan: ScarfPlan, chart: Chart, gauge: Gauge) -> Fabric {
+  public func fabric(plan: ScarfPlan, chart: Chart<some ChartCell>, gauge: Gauge) -> Fabric {
     Fabric.scarf(spec: self, plan: plan, chart: chart, gauge: gauge)
   }
 }

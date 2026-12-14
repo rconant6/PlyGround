@@ -11,7 +11,7 @@ extension Fabric {
   public static func scarf(
     spec: ScarfSpec,
     plan: ScarfPlan,
-    chart: Chart,
+    chart: Chart<some ChartCell>,
     gauge: Gauge,
   ) -> Fabric {
     let e = spec.edgeStitches

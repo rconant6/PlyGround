@@ -10,7 +10,7 @@ extension Fabric {
   public static func hat(
     spec: HatSpec,
     plan: HatPlan,
-    chart: Chart,
+    chart: Chart<some ChartCell>,
     gauge: Gauge,
   ) -> Fabric {
     var rows: [[Stitch]] = []
