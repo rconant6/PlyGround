@@ -2,11 +2,23 @@
 
 /// One problem `Chart.issues(for:)` finds.
 public struct ChartIssue: Hashable, Sendable {
-  public enum Kind: Hashable, Sendable { case unbalanced, mismatch, oddHeight }
+  public enum Kind: Hashable, Sendable {
+    case unbalanced, mismatch, oddHeight
+    /// A color carried behind too many stitches: `cols` are the chart columns it crosses, in the order it
+    /// crosses them (left → right, wrapping into the next repeat).
+    case longFloat(color: Int, cols: [Int])
+  }
+
   public let row: Int  // chart row, 0 = bottom (oddHeight: 0)
   public let kind: Kind
   // unbalanced: produced − consumed · mismatch: consumed − row below's produced · oddHeight: 0
+  // longFloat: the float's length in sttiches (cols.count)
   public let delta: Int
+
+  /// The longest a color is carried before the chart is flagged. Stranded-knitting guidance is "no more
+  /// than about 5 stitches, or 2.5 cm (1 in)", else catch the float;
+  /// 5 stitches is the stage's rule (to confirm).
+  public static let longestFloat = 5
 
   public init(row: Int, kind: Kind, delta: Int) {
     self.row = row

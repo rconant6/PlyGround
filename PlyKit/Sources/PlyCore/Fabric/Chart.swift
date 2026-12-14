@@ -115,7 +115,45 @@ public struct Chart<Cell: ChartCell>: Hashable, Codable, Sendable {
         found.append(ChartIssue(row: r, kind: .mismatch, delta: used[r] - made[below]))
       }
     }
+
+    for r in 0..<height { found += floats(inRow: r) }
     return found
+  }
+
+  private func floats(inRow r: Int) -> [ChartIssue] {
+    let worked = row(r).enumerated()
+      .filter { $0.element.stitch != .noStitch }  // a no-stitch cell has no yarn and takes no room
+      .map { (col: $0.offset, color: $0.element.color) }
+    let n = worked.count
+    let used = Set(worked.map(\.color)).sorted()
+    guard used.count > 1 else { return [] }  // one color: nothing is carried
+
+    var out = [ChartIssue]()
+    for c in used {
+      let at = worked.indices.filter { worked[$0].color == c }  // where c is knit; never empty
+      var longest = 0
+      var from = 0
+      for (k, i) in at.enumerated() {
+        let next = at[(k + 1) % at.count]  // the next stitch in c, wrapping into the next repeat
+        let gap = (next - i - 1 + n) % n  // stitches between; one stitch in c alone: n - 1
+        if gap > longest {
+          longest = gap
+          from = i + 1
+        }
+      }
+      if longest > ChartIssue.longestFloat {
+        let cols = (0..<longest).map { worked[(from + $0) % n].col }
+        out.append(
+          ChartIssue(
+            row: r,
+            kind: .longFloat(color: c, cols: cols),
+            delta: longest,
+          )
+        )
+      }
+    }
+
+    return out
   }
 
   public func validate() throws(DesignError) {
