@@ -7,5 +7,5 @@ public enum DesignError: Error, Hashable, Sendable {
   case outOfRange  // a chart cell outside the grid
   case unreadable  // a file that isn't a design
   case unsupportedVersion(Int)  // a file from a newer PlyKit
-  case invalidShaping // a crown or spread that can't be knit: too short for crown or more changes than the stitches allow
+  case invalidShaping  // a crown or spread that can't be knit: too short for crown or more changes than the stitches allow
 }

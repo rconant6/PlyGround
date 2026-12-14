@@ -51,7 +51,7 @@ public struct CowlSpec: TemplateSpec {
       totalRounds: totalRounds,
       circumferenceCm: knitCircumferenceCm,
       heightCm: knitHeightCm,
-      yarn: yarn
+      yarn: yarn,
     )
   }
 

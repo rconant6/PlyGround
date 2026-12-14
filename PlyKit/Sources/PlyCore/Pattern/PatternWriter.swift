@@ -20,8 +20,11 @@ public enum PatternWriter {
   /// One chart row as written. `label` is the 1-based row number the knitter sees.
   /// Flat, it decides the side (odd labels are RS); in the round every row is RS.
   public static func row(
-    _ r: Int, of chart: Chart, label: Int,
-    edgeStitches e: Int, construction: Construction = .flat
+    _ r: Int,
+    of chart: Chart,
+    label: Int,
+    edgeStitches e: Int,
+    construction: Construction = .flat,
   ) -> String {
     let side = construction.side(ofRow: label - 1)
     // RS reads right to left. `reversed()` is a lazy view, so wrap it in Array to get [Stitch].

@@ -28,14 +28,19 @@ struct SizeSection<S: SpecForm>: View {
           switch row {
           case .length(let title, let key, let field):
             NumberRow(
-              title: title, unit: units.lengthLabel, field: field,
+              title: title,
+              unit: units.lengthLabel,
+              field: field,
               value: editor.spec(S.caseKey, key, show: units.show, store: units.store),
-              focus: focus, editor: editor)
+              focus: focus,
+              editor: editor,
+            )
           case .count(let title, let key, let range, let action, let suffix):
             Stepper(
               "\(title): \(spec[keyPath: key])\(suffix)",
               value: editor.step(S.caseKey, key, action, undo: undo),
-              in: range)
+              in: range,
+            )
           }
         }
       }
@@ -48,13 +53,14 @@ struct SizeSection<S: SpecForm>: View {
 
 /// @FocusState must live in a view, so each preview wraps the section in one.
 /// It starts on a document whose template is `kind`, which must hold a `T`.
-private struct Preview<T: SpecForm>: View {
+fileprivate struct Preview<T: SpecForm>: View {
   @FocusState private var focus: SetupField?
   @State private var editor: SetupEditor
 
   init(_ kind: Template.Kind) {
     _editor = State(
-      initialValue: SetupEditor(document: KnitDocument(design: Design(template: .standard(kind)))))
+      initialValue: SetupEditor(document: KnitDocument(design: Design(template: .standard(kind))))
+    )
   }
 
   var body: some View {
@@ -62,7 +68,10 @@ private struct Preview<T: SpecForm>: View {
       // No switch here, so the preview matches the case itself.
       SizeSection(
         spec: editor.draft.template[keyPath: T.caseKey] ?? .standard,
-        editor: editor, units: .metric, focus: $focus)
+        editor: editor,
+        units: .metric,
+        focus: $focus,
+      )
     }
     .formStyle(.grouped)
     .frame(width: 320)

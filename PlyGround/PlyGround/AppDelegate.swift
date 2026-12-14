@@ -38,13 +38,22 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
   }
 }
 
-private extension NSImage {
+extension NSImage {
   /// Renders the image at `side` × `side` pixels.
-  func bitmapRepresentation(side: Int) -> NSBitmapImageRep? {
-    guard let rep = NSBitmapImageRep(
-      bitmapDataPlanes: nil, pixelsWide: side, pixelsHigh: side, bitsPerSample: 8,
-      samplesPerPixel: 4, hasAlpha: true, isPlanar: false, colorSpaceName: .deviceRGB,
-      bytesPerRow: 0, bitsPerPixel: 0)
+  fileprivate func bitmapRepresentation(side: Int) -> NSBitmapImageRep? {
+    guard
+      let rep = NSBitmapImageRep(
+        bitmapDataPlanes: nil,
+        pixelsWide: side,
+        pixelsHigh: side,
+        bitsPerSample: 8,
+        samplesPerPixel: 4,
+        hasAlpha: true,
+        isPlanar: false,
+        colorSpaceName: .deviceRGB,
+        bytesPerRow: 0,
+        bitsPerPixel: 0,
+      )
     else { return nil }
     NSGraphicsContext.saveGraphicsState()
     NSGraphicsContext.current = NSGraphicsContext(bitmapImageRep: rep)

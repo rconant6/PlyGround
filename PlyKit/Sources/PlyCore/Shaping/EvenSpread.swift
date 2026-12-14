@@ -44,7 +44,7 @@ public struct EvenSpread: Hashable, Sendable {
   private static func buildSteps(
     from: Int,
     to: Int,
-    construction: Construction
+    construction: Construction,
   ) throws(DesignError) -> [Step] {
     let changes = abs(to - from)
     guard changes > 0 else { return [.knit(from)] }

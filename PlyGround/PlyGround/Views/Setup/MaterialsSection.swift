@@ -22,21 +22,44 @@ struct MaterialsSection: View {
       }
       LabeledContent("Needles", value: needleHint(editor.draft.materials.yarn.weight))
       NumberRow(
-        title: "Per skein", unit: units.yarnLabel, field: .skein,
-        value: editor.material(\.yarn.metersPerSkein, show: units.showYarn, store: units.storeYarn),
-        focus: focus, editor: editor)
+        title: "Per skein",
+        unit: units.yarnLabel,
+        field: .skein,
+        value: editor.material(
+          \.yarn.metersPerSkein,
+          show: units.showYarn,
+          store: units.storeYarn,
+        ),
+        focus: focus,
+        editor: editor,
+      )
     }
 
     Section("Gauge per \(units.gaugeSpan)") {
       NumberRow(
-        title: "Stitches", unit: "sts", field: .stitches,
+        title: "Stitches",
+        unit: "sts",
+        field: .stitches,
         value: editor.material(
-          \.gauge.stitchesPer10cm, show: units.showGauge, store: units.storeGauge),
-        focus: focus, editor: editor)
+          \.gauge.stitchesPer10cm,
+          show: units.showGauge,
+          store: units.storeGauge,
+        ),
+        focus: focus,
+        editor: editor,
+      )
       NumberRow(
-        title: "Rows", unit: "rows", field: .rows,
-        value: editor.material(\.gauge.rowsPer10cm, show: units.showGauge, store: units.storeGauge),
-        focus: focus, editor: editor)
+        title: "Rows",
+        unit: "rows",
+        field: .rows,
+        value: editor.material(
+          \.gauge.rowsPer10cm,
+          show: units.showGauge,
+          store: units.storeGauge,
+        ),
+        focus: focus,
+        editor: editor,
+      )
     }
   }
 
@@ -48,7 +71,7 @@ struct MaterialsSection: View {
 }
 
 /// @FocusState must live in a view, so the preview wraps the section in one.
-private struct Preview: View {
+fileprivate struct Preview: View {
   @FocusState private var focus: SetupField?
   @State private var editor = SetupEditor(document: KnitDocument())
 

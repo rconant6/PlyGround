@@ -46,11 +46,11 @@ final class SetupEditor {
   func material(
     _ key: WritableKeyPath<Materials, Double> & Sendable,
     show: @escaping @Sendable (Double) -> Double,
-    store: @escaping @Sendable (Double) -> Double
+    store: @escaping @Sendable (Double) -> Double,
   ) -> Binding<Double> {
     Binding(
       get: { show(self.draft.materials[keyPath: key]) },
-      set: { self.draft.materials[keyPath: key] = store($0) }
+      set: { self.draft.materials[keyPath: key] = store($0) },
     )
   }
 
@@ -61,11 +61,11 @@ final class SetupEditor {
     _ spec: WritableKeyPath<Template, S?> & Sendable,
     _ key: WritableKeyPath<S, Double> & Sendable,
     show: @escaping @Sendable (Double) -> Double,
-    store: @escaping @Sendable (Double) -> Double
+    store: @escaping @Sendable (Double) -> Double,
   ) -> Binding<Double> {
     Binding(
       get: { show(self.draft.template[keyPath: spec]?[keyPath: key] ?? 0) },
-      set: { self.draft.template[keyPath: spec]?[keyPath: key] = store($0) }
+      set: { self.draft.template[keyPath: spec]?[keyPath: key] = store($0) },
     )
   }
 
@@ -73,14 +73,15 @@ final class SetupEditor {
   func step<S>(
     _ spec: WritableKeyPath<Template, S?> & Sendable,
     _ key: WritableKeyPath<S, Int> & Sendable,
-    _ actionName: String, undo: UndoManager?
+    _ actionName: String,
+    undo: UndoManager?,
   ) -> Binding<Int> {
     Binding(
       get: { self.draft.template[keyPath: spec]?[keyPath: key] ?? 0 },
       set: {
         self.draft.template[keyPath: spec]?[keyPath: key] = $0
         self.commit(actionName, undo: undo)
-      }
+      },
     )
   }
 
@@ -93,7 +94,7 @@ final class SetupEditor {
         self.draft.materials.yarn.weight = weight
         self.draft.materials.gauge = weight.typicalGauge
         self.commit("Change Yarn", undo: undo)
-      }
+      },
     )
   }
 
@@ -106,7 +107,7 @@ final class SetupEditor {
         guard kind != self.draft.template.kind else { return }
         self.draft.template = .standard(kind)
         self.commit("Change Template", undo: undo)
-      }
+      },
     )
   }
 

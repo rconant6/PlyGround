@@ -24,7 +24,8 @@ struct ChartEditor: View {
           .gesture(
             DragGesture(minimumDistance: 0, coordinateSpace: .local)
               .onChanged { paint(at: $0.location) }
-              .onEnded { _ in commitDraft() })
+              .onEnded { _ in commitDraft() }
+          )
       }
       // Only flat charts can have an odd height issue: in the round every row is RS.
       if shown.issues(for: construction).contains(where: { $0.kind == .oddHeight }) {
@@ -59,7 +60,8 @@ struct ChartEditor: View {
   private func canvasSize(_ chart: Chart) -> CGSize {
     CGSize(
       width: Self.badge + Self.numbers + CGFloat(chart.width) * Self.cell + Self.numbers,
-      height: CGFloat(chart.height) * Self.cell + Self.footer)
+      height: CGFloat(chart.height) * Self.cell + Self.footer,
+    )
   }
   private func cellAt(_ p: CGPoint, in chart: Chart) -> Cell? {
     let col: Int = Int(floor((p.x - gridOrigin.x) / Self.cell))
@@ -77,7 +79,7 @@ struct ChartEditor: View {
       x: gridOrigin.x + CGFloat(cell.col) * Self.cell,
       y: (CGFloat(chart.height) - 1.0 - CGFloat(cell.row)) * Self.cell,
       width: Self.cell,
-      height: Self.cell
+      height: Self.cell,
     )
   }
 
@@ -111,7 +113,8 @@ struct ChartEditor: View {
       let t = Double(i) / Double(steps)
       return Cell(
         col: a.col + Int((Double(dc) * t).rounded()),
-        row: a.row + Int((Double(dr) * t).rounded()))
+        row: a.row + Int((Double(dr) * t).rounded()),
+      )
     }
   }
 
@@ -135,14 +138,16 @@ struct ChartEditor: View {
       get: { document.design.chart.width },
       set: { newValue in
         resize(width: newValue, height: document.design.chart.height)
-      })
+      },
+    )
   }
   private var heightBinding: Binding<Int> {
     Binding(
       get: { document.design.chart.height },
       set: { newValue in
         resize(width: document.design.chart.width, height: newValue)
-      })
+      },
+    )
   }
 
   // x: 0 ──── 30 ──── 54 ─────────────────────── gridEnd ──── gridEnd+24
@@ -171,7 +176,8 @@ struct ChartEditor: View {
       symbols[stitch] = ctx.resolve(
         Text(verbatim: stitch.symbol)
           .font(.system(size: Self.cell * 0.6))
-          .foregroundStyle(.black))
+          .foregroundStyle(.black)
+      )
     }
 
     for row in 0..<chart.height {
@@ -233,7 +239,9 @@ struct ChartEditor: View {
     }
   }
   private func drawIssues(
-    _ ctx: inout GraphicsContext, chart: Chart, issues: [ChartIssue]
+    _ ctx: inout GraphicsContext,
+    chart: Chart,
+    issues: [ChartIssue],
   ) {
     for issue in issues where issue.kind != .oddHeight {
       let first = cellRect(Cell(col: 0, row: issue.row), in: chart)
@@ -245,7 +253,8 @@ struct ChartEditor: View {
       ctx.draw(
         badge.font(.caption.bold().monospacedDigit()).foregroundStyle(tint),
         at: CGPoint(x: Self.badge / 2, y: first.midY),
-        anchor: .center)
+        anchor: .center,
+      )
     }
   }
 
@@ -256,7 +265,7 @@ struct ChartEditor: View {
 }
 
 /// A tool strip: one labeled swatch per stitch, the current brush highlighted.
-private struct StitchPalette: View {
+fileprivate struct StitchPalette: View {
   @Binding var brush: Stitch
 
   var body: some View {

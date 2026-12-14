@@ -21,12 +21,22 @@ struct CowlSchematic: TemplateSchematic {
 
     // borderRounds of totalRounds at the top and the bottom edge.
     let band = r.height * CGFloat(plan.borderRounds) / CGFloat(plan.totalRounds)
-    ctx.fill(Path(CGRect(x: r.minX, y: r.minY, width: r.width, height: band)), with: SchematicPen.garter)
-    ctx.fill(Path(CGRect(x: r.minX, y: r.maxY - band, width: r.width, height: band)), with: SchematicPen.garter)
+    ctx.fill(
+      Path(CGRect(x: r.minX, y: r.minY, width: r.width, height: band)),
+      with: SchematicPen.garter,
+    )
+    ctx.fill(
+      Path(CGRect(x: r.minX, y: r.maxY - band, width: r.width, height: band)),
+      with: SchematicPen.garter,
+    )
     ctx.stroke(Path(r), with: SchematicPen.outline, lineWidth: 1)
 
     // The label gives the full circumference, so the flat width isn't mistaken for the size.
-    pen.across(&ctx, r, pen.dimension(plan.circumferenceCm, target: spec.circumferenceCm, suffix: " around"))
+    pen.across(
+      &ctx,
+      r,
+      pen.dimension(plan.circumferenceCm, target: spec.circumferenceCm, suffix: " around"),
+    )
     pen.up(&ctx, r, pen.dimension(plan.heightCm, target: spec.heightCm))
   }
 

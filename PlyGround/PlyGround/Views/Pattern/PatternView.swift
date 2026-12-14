@@ -16,7 +16,8 @@ struct PatternView: View {
         NSPasteboard.general.clearContents()
         NSPasteboard.general.setData(
           lines.joined(separator: "\n").data(using: .utf8),
-          forType: .string)
+          forType: .string,
+        )
       }
       .padding(.bottom, 12)  // off the window's bottom edge
     }

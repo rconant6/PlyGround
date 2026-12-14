@@ -1,6 +1,7 @@
 // Each spec's form(), as data: checks that don't need a window to draw it.
 import PlyCore
 import Testing
+
 @testable import PlyGround
 
 // MainActor: the app target defaults to it, so its types are only usable from there.
@@ -28,9 +29,11 @@ import Testing
     // One focus value per typed box on screen.
     #expect(Set(fields).count == fields.count)
     // The case key reaches this spec in its own template.
-    #expect(Template.standard(.scarf)[keyPath: S.caseKey] != nil
-      || Template.standard(.cowl)[keyPath: S.caseKey] != nil
-      || Template.standard(.hat)[keyPath: S.caseKey] != nil)
+    #expect(
+      Template.standard(.scarf)[keyPath: S.caseKey] != nil
+        || Template.standard(.cowl)[keyPath: S.caseKey] != nil
+        || Template.standard(.hat)[keyPath: S.caseKey] != nil
+    )
   }
 
   @Test func scarf() { Self.check(ScarfSpec.self) }
@@ -46,7 +49,9 @@ import Testing
   }
 
   @Test func everyFieldNamesItsUndoStep() {
-    let all: [SetupField] = [.skein, .stitches, .rows, .width, .length, .circumference, .height, .head, .brim]
+    let all: [SetupField] = [
+      .skein, .stitches, .rows, .width, .length, .circumference, .height, .head, .brim,
+    ]
     #expect(Set(all.map(\.actionName)).count == all.count)
     #expect(all.allSatisfy { $0.actionName.hasPrefix("Change ") })
   }

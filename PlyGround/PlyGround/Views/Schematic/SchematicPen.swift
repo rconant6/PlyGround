@@ -34,7 +34,8 @@ struct SchematicPen {
   func fit(_ canvas: CGSize, extentCm: CGSize) -> CGRect {
     let room = CGSize(
       width: max(1, canvas.width - 2 * Self.pad - Self.labelRoom.width),
-      height: max(1, canvas.height - 2 * Self.pad - Self.labelRoom.height))
+      height: max(1, canvas.height - 2 * Self.pad - Self.labelRoom.height),
+    )
     // points per cm, the same on both axes so the shape keeps its real proportions
     let scale = min(room.width / extentCm.width, room.height / extentCm.height)
     let w = extentCm.width * scale
@@ -47,7 +48,9 @@ struct SchematicPen {
     let y = r.maxY + 10
     ctx.stroke(
       dimensionLine(from: CGPoint(x: r.minX, y: y), to: CGPoint(x: r.maxX, y: y)),
-      with: .color(.secondary), lineWidth: 1)
+      with: .color(.secondary),
+      lineWidth: 1,
+    )
     ctx.draw(label, at: CGPoint(x: r.midX, y: y + 4), anchor: .top)
   }
 
@@ -56,7 +59,9 @@ struct SchematicPen {
     let x = r.maxX + 10
     ctx.stroke(
       dimensionLine(from: CGPoint(x: x, y: r.minY), to: CGPoint(x: x, y: r.maxY)),
-      with: .color(.secondary), lineWidth: 1)
+      with: .color(.secondary),
+      lineWidth: 1,
+    )
     ctx.draw(label, at: CGPoint(x: x + 6, y: r.midY), anchor: .leading)
   }
 
@@ -65,7 +70,8 @@ struct SchematicPen {
     var p = Path()
     p.move(to: a)
     p.addLine(to: b)
-    let across = a.x == b.x ? CGSize(width: Self.tick, height: 0) : CGSize(width: 0, height: Self.tick)
+    let across =
+      a.x == b.x ? CGSize(width: Self.tick, height: 0) : CGSize(width: 0, height: Self.tick)
     for end in [a, b] {
       p.move(to: CGPoint(x: end.x - across.width, y: end.y - across.height))
       p.addLine(to: CGPoint(x: end.x + across.width, y: end.y + across.height))
@@ -79,7 +85,8 @@ struct SchematicPen {
     let knit = Text(length(knitCm) + suffix).font(.callout.monospacedDigit())
     guard abs(knitCm - targetCm) > Self.showTargetOver else { return knit }
     return Text(
-      "\(knit)\n\(Text("asked \(length(targetCm))").foregroundStyle(.secondary).font(.caption))")
+      "\(knit)\n\(Text("asked \(length(targetCm))").foregroundStyle(.secondary).font(.caption))"
+    )
   }
 
   /// A cm value in the current units, 1 decimal.

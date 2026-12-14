@@ -17,8 +17,10 @@ public struct ScarfSpec: TemplateSpec {
   public var construction: Construction { .flat }
 
   public init(
-    widthCm: Double = 20, lengthCm: Double = 150, edgeStitches: Int = 3,
-    borderRidges: Int = 3
+    widthCm: Double = 20,
+    lengthCm: Double = 150,
+    edgeStitches: Int = 3,
+    borderRidges: Int = 3,
   ) {
     self.widthCm = widthCm
     self.lengthCm = lengthCm
@@ -83,7 +85,7 @@ public struct ScarfSpec: TemplateSpec {
       totalRows: totalRows,
       widthCm: knitWidthCm,
       lengthCm: knitLengthCm,
-      yarn: yarn
+      yarn: yarn,
     )
   }
 

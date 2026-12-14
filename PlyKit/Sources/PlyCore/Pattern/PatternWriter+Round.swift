@@ -79,7 +79,7 @@ extension PatternWriter {
 
 /// One piece of a written spread: some plain stitches and the change after them, or plain stitches
 /// left over at the end. Serves only `spread`, so it stays here.
-private enum SpreadUnit: Hashable {
+fileprivate enum SpreadUnit: Hashable {
   case pair(plain: Int, change: String)  // plain may be 0: "k2tog" alone
   case plain(Int)  // trailing knits after the last change, or the whole row when nothing changes
 

@@ -3,6 +3,7 @@
 import PlyCore
 import SwiftUI
 import Testing
+
 @testable import PlyGround
 
 @MainActor
@@ -50,7 +51,9 @@ import Testing
   @Test func aStepperCommitsEachClick() {
     let (doc, editor) = editing(.hat)
     let undo = TestUndo()
-    undo.action { editor.step(\.hat, \.rib.knit, "Change Rib", undo: undo.manager).wrappedValue = 3 }
+    undo.action {
+      editor.step(\.hat, \.rib.knit, "Change Rib", undo: undo.manager).wrappedValue = 3
+    }
     #expect(doc.design.template.hat?.rib.knit == 3)
     #expect(undo.manager.undoActionName == "Change Rib")
   }

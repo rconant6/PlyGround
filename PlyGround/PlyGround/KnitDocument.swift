@@ -10,8 +10,8 @@ import UniformTypeIdentifiers
 
 /// The .plyknit file type. Only KnitDocument needs it, so it stays here (fileprivate).
 /// Matches the exported type in Info.plist.
-fileprivate extension UTType {
-  static let plyknit: UTType = UTType(exportedAs: "jp.2815SARrd.PlyGround.plyknit")
+extension UTType {
+  fileprivate static let plyknit: UTType = UTType(exportedAs: "jp.2815SARrd.PlyGround.plyknit")
 }
 
 /// One open design. The only place the app changes a Design: every edit goes through `edit`,
@@ -67,8 +67,9 @@ fileprivate extension UTType {
 
   /// The one edit door. `change` works on a copy; a throw or a no-op changes nothing.
   func edit(
-    _ actionName: String, undo: UndoManager?,
-    _ change: (inout Design) throws(DesignError) -> Void
+    _ actionName: String,
+    undo: UndoManager?,
+    _ change: (inout Design) throws(DesignError) -> Void,
   ) throws(DesignError) {
     var next = design
     try change(&next)

@@ -61,18 +61,33 @@ public enum Template: Hashable, Codable, Sendable {
     switch self {
     case .scarf(let s):
       Self.derive(
-        s, chart: chart, materials: materials, wrap: Plan.scarf)
+        s,
+        chart: chart,
+        materials: materials,
+        wrap: Plan.scarf,
+      )
     case .cowl(let c):
       Self.derive(
-        c, chart: chart, materials: materials, wrap: Plan.cowl)
+        c,
+        chart: chart,
+        materials: materials,
+        wrap: Plan.cowl,
+      )
     case .hat(let h):
       Self.derive(
-        h, chart: chart, materials: materials, wrap: Plan.hat)
+        h,
+        chart: chart,
+        materials: materials,
+        wrap: Plan.hat,
+      )
     }
   }
 
   private static func derive<S: TemplateSpec>(
-    _ spec: S, chart: Chart, materials: Materials, wrap: (S.Planned) -> Plan
+    _ spec: S,
+    chart: Chart,
+    materials: Materials,
+    wrap: (S.Planned) -> Plan,
   ) -> Derived {
     let planned = Result { () throws(DesignError) in
       try spec.plan(body: chart, materials: materials)
@@ -82,7 +97,8 @@ public enum Template: Hashable, Codable, Sendable {
     return Derived(
       plan: planned.map(wrap),
       issues: chart.issues(for: spec.construction),
-      pattern: pattern)
+      pattern: pattern,
+    )
   }
 
 }

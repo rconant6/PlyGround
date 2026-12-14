@@ -18,15 +18,17 @@ public struct Gauge: Hashable, Codable, Sendable {
 
   /// From a measured swatch: counts over a width and height in cm.
   public init(
-    swatchStitches: Double, swatchRows: Double,
-    widthCm: Double, heightCm: Double
+    swatchStitches: Double,
+    swatchRows: Double,
+    widthCm: Double,
+    heightCm: Double,
   ) throws(DesignError) {
     let inputs = [swatchStitches, swatchRows, widthCm, heightCm]
     guard inputs.allSatisfy({ $0.isFinite && $0 > 0 }) else { throw .invalidGauge }
 
     self.init(
       stitchesPer10cm: swatchStitches / widthCm * 10,
-      rowsPer10cm: swatchRows / heightCm * 10
+      rowsPer10cm: swatchRows / heightCm * 10,
     )
     try validate()
   }

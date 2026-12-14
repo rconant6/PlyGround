@@ -24,7 +24,12 @@ struct HatSchematic: TemplateSchematic {
     // The crown narrows to the last few stitches: nearly a point.
     let topW = frame.width * Double(plan.crown.endStitches) / Double(plan.castOn)
 
-    let body = CGRect(x: frame.minX, y: frame.minY + crownH, width: frame.width, height: frame.height - crownH)
+    let body = CGRect(
+      x: frame.minX,
+      y: frame.minY + crownH,
+      width: frame.width,
+      height: frame.height - crownH,
+    )
     var crown = Path()
     crown.move(to: CGPoint(x: frame.minX, y: body.minY))
     crown.addLine(to: CGPoint(x: frame.maxX, y: body.minY))
@@ -43,7 +48,11 @@ struct HatSchematic: TemplateSchematic {
     ctx.stroke(Path(brim), with: SchematicPen.outline, lineWidth: 1)
 
     // Around: under the brim edge, against the size asked for (head plus ease).
-    pen.across(&ctx, frame, pen.dimension(plan.circumferenceCm, target: spec.targetCm, suffix: " around"))
+    pen.across(
+      &ctx,
+      frame,
+      pen.dimension(plan.circumferenceCm, target: spec.targetCm, suffix: " around"),
+    )
     // Height on the right, with a second tick where the crown starts.
     pen.up(&ctx, frame, pen.dimension(plan.heightCm, target: spec.heightCm))
     let x = frame.maxX + 10
@@ -59,7 +68,9 @@ struct HatSchematic: TemplateSchematic {
       SummaryLine(label: "Repeats", value: "\(plan.repeatsAround) around × \(plan.repeatsUp) up"),
       SummaryLine(
         label: "Crown",
-        value: "\(plan.crown.sections) sections, \(plan.crown.rounds) rnds, \(pen.length(plan.crownCm))"),
+        value:
+          "\(plan.crown.sections) sections, \(plan.crown.rounds) rnds, \(pen.length(plan.crownCm))",
+      ),
     ]
     if let setup = plan.crown.setup {
       lines.append(SummaryLine(label: "Setup", value: "\(setup.from) → \(setup.to) sts"))

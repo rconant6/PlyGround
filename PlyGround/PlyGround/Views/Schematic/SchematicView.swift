@@ -15,8 +15,10 @@ struct SchematicView: View {
     switch plan {
     case .failure(let error):
       ContentUnavailableView(
-        "Can't size this", systemImage: "exclamationmark.triangle",
-        description: Text(error.errorDescription ?? ""))
+        "Can't size this",
+        systemImage: "exclamationmark.triangle",
+        description: Text(error.errorDescription ?? ""),
+      )
     case .success(let plan):
       let pen = SchematicPen(units: units)
       let drawing = drawing(for: plan)
@@ -38,9 +40,9 @@ struct SchematicView: View {
   /// because it needs S.Planned.)
   private func drawing(for plan: Plan) -> (any TemplateSchematic)? {
     switch (design.template, plan) {
-    case let (.scarf(s), .scarf(p)): ScarfSchematic(spec: s, plan: p)
-    case let (.cowl(s), .cowl(p)): CowlSchematic(spec: s, plan: p)
-    case let (.hat(s), .hat(p)): HatSchematic(spec: s, plan: p)
+    case (.scarf(let s), .scarf(let p)): ScarfSchematic(spec: s, plan: p)
+    case (.cowl(let s), .cowl(let p)): CowlSchematic(spec: s, plan: p)
+    case (.hat(let s), .hat(let p)): HatSchematic(spec: s, plan: p)
     default: nil  // a template and a plan of different kinds can't come out of derive(): draw nothing
     }
   }
@@ -55,7 +57,9 @@ struct SchematicView: View {
     [
       // Rounded up: better a little yarn left over than a few meters short.
       SummaryLine(
-        label: "Yarn", value: "\(Int(units.showYarn(plan.yarn.meters).rounded(.up))) \(units.yarnLabel)"),
+        label: "Yarn",
+        value: "\(Int(units.showYarn(plan.yarn.meters).rounded(.up))) \(units.yarnLabel)",
+      ),
       SummaryLine(label: "Skeins", value: "\(plan.yarn.skeins)"),
     ]
   }

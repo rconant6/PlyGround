@@ -28,7 +28,7 @@ struct NumberRow: View {
             .multilineTextAlignment(.trailing)
             .frame(maxWidth: 90)
             .focused(focus, equals: field)
-            .onSubmit { editor.commit(field, undo: undo ) }
+            .onSubmit { editor.commit(field, undo: undo) }
           Text(unit).foregroundStyle(.secondary)
         }
       }

@@ -15,7 +15,7 @@ public enum Plan: Hashable, Sendable {
     switch self {
     case .scarf(let s): s.castOn
     case .cowl(let c): c.castOn
-    case .hat (let h): h.castOn
+    case .hat(let h): h.castOn
     }
   }
   public var yarn: YarnUse {

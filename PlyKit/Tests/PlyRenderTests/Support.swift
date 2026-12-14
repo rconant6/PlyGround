@@ -7,7 +7,7 @@ let cmGauge = Gauge(stitchesPer10cm: 10, rowsPer10cm: 10)
 
 /// A fabric made straight from rows, at `gauge` (default 1 cm cells).
 func fabric(_ rows: [[Stitch]], gauge: Gauge = cmGauge) -> Fabric {
-	Fabric(rows: rows, gauge: gauge)
+  Fabric(rows: rows, gauge: gauge)
 }
 
 /// The Mac's own GPU. The GPU suite is skipped where there's none.
@@ -19,5 +19,5 @@ func close(_ a: Float, _ b: Float, within tol: Float = 1e-4) -> Bool { abs(a - b
 
 /// Two points within a tolerance, both ways.
 func close(_ a: SIMD2<Float>, _ b: SIMD2<Float>, within tol: Float = 1e-4) -> Bool {
-	close(a.x, b.x, within: tol) && close(a.y, b.y, within: tol)
+  close(a.x, b.x, within: tol) && close(a.y, b.y, within: tol)
 }

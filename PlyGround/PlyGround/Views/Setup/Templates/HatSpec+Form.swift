@@ -18,13 +18,15 @@ extension HatSpec: SpecForm {
           .length("Head", \.headCm, .head),
           // Negative ease: the hat is knit smaller than the head, so the rib grips.
           .count("Ease", \.easePercent, okEase, action: "Change Ease", suffix: "%"),
-        ]),
+        ],
+      ),
       SpecGroup(
         title: "Size",
         rows: [
           .length("Height", \.heightCm, .height),
           .length("Brim", \.brimCm, .brim),
-        ]),
+        ],
+      ),
       // No brim: the plan ignores the rib, so the form doesn't offer it.
       SpecGroup(
         title: "Brim rib",
@@ -32,13 +34,15 @@ extension HatSpec: SpecForm {
           .count("Knit", \.rib.knit, Rib.okCount, action: "Change Rib"),
           .count("Purl", \.rib.purl, Rib.okCount, action: "Change Rib"),
         ],
-        enabled: { $0.brimCm > 0 }),
+        enabled: { $0.brimCm > 0 },
+      ),
       // The wedges the crown decreases in; 8 is the common choice (to confirm).
       SpecGroup(
         title: "Crown",
         rows: [
           .count("Sections", \.crownSections, okSections, action: "Change Crown")
-        ]),
+        ],
+      ),
     ]
   }
 }

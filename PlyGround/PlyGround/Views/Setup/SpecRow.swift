@@ -16,8 +16,12 @@ enum SpecRow<S> {
   case length(String, WritableKeyPath<S, Double> & Sendable, SetupField)
   /// A stepper. Commits every click, named by `action`. `suffix` follows the value: "Ease: -10%".
   case count(
-    String, WritableKeyPath<S, Int> & Sendable, ClosedRange<Int>,
-    action: String, suffix: String = "")
+    String,
+    WritableKeyPath<S, Int> & Sendable,
+    ClosedRange<Int>,
+    action: String,
+    suffix: String = "",
+  )
 
   /// The label, and the ForEach id: unique within its group.
   var title: String {

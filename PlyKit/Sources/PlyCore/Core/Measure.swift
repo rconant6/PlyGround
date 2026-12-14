@@ -18,5 +18,6 @@ public enum Measure {
 
   /// 4 in is 10.16 cm, 1.6% wider than 10 cm, so an imperial square holds 1.016 times as many
   /// stitches. Computed from the definitions above, never written as 1.016, so they can't disagree.
-  public static let imperialSpanPerMetricSpan = imperialGaugeSpanInches * cmPerInch / metricGaugeSpanCm
+  public static let imperialSpanPerMetricSpan =
+    imperialGaugeSpanInches * cmPerInch / metricGaugeSpanCm
 }

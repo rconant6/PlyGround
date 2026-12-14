@@ -17,7 +17,8 @@ extension ScarfSpec: SpecForm {
         rows: [
           .length("Width", \.widthCm, .width),
           .length("Length", \.lengthCm, .length),
-        ]),
+        ],
+      ),
       // Garter (knit every row) lies flat, so it frames the body and stops the edges curling.
       // One garter ridge is 2 rows: the bump you count on the fabric.
       SpecGroup(
@@ -25,7 +26,8 @@ extension ScarfSpec: SpecForm {
         rows: [
           .count("Edge stitches", \.edgeStitches, okEdgeStitches, action: "Change Edge Stitches"),
           .count("End ridges", \.borderRidges, okBorderRidges, action: "Change Border Ridges"),
-        ]),
+        ],
+      ),
     ]
   }
 }

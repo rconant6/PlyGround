@@ -26,12 +26,20 @@ struct ScarfSchematic: TemplateSchematic {
     let edge = r.height * CGFloat(spec.edgeStitches) / CGFloat(plan.castOn)
     let garter = SchematicPen.garter
     ctx.fill(Path(CGRect(x: r.minX, y: r.minY, width: border, height: r.height)), with: garter)
-    ctx.fill(Path(CGRect(x: r.maxX - border, y: r.minY, width: border, height: r.height)), with: garter)
     ctx.fill(
-      Path(CGRect(x: r.minX + border, y: r.minY, width: r.width - 2 * border, height: edge)), with: garter)
+      Path(CGRect(x: r.maxX - border, y: r.minY, width: border, height: r.height)),
+      with: garter,
+    )
     ctx.fill(
-      Path(CGRect(x: r.minX + border, y: r.maxY - edge, width: r.width - 2 * border, height: edge)),
-      with: garter)
+      Path(CGRect(x: r.minX + border, y: r.minY, width: r.width - 2 * border, height: edge)),
+      with: garter,
+    )
+    ctx.fill(
+      Path(
+        CGRect(x: r.minX + border, y: r.maxY - edge, width: r.width - 2 * border, height: edge)
+      ),
+      with: garter,
+    )
     ctx.stroke(Path(r), with: SchematicPen.outline, lineWidth: 1)
 
     pen.across(&ctx, r, pen.dimension(plan.lengthCm, target: spec.lengthCm))

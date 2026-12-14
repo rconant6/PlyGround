@@ -15,7 +15,7 @@ public struct Design: Hashable, Sendable {
   public init(
     materials: Materials = .standard,
     template: Template = .standard(.scarf),
-    chart: Chart = .seed
+    chart: Chart = .seed,
   ) {
     self.materials = materials
     self.template = template
@@ -34,9 +34,14 @@ public struct Design: Hashable, Sendable {
         materials: Materials(gauge: v1.spec.gauge, yarn: v1.spec.yarn),
         template: .scarf(
           spec: ScarfSpec(
-            widthCm: v1.spec.widthCm, lengthCm: v1.spec.lengthCm,
-            edgeStitches: v1.spec.edgeStitches, borderRidges: v1.spec.borderRidges)),
-        chart: v1.chart)
+            widthCm: v1.spec.widthCm,
+            lengthCm: v1.spec.lengthCm,
+            edgeStitches: v1.spec.edgeStitches,
+            borderRidges: v1.spec.borderRidges,
+          )
+        ),
+        chart: v1.chart,
+      )
     case 2:
       let file = try decode(DesignFile.self, from: fileData)
       self.init(materials: file.materials, template: file.template, chart: file.chart)
@@ -56,7 +61,13 @@ public struct Design: Hashable, Sendable {
 
     do {
       return try encoder.encode(
-        DesignFile(version: Self.fileVersion, materials: materials, template: template, chart: chart))
+        DesignFile(
+          version: Self.fileVersion,
+          materials: materials,
+          template: template,
+          chart: chart,
+        )
+      )
     } catch {
       throw .unreadable
     }
@@ -106,4 +117,4 @@ fileprivate struct ScarfSpecV1: Decodable {
   var yarn: Yarn
 }
 
-private struct FileHeader: Decodable { var version: Int }
+fileprivate struct FileHeader: Decodable { var version: Int }

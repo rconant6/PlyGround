@@ -28,7 +28,7 @@ public struct HatSpec: TemplateSpec {
     heightCm: 21,
     brimCm: 5,
     rib: .k2p2,
-    crownSections: 8
+    crownSections: 8,
   )
 
   public var construction: Construction { .round }
@@ -54,13 +54,24 @@ public struct HatSpec: TemplateSpec {
     let circumferenceCm = g.widthCm(ofStitches: castOn)
     let heightCm = g.heightCm(ofRows: totalRounds)
     let yarn = YarnUse(
-      stitches: castOn * (brimRounds + bodyRounds) + crown.stitchesMade, materials: materials)
+      stitches: castOn * (brimRounds + bodyRounds) + crown.stitchesMade,
+      materials: materials,
+    )
 
     return HatPlan(
-      castOn: castOn, brimRounds: brimRounds, repeatsAround: castOn / body.width,
+      castOn: castOn,
+      brimRounds: brimRounds,
+      repeatsAround: castOn / body.width,
       repeatsUp: repeatsUp,
-      chartHeight: body.height, bodyRounds: bodyRounds, totalRounds: totalRounds, crown: crown,
-      circumferenceCm: circumferenceCm, heightCm: heightCm, crownCm: crownCm, yarn: yarn)
+      chartHeight: body.height,
+      bodyRounds: bodyRounds,
+      totalRounds: totalRounds,
+      crown: crown,
+      circumferenceCm: circumferenceCm,
+      heightCm: heightCm,
+      crownCm: crownCm,
+      yarn: yarn,
+    )
   }
 
   public func pattern(plan: HatPlan, chart: Chart) -> [String] {
@@ -93,6 +104,11 @@ public struct HatSpec: TemplateSpec {
     }
 
     return HatPlan.Crown(
-      setup: setup, sections: s, perSection: k, rounds: rounds, stitchesMade: stitchesMade)
+      setup: setup,
+      sections: s,
+      perSection: k,
+      rounds: rounds,
+      stitchesMade: stitchesMade,
+    )
   }
 }

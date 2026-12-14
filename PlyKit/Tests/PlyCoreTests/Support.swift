@@ -9,12 +9,12 @@ let testGauge = Gauge(stitchesPer10cm: 20, rowsPer10cm: 28)
 
 /// Materials for the sizing tests: `gauge` (default testGauge) and 200 m worsted skeins.
 func testMaterials(gauge: Gauge = testGauge) -> Materials {
-	Materials(gauge: gauge, yarn: Yarn(weight: .worsted, metersPerSkein: 200))
+  Materials(gauge: gauge, yarn: Yarn(weight: .worsted, metersPerSkein: 200))
 }
 
 /// The spec most scarf tests use: 19 × 150 cm, 3 edge stitches, 3 ridges.
 func testSpec() -> ScarfSpec {
-	ScarfSpec(widthCm: 19, lengthCm: 150, edgeStitches: 3, borderRidges: 3)
+  ScarfSpec(widthCm: 19, lengthCm: 150, edgeStitches: 3, borderRidges: 3)
 }
 
 /// Worsted at its typical gauge (18 sts, 24 rows per 10 cm) with 200 m skeins: the R-step worked examples.
@@ -22,5 +22,5 @@ let worsted = Materials.standard
 
 /// `stitches` repeated `n` times end to end: [k, k2tog] × 3 reads like a pattern's "*k1, k2tog; rep".
 func times(_ n: Int, _ stitches: [Stitch]) -> [Stitch] {
-	Array(repeating: stitches, count: n).flatMap { $0 }
+  Array(repeating: stitches, count: n).flatMap { $0 }
 }
