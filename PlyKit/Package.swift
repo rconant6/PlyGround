@@ -12,7 +12,7 @@ let m3Steps: [String] = [
   "M3_K1",  // Stitch.lean, Side.rsFace, Rib.worked, EvenSpread.worked, Fabric
   "M3_K2",  // TemplateSpec.fabric, Fabric+Scarf/Cowl/Hat, Derived.fabric
   "M3_R1",  // StitchShape, StitchInstance, Palette, FabricGeometry
-  // "M3_R2",  // FabricCamera, FabricUniforms
+  "M3_R2",  // FabricCamera, FabricUniforms
   // "M3_R3",  // RenderError, FabricShaders.metal, FabricRenderer
 ]
 
