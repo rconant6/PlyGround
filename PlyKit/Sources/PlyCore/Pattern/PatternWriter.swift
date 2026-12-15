@@ -6,19 +6,22 @@
 public enum PatternWriter {
   struct Run: Hashable {
     let abbreviation: String
+    let color: Int?  // nil when the row isn't written in colors
     var count: Int
     // "k3", "p1", "yo", "[k2tog] 2 times"
     var text: String {
-      switch (abbreviation, count) {
-      case ("k", _), ("p", _): "\(abbreviation)\(count)"
-      case (_, 1): abbreviation
-      default: "[\(abbreviation)] \(count) times"
+      let tag = color.map { " " + PatternWriter.letter($0) } ?? ""
+
+      return switch (abbreviation, count) {
+      case ("k", _), ("p", _): "\(abbreviation)\(count)\(tag)"
+      case (_, 1): "\(abbreviation)\(tag)"
+      default: "[\(abbreviation)\(tag)] \(count) times"
       }
     }
   }
 
-  /// One chart row as written. `label` is the 1-based row number the knitter sees.
-  /// Flat, it decides the side (odd labels are RS); in the round every row is RS.
+  /// One chart row as written. A row that's all A reads as before; any other color tags every run, and the
+  /// flat edges, with its letter.
   public static func row(
     _ r: Int,
     of chart: Chart<some ChartCell>,
@@ -27,11 +30,13 @@ public enum PatternWriter {
     construction: Construction = .flat,
   ) -> String {
     let side = construction.side(ofRow: label - 1)
-    // RS reads right to left. `reversed()` is a lazy view, so wrap it in Array to get [Stitch].
+    // RS reads right to left. `reversed()` is a lazy view, so wrap it in Array to get [ColorStitch].
     // In the round every row is RS, so a round chart row is always reversed.
-    let stitches = chart.row(r).map(\.stitch)
-    let cells = side == .rs ? stitches.reversed() : stitches
-    let body = runs(of: cells, on: side).map(\.text).joined(separator: ", ")
+    let cells = chart.row(r).map(\.colored)
+    let colored = cells.contains { $0.stitch != .noStitch && $0.color != 0 }
+    let ordered = side == .rs ? Array(cells.reversed()) : cells
+    let body = runs(of: ordered, on: side, colored: colored).map(\.text).joined(separator: ", ")
+    let edge = colored ? "k\(e) A" : "k\(e)"
 
     switch construction {
     case .flat:
@@ -39,7 +44,7 @@ public enum PatternWriter {
       let head = "\(construction.rowWord) \(label) (\(side.label)):"
       // The edges are garter, so they're knit on both sides.
       return e > 0
-        ? "\(head) k\(e), *\(body); rep from * to last \(e) sts, k\(e)."
+        ? "\(head) \(edge), *\(body); rep from * to last \(e) sts, \(edge)."
         : "\(head) *\(body); rep from * to end."
     case .round:
       // "Rnd 7:": no side tag, the work is never turned. No edges either: a tube has none,
@@ -48,16 +53,17 @@ public enum PatternWriter {
     }
   }
 
-  static func runs(of cells: [Stitch], on side: Side) -> [Run] {
+  /// Neighbours with the same abbreviation and color merge into one run. `colored` false drops colors.
+  static func runs(of cells: [ColorStitch], on side: Side, colored: Bool) -> [Run] {
     var runs: [Run] = []
 
-    for cell in cells {
-      if cell == .noStitch { continue }
-      let abbr = cell.abbreviation(on: side)
-      if runs.last?.abbreviation == abbr {
+    for cell in cells where cell.stitch != .noStitch {
+      let abbr = cell.stitch.abbreviation(on: side)
+      let color = colored ? cell.color : nil
+      if runs.last?.abbreviation == abbr, runs.last?.color == color {
         runs[runs.count - 1].count += 1
       } else {
-        runs.append(Run(abbreviation: abbr, count: 1))
+        runs.append(Run(abbreviation: abbr, color: color, count: 1))
       }
     }
     return runs
