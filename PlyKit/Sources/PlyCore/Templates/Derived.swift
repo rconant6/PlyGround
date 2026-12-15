@@ -6,4 +6,5 @@ public struct Derived: Equatable, Sendable {
   public let issues: [ChartIssue]
   public let pattern: [String]  // empty when the plan fails
   public let fabric: Fabric?  // nil when the plan fails
+  public let yarn: [YarnUse] // one per palette color, in order: empty when the plan fails
 }

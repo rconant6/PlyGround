@@ -18,11 +18,4 @@ public enum Plan: Hashable, Sendable {
     case .hat(let h): h.castOn
     }
   }
-  public var yarn: YarnUse {
-    switch self {
-    case .scarf(let s): s.yarn
-    case .cowl(let c): c.yarn
-    case .hat(let h): h.yarn
-    }
-  }
 }

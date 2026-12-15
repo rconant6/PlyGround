@@ -8,7 +8,7 @@
 /// The finished piece as seen from the right side: every stitch the knitter makes, row by row, at
 /// the gauge's size. Knitting knowledge only: which stitch shows where. How it's drawn is PlyRender's.
 public struct Fabric: Hashable, Sendable {
-  public let rows: [[Stitch]]  // cast-on first; each row left -> right as seen from the RS; never .noStitch
+  public let rows: [[ColorStitch]]  // cast-on first; each row left -> right as seen from the RS; never .noStitch
   public let stitchCm: Double  // one stitch's width: 10 / stitchesPer10cm
   public let rowCm: Double  // one row's height: 10 / rowsPer10cm
 
@@ -22,10 +22,15 @@ public struct Fabric: Hashable, Sendable {
   public var widthCm: Double { Double(widest) * stitchCm }
   public var heightCm: Double { Double(rows.count) * rowCm }
 
-  public init(rows: [[Stitch]], gauge: Gauge) {
+  public init(rows: [[ColorStitch]], gauge: Gauge) {
     self.rows = rows
     self.rowCm = gauge.heightCm(ofRows: 1)
     self.stitchCm = gauge.stitchWidthCm
+  }
+  /// Stitches PlyCore writes itself (garter, rib, the crown), in A. Everything outside the chart is worked in
+  /// the main color.
+  public static func inMain(_ stitches: [Stitch]) -> [ColorStitch] {
+    stitches.map({ ColorStitch($0) })
   }
 
   /// One chart row as it shows in the fabric, `repeats` times across. A chart cell already shows the RS
@@ -35,8 +40,9 @@ public struct Fabric: Hashable, Sendable {
     _ r: Int,
     of chart: Chart<some ChartCell>,
     repeats: Int,
-  ) -> [Stitch] {
-    let one = chart.row(r).map(\.stitch).filter { $0 != .noStitch }
+  ) -> [ColorStitch] {
+    let one = chart.row(r).filter { $0.stitch != .noStitch }
+      .map(\.colored)
 
     return Array(repeating: one, count: repeats).flatMap { $0 }
   }

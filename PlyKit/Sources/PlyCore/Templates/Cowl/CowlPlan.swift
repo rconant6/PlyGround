@@ -8,5 +8,4 @@
 public struct CowlPlan: Hashable, Sendable {
   public let castOn, repeatsAround, repeatsUp, borderRounds, chartHeight, totalRounds: Int
   public let circumferenceCm, heightCm: Double  // as knitted
-  public let yarn: YarnUse
 }

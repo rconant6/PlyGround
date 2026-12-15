@@ -74,7 +74,6 @@ public struct ScarfSpec: TemplateSpec {
       materials.gauge.widthCm(ofStitches: castOn)
     let knitLengthCm: Double =
       materials.gauge.heightCm(ofRows: totalRows)
-    let yarn = YarnUse(stitches: castOn * totalRows, materials: materials)
 
     return ScarfPlan(
       castOn: castOn,
@@ -85,7 +84,6 @@ public struct ScarfSpec: TemplateSpec {
       totalRows: totalRows,
       widthCm: knitWidthCm,
       lengthCm: knitLengthCm,
-      yarn: yarn,
     )
   }
 

@@ -96,12 +96,14 @@ public enum Template: Hashable, Codable, Sendable {
     let plan = try? planned.get()
     let pattern = plan.map { spec.pattern(plan: $0, chart: chart) } ?? []
     let fabric = plan.map { spec.fabric(plan: $0, chart: chart, gauge: materials.gauge) }
+    let yarn = fabric?.yarn(materials: materials) ?? []
 
     return Derived(
       plan: planned.map(wrap),
       issues: chart.issues(for: spec.construction),
       pattern: pattern,
       fabric: fabric,
+      yarn: yarn,
     )
   }
 

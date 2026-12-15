@@ -53,10 +53,6 @@ public struct HatSpec: TemplateSpec {
     let totalRounds = brimRounds + bodyRounds + crown.rounds
     let circumferenceCm = g.widthCm(ofStitches: castOn)
     let heightCm = g.heightCm(ofRows: totalRounds)
-    let yarn = YarnUse(
-      stitches: castOn * (brimRounds + bodyRounds) + crown.stitchesMade,
-      materials: materials,
-    )
 
     return HatPlan(
       castOn: castOn,
@@ -70,7 +66,6 @@ public struct HatSpec: TemplateSpec {
       circumferenceCm: circumferenceCm,
       heightCm: heightCm,
       crownCm: crownCm,
-      yarn: yarn,
     )
   }
 

@@ -29,8 +29,8 @@ public struct FabricGeometry: Sendable {
         instances.append(
           StitchInstance(
             center: SIMD2<Float>(x, y),
-            shape: StitchShape(s)!.rawValue,
-            color: 0,
+            shape: StitchShape(s.stitch)!.rawValue,
+            color: UInt32(min(s.color, Palette.capacity - 1)),
           )
         )
       }

@@ -13,11 +13,11 @@ extension Fabric {
     chart: Chart<some ChartCell>,
     gauge: Gauge,
   ) -> Fabric {
-    var rows: [[Stitch]] = []
+    var rows: [[ColorStitch]] = []
 
     // no brim, no rib: the cast-on needn't be a multiple of the rib then
     if plan.brimRounds > 0 {
-      let brim = seenFromRS(round: spec.rib.worked(count: plan.castOn))
+      let brim = inMain(seenFromRS(round: spec.rib.worked(count: plan.castOn)))
       rows += Array(repeating: brim, count: plan.brimRounds)
     }
 
@@ -28,7 +28,7 @@ extension Fabric {
         repeats: plan.repeatsAround,
       )
     }
-    rows += plan.crown.workedRounds.map(seenFromRS(round:))
+    rows += plan.crown.workedRounds.map { inMain(seenFromRS(round: $0)) }
 
     return Fabric(rows: rows, gauge: gauge)
   }

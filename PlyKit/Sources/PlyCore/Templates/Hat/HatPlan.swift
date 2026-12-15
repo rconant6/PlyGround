@@ -18,5 +18,4 @@ public struct HatPlan: Hashable, Sendable {
   public let castOn, brimRounds, repeatsAround, repeatsUp, chartHeight, bodyRounds, totalRounds: Int
   public let crown: Crown
   public let circumferenceCm, heightCm, crownCm: Double
-  public let yarn: YarnUse  // stitches: brim + body + crown's count
 }

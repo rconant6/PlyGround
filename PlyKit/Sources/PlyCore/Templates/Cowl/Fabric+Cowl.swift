@@ -17,10 +17,12 @@ extension Fabric {
     let b = plan.borderRounds
     let n = plan.totalRounds
 
-    func garter(_ k: Int) -> [Stitch] {
-      Array(
-        repeating: (k.isMultiple(of: 2) ? Stitch.knit : Stitch.purl),
-        count: plan.castOn,
+    func garter(_ k: Int) -> [ColorStitch] {
+      inMain(
+        Array(
+          repeating: (k.isMultiple(of: 2) ? Stitch.knit : Stitch.purl),
+          count: plan.castOn,
+        )
       )
     }
 

@@ -55,4 +55,9 @@ public struct Gauge: Hashable, Codable, Sendable {
   public func meters(forStitches n: Int) -> Double {
     Double(n) * stitchWidthCm * Self.loopFactor / 100 * Self.yardageBuffer
   }
+  /// Yarn carried behind `n` stitches, in meters, with the buffer. A float lies flat behind the stitches it
+  /// skips, about one stitch width each; its slack is in the buffer (to confirm).
+  public func meters(carrying n: Int) -> Double {
+    Double(n) * stitchWidthCm / 100 * Self.yardageBuffer
+  }
 }

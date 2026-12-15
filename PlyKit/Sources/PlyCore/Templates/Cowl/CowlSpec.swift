@@ -40,7 +40,6 @@ public struct CowlSpec: TemplateSpec {
     // the cowl as it will really come out, after rounding to whole repeats
     let knitCircumferenceCm = gauge.widthCm(ofStitches: castOn)
     let knitHeightCm = gauge.heightCm(ofRows: totalRounds)
-    let yarn = YarnUse(stitches: castOn * totalRounds, materials: materials)
 
     return CowlPlan(
       castOn: castOn,
@@ -51,7 +50,6 @@ public struct CowlSpec: TemplateSpec {
       totalRounds: totalRounds,
       circumferenceCm: knitCircumferenceCm,
       heightCm: knitHeightCm,
-      yarn: yarn,
     )
   }
 
