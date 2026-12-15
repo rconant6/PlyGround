@@ -15,7 +15,7 @@ let m4Steps: [String] = [
   "M4_C3",  // YarnColor, Materials.colors, DesignError.invalidColor, file v3, Design+Colors
   "M4_C4",  // Fabric in color, Fabric+Yarn, plans without yarn, Derived.yarn, FabricGeometry
   "M4_C5",  // PatternWriter in color, PatternWriter+Color, the color key
-  // "M4_R1",  // Palette(colors:), capacity from Materials
+  "M4_R1",  // Palette(colors:), capacity from Materials
 ]
 
 let package = Package(

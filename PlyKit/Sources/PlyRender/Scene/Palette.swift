@@ -4,15 +4,20 @@
 //
 //  Created by Randy Conant on 12/13/26.
 //
+import PlyCore
 
-/// The yarn colors a fabric is drawn in, by index. Currently only 1, TODO: Colorwork
+/// The yarn colors a fabric is drawn in, by index: the design's palette, or one yarn.
 public struct Palette: Hashable, Sendable {
-  public static let capacity = 8  // shader array size; rare to use more than 2-4 per row
+  public static let capacity = Materials.okColors.upperBound  // shader array size; rare to use more than 2-4 per row
   public private(set) var colors: [SIMD4<Float>]  // sRGB, alpha 1; never empty, never above capacity
 
-  /// one color at index 0
   public init(yarn: SIMD4<Float>) {
     colors = [yarn]
+  }
+  /// A design's colors, in palette order, as sRGB with alpha 1. Empty gives Natural; past capacity is cut off.
+  public init(colors: [YarnColor]) {
+    let yarns = colors.isEmpty ? [.natural] : Array(colors.prefix(Self.capacity))
+    self.colors = yarns.map { SIMD4(Float($0.red), Float($0.green), Float($0.blue), 1) }
   }
 
   /// Exactly 'capacity' entries for the shader, padded with the last color
