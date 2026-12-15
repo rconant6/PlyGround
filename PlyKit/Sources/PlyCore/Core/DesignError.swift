@@ -2,7 +2,7 @@
 
 public enum DesignError: Error, Hashable, Sendable {
   case invalidGauge  // stitches or rows per 10 cm not in (0, 100], or bad swatch
-  case invalidYarn  // meters per skein not in (0, 5000]
+  case invalidYarn  // meters per skein not in (0, 5000], or a YarnStructure's plies, twist or diameter out of range
   case invalidSize  // a measurement, border or chart size out of range
   case outOfRange  // a chart cell outside the grid
   case unreadable  // a file that isn't a design

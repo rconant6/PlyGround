@@ -60,4 +60,23 @@ public enum YarnWeight: String, CaseIterable, Codable, Sendable {
     case .jumbo: "Jumbo"
     }
   }
+  /// Wraps per inch, as a knitter measures thickness: lace 22, fingering 16, sport 13, DK 11, worsted 9,
+  /// bulky 7, super bulky 5.5, jumbo 4. Middles of the usual WPI ranges for each weight (to confirm).
+  public var wrapsPerInch: Double {
+    switch self {
+    case .lace: 22
+    case .fingering: 16
+    case .sport: 13
+    case .dk: 11
+    case .worsted: 9
+    case .bulky: 7
+    case .superBulky: 5.5
+    case .jumbo: 4
+    }
+  }
+  /// The yarn's diameter: one wrap's width, 25.4 mm / WPI. Wrapped yarn touches without squashing,
+  /// so this is a fair diameter for drawing.
+  public var diameterMm: Double {
+    10 * Measure.cmPerInch / wrapsPerInch
+  }
 }
