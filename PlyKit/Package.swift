@@ -12,7 +12,7 @@ import PackageDescription
 // After M4.5: delete this list and the #if M45_* lines in the tests, keeping what's inside them.
 let m45Steps: [String] = [
   "M45_C1",  // YarnWeight.wrapsPerInch and diameterMm, Fiber, Twist, YarnStructure
-  // "M45_Y1",  // PCG32, Ray, Frame, AABB
+  "M45_Y1",  // PCG32, Ray, Frame, AABB
   // "M45_Y2",  // FiberLook, StrandPath, FiberSegment, YarnGeometry
   // "M45_Y3",  // BVH
   // "M45_Y4",  // FiberBSDF, Studio, ColorSpace
@@ -25,8 +25,7 @@ let package = Package(
   products: [
     .library(name: "PlyCore", targets: ["PlyCore"]),
     .library(name: "PlyRender", targets: ["PlyRender"]),
-    // Y1: uncomment with the PlyYarn targets below.
-    // .library(name: "PlyYarn", targets: ["PlyYarn"]),
+    .library(name: "PlyYarn", targets: ["PlyYarn"]),
   ],
   targets: [
     .target(name: "PlyCore"),
@@ -48,16 +47,14 @@ let package = Package(
       dependencies: ["PlyRender", "PlyCore"],  // the tests build Fabric values
     ),
 
-    // Y1: uncomment the two targets below once Sources/PlyYarn has its first file (SwiftPM refuses
-    // a target with no sources). Select from `.target(` through the last `),` and toggle the comment.
-    // .target(
-    //   name: "PlyYarn",
-    //   dependencies: ["PlyCore"],
-    // ),
-    // .testTarget(
-    //   name: "PlyYarnTests",
-    //   dependencies: ["PlyYarn", "PlyCore"],  // the tests build YarnStructure and YarnColor values
-    //   swiftSettings: m45Steps.map { .define($0) },
-    // ),
+    .target(
+      name: "PlyYarn",
+      dependencies: ["PlyCore"],
+    ),
+    .testTarget(
+      name: "PlyYarnTests",
+      dependencies: ["PlyYarn", "PlyCore"],  // the tests build YarnStructure and YarnColor values
+      swiftSettings: m45Steps.map { .define($0) },
+    ),
   ],
 )
