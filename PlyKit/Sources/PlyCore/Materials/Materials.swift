@@ -1,5 +1,5 @@
 //
-//  Construction.swift
+//  Materials.swift
 //  PlyKit
 //
 //  Created by Randy Conant on 12/9/26.
@@ -9,6 +9,11 @@
 public struct Materials: Hashable, Codable, Sendable {
   public var gauge: Gauge
   public var yarn: Yarn
+  public var colors: [YarnColor] = [.natural]
+
+  /// Stranded work uses two colors a row, but a piece can use many across its rows; 8 is generous (to confirm).
+  /// PlyRender's Palette.capacity is this upper bound.
+  public static let okColors = 1...8
 
   public static let standard: Materials = {
     let weight: YarnWeight = .worsted
@@ -20,5 +25,7 @@ public struct Materials: Hashable, Codable, Sendable {
   public func validate() throws(DesignError) {
     try gauge.validate()
     try yarn.validate()
+    try Self.okColors.require(colors.count, or: .invalidColor)
+    for c in colors { try c.validate() }
   }
 }

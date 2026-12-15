@@ -5,17 +5,19 @@ import Foundation
 ///  One design: what the app edits, saves and undoes.
 ///  A value: copying it is a snapshot.
 public struct Design: Hashable, Sendable {
-  /// v1 (M1): a ScarfSpec that held gauge and yarn. v2 (M2): materials and template split apart.
-  public static let fileVersion = 2
+  /// v1: a ScarfSpec that held gauge and yarn.
+  /// v2: materials and template split apart.
+  /// v3: materials gain colors, and each chart cell is a stitch and a color.
+  public static let fileVersion = 3
 
   public var materials: Materials
   public var template: Template
-  public var chart: Chart<Stitch>
+  public var chart: Chart<ColorStitch>
 
   public init(
     materials: Materials = .standard,
     template: Template = .standard(.scarf),
-    chart: Chart<Stitch> = .seed,
+    chart: Chart<ColorStitch> = .seed,
   ) {
     self.materials = materials
     self.template = template
@@ -40,9 +42,16 @@ public struct Design: Hashable, Sendable {
             borderRidges: v1.spec.borderRidges,
           )
         ),
-        chart: v1.chart,
+        chart: Chart(v1.chart),
       )
     case 2:
+      let file = try decode(DesignFileV2.self, from: fileData)
+      self.init(
+        materials: Materials(gauge: file.materials.gauge, yarn: file.materials.yarn),  // in Natural alone
+        template: file.template,
+        chart: Chart(file.chart),
+      )
+    case 3:
       let file = try decode(DesignFile.self, from: fileData)
       self.init(materials: file.materials, template: file.template, chart: file.chart)
     default:  // 0 or negative: no PlyKit ever wrote it
@@ -77,6 +86,8 @@ public struct Design: Hashable, Sendable {
     try materials.validate()
     try template.validate()
     try chart.validate()
+    let n = materials.colors.count
+    guard chart.cells.allSatisfy({ (0..<n).contains($0.color) }) else { throw .invalidColor }
   }
 
   public func derive() -> Derived {
@@ -94,14 +105,23 @@ fileprivate func decode<T: Decodable>(_ type: T.Type, from data: Data) throws(De
 }
 
 ///  The .plyknit JSON shape.
-// v2: what fileData() writes
+// v3: what fileData() writes
 fileprivate struct DesignFile: Codable {
   var version: Int
   var materials: Materials
   var template: Template
+  var chart: Chart<ColorStitch>
+}
+// v2: read only, never written. Frozen: v2's materials had no colors, and its cells were bare stitches.
+fileprivate struct DesignFileV2: Decodable {
+  var materials: MaterialsV2
+  var template: Template
   var chart: Chart<Stitch>
 }
-
+fileprivate struct MaterialsV2: Decodable {
+  var gauge: Gauge
+  var yarn: Yarn
+}
 // v1: read only, never written. Frozen: a v1 file must always decode as M1 wrote it,
 // even if ScarfSpec changes again, so these don't reuse ScarfSpec.
 fileprivate struct DesignFileV1: Decodable {
