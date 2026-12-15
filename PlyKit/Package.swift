@@ -15,7 +15,7 @@ let m45Steps: [String] = [
   "M45_Y1",  // PCG32, Ray, Frame, AABB
   "M45_Y2",  // FiberLook, StrandPath, FiberSegment, YarnGeometry
   "M45_Y3",  // BVH
-  // "M45_Y4",  // FiberBSDF, Studio, ColorSpace
+  "M45_Y4",  // FiberBSDF, Studio, ColorSpace
   // "M45_Y5",  // YarnScene, SwatchCamera, PathTracer, Film, SwatchRenderer
 ]
 
