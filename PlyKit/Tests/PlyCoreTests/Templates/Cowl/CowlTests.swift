@@ -49,9 +49,6 @@ import Testing
     #expect(p.totalRounds == 60)
     #expect(close(p.circumferenceCm, 60))
     #expect(close(p.heightCm, 25))
-    #if !M4_C4  // M4: moves to YardageTests
-      #expect(p.yarn == YarnUse(stitches: 108 * 60, materials: worsted))
-    #endif
   }
 
   @Test func theBorderChangesRoundsNotTheCastOn() throws {

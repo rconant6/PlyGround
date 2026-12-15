@@ -35,13 +35,8 @@ import Testing
   func theFabricHasTheStitchesTheYarnCounts(kind: Template.Kind) throws {
     // Both count the stitches made, so the drawing and the yardage can't disagree.
     let d = Template.standard(kind).derive(chart: StitchChart.seed, materials: worsted)
-    #if M4_C4
-      // M4: the yarn is counted from the fabric, color by color.
-      #expect(try #require(d.fabric).stitchCount == d.yarn.reduce(0) { $0 + $1.stitches })
-    #else
-      let plan = try d.plan.get()
-      #expect(try #require(d.fabric).stitchCount == plan.yarn.stitches)
-    #endif
+    // M4: the yarn is counted from the fabric, color by color.
+    #expect(try #require(d.fabric).stitchCount == d.yarn.reduce(0) { $0 + $1.stitches })
   }
 
   // MARK: scarf

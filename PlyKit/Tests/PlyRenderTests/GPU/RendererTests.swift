@@ -133,35 +133,33 @@ struct RendererTests {
     #expect(r.followsFit)
   }
 
-  #if M4_R1
-    // MARK: two colors (M4, R1)
+  // MARK: two colors (M4, R1)
 
-    @Test func eachStitchIsDrawnInItsOwnYarn() throws {
-      // Two knits side by side, A green and B red: a 2 × 1 cm piece fitted into 64 × 64.
-      let green = YarnColor(name: "Green", red: 0, green: 1, blue: 0)
-      let red = YarnColor(name: "Red", red: 1, green: 0, blue: 0)
-      let r = try FabricRenderer(device: device, pixelFormat: .bgra8Unorm)
-      r.palette = Palette(colors: [green, red])
-      r.show(
-        FabricGeometry(
-          fabric: fabric(colored: [[ColorStitch(.knit), ColorStitch(.knit, color: 1)]])
-        )
+  @Test func eachStitchIsDrawnInItsOwnYarn() throws {
+    // Two knits side by side, A green and B red: a 2 × 1 cm piece fitted into 64 × 64.
+    let green = YarnColor(name: "Green", red: 0, green: 1, blue: 0)
+    let red = YarnColor(name: "Red", red: 1, green: 0, blue: 0)
+    let r = try FabricRenderer(device: device, pixelFormat: .bgra8Unorm)
+    r.palette = Palette(colors: [green, red])
+    r.show(
+      FabricGeometry(
+        fabric: fabric(colored: [[ColorStitch(.knit), ColorStitch(.knit, color: 1)]])
       )
-      let bytes = try frame(r)
+    )
+    let bytes = try frame(r)
 
-      // cm → pixel: the piece's centre (1, 0.5) is the view's centre, at 2.1 cm per 64 points.
-      let cmPerPoint: Float = 2 * FabricCamera.margin / 64
-      func at(_ x: Float, _ y: Float) -> (r: Int, g: Int, b: Int) {
-        let px = Int(32 + (x - 1) / cmPerPoint)
-        let py = Int(32 + (y - 0.5) / cmPerPoint)  // up from the bottom
-        return rgb(bytes, x: px, y: 64 - py)
-      }
-
-      // Halfway up each V's left leg, as in the one-color test.
-      let a = at(0.32, 0.51)
-      let b = at(1.32, 0.51)
-      #expect(a.g > 200 && a.r < 30 && a.b < 30, "A's leg \(a)")
-      #expect(b.r > 200 && b.g < 30 && b.b < 30, "B's leg \(b)")
+    // cm → pixel: the piece's centre (1, 0.5) is the view's centre, at 2.1 cm per 64 points.
+    let cmPerPoint: Float = 2 * FabricCamera.margin / 64
+    func at(_ x: Float, _ y: Float) -> (r: Int, g: Int, b: Int) {
+      let px = Int(32 + (x - 1) / cmPerPoint)
+      let py = Int(32 + (y - 0.5) / cmPerPoint)  // up from the bottom
+      return rgb(bytes, x: px, y: 64 - py)
     }
-  #endif
+
+    // Halfway up each V's left leg, as in the one-color test.
+    let a = at(0.32, 0.51)
+    let b = at(1.32, 0.51)
+    #expect(a.g > 200 && a.r < 30 && a.b < 30, "A's leg \(a)")
+    #expect(b.r > 200 && b.g < 30 && b.b < 30, "B's leg \(b)")
+  }
 }

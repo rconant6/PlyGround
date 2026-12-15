@@ -157,89 +157,87 @@ import Testing
     try StitchChart.seed.validate()
   }
 
-  #if M4_C1
-    // MARK: the generic chart (M4, C1)
+  // MARK: the generic chart (M4, C1)
 
-    @Test func aColoredChartFillsWithKnitInA() throws {
-      let c = try Chart<ColorStitch>(width: 3, height: 2)
-      #expect(c.cells.count == 6)
-      #expect(c.cells.allSatisfy { $0 == ColorStitch(.knit, color: 0) })
-    }
+  @Test func aColoredChartFillsWithKnitInA() throws {
+    let c = try Chart<ColorStitch>(width: 3, height: 2)
+    #expect(c.cells.count == 6)
+    #expect(c.cells.allSatisfy { $0 == ColorStitch(.knit, color: 0) })
+  }
 
-    @Test func seedIsTheSameStitchesInEitherCell() {
-      let colored = Chart<ColorStitch>.seed
-      #expect(colored.cells.map(\.stitch) == Chart<Stitch>.seed.cells)
-      #expect(colored.cells.allSatisfy { $0.color == 0 })
-    }
+  @Test func seedIsTheSameStitchesInEitherCell() {
+    let colored = Chart<ColorStitch>.seed
+    #expect(colored.cells.map(\.stitch) == Chart<Stitch>.seed.cells)
+    #expect(colored.cells.allSatisfy { $0.color == 0 })
+  }
 
-    @Test func aStitchChartComesInAllInA() throws {
-      let lace = try Chart<Stitch>(rows: [[.yo, .k2tog, .knit], [.purl, .noStitch, .ssk]])
-      let c = Chart<ColorStitch>(lace)
-      #expect(c.width == 3 && c.height == 2)
-      #expect(c.cells.map(\.stitch) == lace.cells)
-      #expect(c.cells.allSatisfy { $0.color == 0 })
-      #expect(Chart<ColorStitch>(Chart<Stitch>.seed) == .seed)
-    }
+  @Test func aStitchChartComesInAllInA() throws {
+    let lace = try Chart<Stitch>(rows: [[.yo, .k2tog, .knit], [.purl, .noStitch, .ssk]])
+    let c = Chart<ColorStitch>(lace)
+    #expect(c.width == 3 && c.height == 2)
+    #expect(c.cells.map(\.stitch) == lace.cells)
+    #expect(c.cells.allSatisfy { $0.color == 0 })
+    #expect(Chart<ColorStitch>(Chart<Stitch>.seed) == .seed)
+  }
 
-    @Test func aStitchIsACellInA() {
-      #expect(Stitch(.yo) == .yo)
-      #expect(Stitch.purl.stitch == .purl)
-      #expect(Stitch.purl.color == 0)
-      #expect(Stitch.k2tog.colored == ColorStitch(.k2tog, color: 0))
-      #expect(ColorStitch(.ssk) == ColorStitch(.ssk, color: 0))
-      #expect(ColorStitch(.purl, color: 3).colored == ColorStitch(.purl, color: 3))
-    }
+  @Test func aStitchIsACellInA() {
+    #expect(Stitch(.yo) == .yo)
+    #expect(Stitch.purl.stitch == .purl)
+    #expect(Stitch.purl.color == 0)
+    #expect(Stitch.k2tog.colored == ColorStitch(.k2tog, color: 0))
+    #expect(ColorStitch(.ssk) == ColorStitch(.ssk, color: 0))
+    #expect(ColorStitch(.purl, color: 3).colored == ColorStitch(.purl, color: 3))
+  }
 
-    @Test func mapKeepsTheSize() throws {
-      let c = try Chart<Stitch>(width: 3, height: 4)
-      let recolored = c.map { ColorStitch($0, color: 2) }
-      #expect(recolored.width == 3 && recolored.height == 4)
-      #expect(recolored.cells.count == 12)
-      #expect(recolored.colorsUsed == [2])
-    }
+  @Test func mapKeepsTheSize() throws {
+    let c = try Chart<Stitch>(width: 3, height: 4)
+    let recolored = c.map { ColorStitch($0, color: 2) }
+    #expect(recolored.width == 3 && recolored.height == 4)
+    #expect(recolored.cells.count == 12)
+    #expect(recolored.colorsUsed == [2])
+  }
 
-    @Test func colorsUsedSkipsNoStitch() throws {
-      // A no-stitch cell isn't worked, so its color isn't used.
-      let c = try Chart<ColorStitch>(rows: [
-        [
-          ColorStitch(.knit), ColorStitch(.purl, color: 2), ColorStitch(.knit, color: 2),
-          ColorStitch(.noStitch, color: 1),
-        ]
-      ])
-      #expect(c.colorsUsed == [0, 2])
-      #expect(Chart<Stitch>.seed.colorsUsed == [0])
-    }
+  @Test func colorsUsedSkipsNoStitch() throws {
+    // A no-stitch cell isn't worked, so its color isn't used.
+    let c = try Chart<ColorStitch>(rows: [
+      [
+        ColorStitch(.knit), ColorStitch(.purl, color: 2), ColorStitch(.knit, color: 2),
+        ColorStitch(.noStitch, color: 1),
+      ]
+    ])
+    #expect(c.colorsUsed == [0, 2])
+    #expect(Chart<Stitch>.seed.colorsUsed == [0])
+  }
 
-    @Test func aResizeKeepsColorsAndFillsWithA() throws {
-      var c = try Chart<ColorStitch>(width: 2, height: 2, fill: ColorStitch(.knit, color: 1))
-      try c.resize(width: 3, height: 3)
-      #expect(c[0, 0].color == 1 && c[1, 1].color == 1)
-      #expect(c[2, 0] == ColorStitch(.knit) && c[0, 2] == ColorStitch(.knit))
-    }
+  @Test func aResizeKeepsColorsAndFillsWithA() throws {
+    var c = try Chart<ColorStitch>(width: 2, height: 2, fill: ColorStitch(.knit, color: 1))
+    try c.resize(width: 3, height: 3)
+    #expect(c[0, 0].color == 1 && c[1, 1].color == 1)
+    #expect(c[2, 0] == ColorStitch(.knit) && c[0, 2] == ColorStitch(.knit))
+  }
 
-    @Test func aColoredChartRoundTrips() throws {
-      var c = try Chart<ColorStitch>(width: 2, height: 1)
-      try c.set(col: 1, row: 0, to: ColorStitch(.purl, color: 1))
-      let encoder = JSONEncoder()
-      encoder.outputFormatting = .sortedKeys
-      let data = try encoder.encode(c)
-      #expect(try JSONDecoder().decode(Chart<ColorStitch>.self, from: data) == c)
-      #expect(String(decoding: data, as: UTF8.self).contains(#"{"color":1,"stitch":"purl"}"#))
-    }
+  @Test func aColoredChartRoundTrips() throws {
+    var c = try Chart<ColorStitch>(width: 2, height: 1)
+    try c.set(col: 1, row: 0, to: ColorStitch(.purl, color: 1))
+    let encoder = JSONEncoder()
+    encoder.outputFormatting = .sortedKeys
+    let data = try encoder.encode(c)
+    #expect(try JSONDecoder().decode(Chart<ColorStitch>.self, from: data) == c)
+    #expect(String(decoding: data, as: UTF8.self).contains(#"{"color":1,"stitch":"purl"}"#))
+  }
 
-    @Test func limitsAreTheSameForEveryCell() {
-      #expect(Chart<Stitch>.sides == 1...64)
-      #expect(Chart<ColorStitch>.sides == 1...64)
-    }
+  @Test func limitsAreTheSameForEveryCell() {
+    #expect(Chart<Stitch>.sides == 1...64)
+    #expect(Chart<ColorStitch>.sides == 1...64)
+  }
 
-    @Test(arguments: Template.Kind.allCases)
-    func aColoredChartInADerivesLikeItsStitches(kind: Template.Kind) {
-      // Every chart reader takes any cell: a chart all in A gives the same plan, pattern and fabric.
-      let t = Template.standard(kind)
-      #expect(
-        t.derive(chart: Chart<ColorStitch>.seed, materials: worsted)
-          == t.derive(chart: Chart<Stitch>.seed, materials: worsted)
-      )
-    }
-  #endif
+  @Test(arguments: Template.Kind.allCases)
+  func aColoredChartInADerivesLikeItsStitches(kind: Template.Kind) {
+    // Every chart reader takes any cell: a chart all in A gives the same plan, pattern and fabric.
+    let t = Template.standard(kind)
+    #expect(
+      t.derive(chart: Chart<ColorStitch>.seed, materials: worsted)
+        == t.derive(chart: Chart<Stitch>.seed, materials: worsted)
+    )
+  }
 }

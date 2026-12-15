@@ -61,12 +61,8 @@ import Testing
   }
 
   @Test func runsFromCellsInReadingOrder() {
-    #if M4_C5
-      let cells = [Stitch.knit, .knit, .purl, .yo].map { ColorStitch($0) }
-      let runs = PatternWriter.runs(of: cells, on: .rs, colored: false)
-    #else
-      let runs = PatternWriter.runs(of: [.knit, .knit, .purl, .yo], on: .rs)
-    #endif
+    let cells = [Stitch.knit, .knit, .purl, .yo].map { ColorStitch($0) }
+    let runs = PatternWriter.runs(of: cells, on: .rs, colored: false)
     #expect(runs.map(\.text) == ["k2", "p1", "yo"])
   }
 
@@ -74,30 +70,16 @@ import Testing
 
   /// The writer never reads the size or the yarn, so they're zero.
   static func plan(repeatsUp: Int, borderRows: Int) -> ScarfPlan {
-    #if M4_C4  // M4: plans no longer carry yarn
-      ScarfPlan(
-        castOn: 12,
-        repeatsAcross: 4,
-        repeatsUp: repeatsUp,
-        borderRows: borderRows,
-        chartHeight: 2,
-        totalRows: 2 * repeatsUp + 2 * borderRows,
-        widthCm: 0,
-        lengthCm: 0,
-      )
-    #else
-      ScarfPlan(
-        castOn: 12,
-        repeatsAcross: 4,
-        repeatsUp: repeatsUp,
-        borderRows: borderRows,
-        chartHeight: 2,
-        totalRows: 2 * repeatsUp + 2 * borderRows,
-        widthCm: 0,
-        lengthCm: 0,
-        yarn: YarnUse(stitches: 0, materials: .standard),
-      )
-    #endif
+    ScarfPlan(
+      castOn: 12,
+      repeatsAcross: 4,
+      repeatsUp: repeatsUp,
+      borderRows: borderRows,
+      chartHeight: 2,
+      totalRows: 2 * repeatsUp + 2 * borderRows,
+      widthCm: 0,
+      lengthCm: 0,
+    )
   }
 
   /// M2 (G3) renames PatternWriter.pattern to PatternWriter.scarf.

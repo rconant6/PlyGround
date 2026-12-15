@@ -37,12 +37,6 @@ import Testing
     let p = try testSpec().plan(body: body4x4, materials: testMaterials())
     #expect(close(p.widthCm, 19))
     #expect(close(p.lengthCm, 150))
-    #if !M4_C4  // M4: these numbers move to YardageTests, counted from the fabric
-      // 38 × 420 = 15 960 sts × 0.5 cm × 6 ÷ 100 × 1.1 = 526.68 m → 3 skeins of 200 m.
-      #expect(p.yarn.stitches == 15_960)
-      #expect(close(p.yarn.meters, 526.68, within: 0.5))
-      #expect(p.yarn.skeins == 3)
-    #endif
   }
 
   @Test func rowsMapToBorderOrChartRow() throws {

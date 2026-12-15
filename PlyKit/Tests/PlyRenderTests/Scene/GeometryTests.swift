@@ -96,51 +96,47 @@ import Testing
     #expect(g.size == .zero)
   }
 
-  #if M4_C4
-    // MARK: colors (M4, C4)
+  // MARK: colors (M4, C4)
 
-    @Test func instancesCarryTheirStitchesColor() {
-      let g = FabricGeometry(
-        fabric: fabric(colored: [
-          [ColorStitch(.knit), ColorStitch(.purl, color: 1), ColorStitch(.yo, color: 0)]
-        ])
-      )
-      #expect(g.instances.map(\.color) == [0, 1, 0])
-      #expect(g.instances.map(\.shape) == [0, 1, 2])  // the shape still comes from the stitch
-    }
+  @Test func instancesCarryTheirStitchesColor() {
+    let g = FabricGeometry(
+      fabric: fabric(colored: [
+        [ColorStitch(.knit), ColorStitch(.purl, color: 1), ColorStitch(.yo, color: 0)]
+      ])
+    )
+    #expect(g.instances.map(\.color) == [0, 1, 0])
+    #expect(g.instances.map(\.shape) == [0, 1, 2])  // the shape still comes from the stitch
+  }
 
-    @Test func aColorPastThePaletteIsDrawnAsTheLast() {
-      // A valid design never has one; the clamp keeps the shader inside its 8 colors.
-      let g = FabricGeometry(fabric: fabric(colored: [[ColorStitch(.knit, color: 12)]]))
-      #expect(g.instances[0].color == UInt32(Palette.capacity - 1))
-    }
-  #endif
+  @Test func aColorPastThePaletteIsDrawnAsTheLast() {
+    // A valid design never has one; the clamp keeps the shader inside its 8 colors.
+    let g = FabricGeometry(fabric: fabric(colored: [[ColorStitch(.knit, color: 12)]]))
+    #expect(g.instances[0].color == UInt32(Palette.capacity - 1))
+  }
 
-  #if M4_R1
-    // MARK: the design's palette (M4, R1)
+  // MARK: the design's palette (M4, R1)
 
-    @Test func capacityIsPlyCoresLimit() {
-      #expect(Palette.capacity == Materials.okColors.upperBound)
-      #expect(Palette.capacity == 8)
-    }
+  @Test func capacityIsPlyCoresLimit() {
+    #expect(Palette.capacity == Materials.okColors.upperBound)
+    #expect(Palette.capacity == 8)
+  }
 
-    @Test func aPaletteFromTheDesignsColors() {
-      let navy = YarnColor(name: "Navy", red: 0.15, green: 0.20, blue: 0.38)
-      let n = SIMD4<Float>(0.92, 0.88, 0.80, 1)
-      let v = SIMD4<Float>(0.15, 0.20, 0.38, 1)
-      let p = Palette(colors: [.natural, navy])
-      #expect(p.colors == [n, v])
-      #expect(p.padded == [n, v, v, v, v, v, v, v])
-    }
+  @Test func aPaletteFromTheDesignsColors() {
+    let navy = YarnColor(name: "Navy", red: 0.15, green: 0.20, blue: 0.38)
+    let n = SIMD4<Float>(0.92, 0.88, 0.80, 1)
+    let v = SIMD4<Float>(0.15, 0.20, 0.38, 1)
+    let p = Palette(colors: [.natural, navy])
+    #expect(p.colors == [n, v])
+    #expect(p.padded == [n, v, v, v, v, v, v, v])
+  }
 
-    @Test func noColorsIsNatural() {
-      #expect(Palette(colors: []) == Palette(colors: [.natural]))
-    }
+  @Test func noColorsIsNatural() {
+    #expect(Palette(colors: []) == Palette(colors: [.natural]))
+  }
 
-    @Test func colorsPastCapacityAreCutOff() {
-      let p = Palette(colors: YarnColor.suggested + YarnColor.suggested)
-      #expect(p.colors.count == Palette.capacity)
-      #expect(p.padded.count == Palette.capacity)
-    }
-  #endif
+  @Test func colorsPastCapacityAreCutOff() {
+    let p = Palette(colors: YarnColor.suggested + YarnColor.suggested)
+    #expect(p.colors.count == Palette.capacity)
+    #expect(p.padded.count == Palette.capacity)
+  }
 }

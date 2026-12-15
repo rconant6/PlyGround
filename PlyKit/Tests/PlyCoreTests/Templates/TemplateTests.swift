@@ -36,9 +36,6 @@ import Testing
     }
     #expect(p.castOn == 36 && p.totalRows == 360)
     #expect(plan.castOn == 36)  // the shared summary agrees
-    #if !M4_C4  // M4 moves the yarn from the plans to Derived
-      #expect(plan.yarn == p.yarn)  // the shared summary agrees
-    #endif
     #expect(
       derived.pattern == PatternWriter.scarf(spec: .standard, plan: p, chart: StitchChart.seed)
     )
@@ -66,11 +63,7 @@ import Testing
     let derived = Template.standard(kind).derive(chart: StitchChart.seed, materials: .standard)
     let plan = try derived.plan.get()
     #expect(plan.castOn > 0)
-    #if M4_C4
-      let yarn = try #require(derived.yarn.first)
-    #else
-      let yarn = plan.yarn
-    #endif
+    let yarn = try #require(derived.yarn.first)
     #expect(yarn.stitches > 0)
     #expect(yarn.meters > 0)
     #expect(yarn.skeins >= 1)

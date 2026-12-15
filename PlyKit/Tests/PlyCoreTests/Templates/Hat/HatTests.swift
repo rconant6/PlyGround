@@ -46,16 +46,6 @@ import Testing
     #expect(close(p.heightCm, 20.83))
   }
 
-  #if !M4_C4  // M4: moves to YardageTests, counted from the fabric
-    @Test func yarnCountsTheShrinkingCrown() throws {
-      // 92 × (12 + 18) + 960 = 3720 sts.
-      let p = try HatSpec.standard.plan(body: StitchChart.seed, materials: worsted)
-      #expect(p.yarn.stitches == 3720)
-      #expect(close(p.yarn.meters, worsted.gauge.meters(forStitches: 3720)))
-      #expect(p.yarn.skeins == 1)
-    }
-  #endif
-
   // MARK: other crowns
 
   @Test func aMultipleOfTheSectionsNeedsNoSetup() throws {
