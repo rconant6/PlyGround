@@ -50,7 +50,7 @@ struct CowlSchematic: TemplateSchematic {
 
 #Preview {
   let spec = CowlSpec.standard
-  let d = CowlSchematic(spec: spec, plan: try! spec.plan(body: .seed, materials: .standard))
+  let d = CowlSchematic(spec: spec, plan: try! spec.plan(body: Chart<Stitch>.seed, materials: .standard))
   let pen = SchematicPen(units: .metric)
   Canvas { ctx, size in d.draw(&ctx, in: pen.fit(size, extentCm: d.extentCm), pen: pen) }
     .frame(width: 380, height: 300)

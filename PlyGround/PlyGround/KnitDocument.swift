@@ -19,6 +19,12 @@ extension UTType {
 @Observable final class KnitDocument: Document {
   static let readableContentTypes: [UTType] = [.plyknit]
 
+  /// The last coalescing edit: its name and when. A later one with the same name inside the window joins it.
+  @ObservationIgnored private var lastCoalesced: (name: String, at: ContinuousClock.Instant)?
+  /// How long a pause ends a run: long enough to cover a drag in the color panel, short enough that two
+  /// deliberate changes are two undo steps.
+  static let coalesceWindow: Duration = .seconds(1)
+
   private(set) var design: Design
   private(set) var derived: Derived
 
@@ -69,17 +75,30 @@ extension UTType {
   func edit(
     _ actionName: String,
     undo: UndoManager?,
+    coalescing: Bool = false,
     _ change: (inout Design) throws(DesignError) -> Void,
   ) throws(DesignError) {
     var next = design
     try change(&next)
     guard next != design else { return }
+    let now = ContinuousClock.now
+    if coalescing, let last = lastCoalesced, last.name == actionName,
+      now - last.at < Self.coalesceWindow
+    {
+      design = next
+      derived = next.derive()
+      lastCoalesced = (actionName, now)
+      return
+    }
+
     replace(with: next, actionName: actionName, undo: undo)
+    if coalescing { lastCoalesced = (actionName, now) }
   }
 
   /// Swap in a new value and register the way back. Undo calls this too,
   /// so redo is registered for free.
   private func replace(with new: Design, actionName: String, undo: UndoManager?) {
+    lastCoalesced = nil
     let old = design
     design = new
     derived = new.derive()

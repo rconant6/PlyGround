@@ -25,8 +25,13 @@ struct ContentView: View {
   var body: some View {
     NavigationSplitView {
       VSplitView {
-        SchematicView(design: document.design, plan: document.derived.plan, units: units)
-          .frame(minHeight: 220, idealHeight: 300)
+        SchematicView(
+          design: document.design,
+          plan: document.derived.plan,
+          yarn: document.derived.yarn,
+          units: units,
+        )
+        .frame(minHeight: 220, idealHeight: 300)
         PatternView(lines: document.derived.pattern)
           .frame(minHeight: 200)
       }

@@ -6,7 +6,7 @@ struct ChartEditor: View {
   @Bindable var document: KnitDocument
   @Environment(\.undoManager) private var undo
   @State private var brush: Stitch = .purl
-  @State private var draft: Chart?  // chart where the drag is painting or nil
+  @State private var draft: Chart<ColorStitch>?  // chart where the drag is painting or nil
   @State private var lastCell: Cell?  // where the drag was last frame to fill gap to next
 
   // Layout in points. Left to right: badges | WS row number | grid | RS row numbers
@@ -37,14 +37,14 @@ struct ChartEditor: View {
       HStack {
         StitchPalette(brush: $brush)
         Spacer()
-        Stepper("Width \(shown.width)", value: widthBinding, in: Chart.sides)
-        Stepper("Height \(shown.height)", value: heightBinding, in: Chart.sides)
+        Stepper("Width \(shown.width)", value: widthBinding, in: Chart<ColorStitch>.sides)
+        Stepper("Height \(shown.height)", value: heightBinding, in: Chart<ColorStitch>.sides)
       }
     }
     .padding()
   }
 
-  private var shown: Chart {
+  private var shown: Chart<ColorStitch> {
     draft ?? document.design.chart
   }
   /// Flat or round, from the template: decides which issues apply and where row numbers go.
@@ -54,16 +54,16 @@ struct ChartEditor: View {
   private var gridOrigin: CGPoint {
     return CGPoint(x: Self.badge + Self.numbers, y: 0)
   }
-  private func gridEnd(_ chart: Chart) -> CGFloat {
+  private func gridEnd(_ chart: Chart<ColorStitch>) -> CGFloat {
     gridOrigin.x + CGFloat(chart.width) * Self.cell
   }
-  private func canvasSize(_ chart: Chart) -> CGSize {
+  private func canvasSize(_ chart: Chart<ColorStitch>) -> CGSize {
     CGSize(
       width: Self.badge + Self.numbers + CGFloat(chart.width) * Self.cell + Self.numbers,
       height: CGFloat(chart.height) * Self.cell + Self.footer,
     )
   }
-  private func cellAt(_ p: CGPoint, in chart: Chart) -> Cell? {
+  private func cellAt(_ p: CGPoint, in chart: Chart<ColorStitch>) -> Cell? {
     let col: Int = Int(floor((p.x - gridOrigin.x) / Self.cell))
     let fromTop: Int = Int(floor(p.y / Self.cell))
     let row: Int = chart.height - 1 - fromTop
@@ -74,7 +74,7 @@ struct ChartEditor: View {
 
     return nil
   }
-  private func cellRect(_ cell: Cell, in chart: Chart) -> CGRect {
+  private func cellRect(_ cell: Cell, in chart: Chart<ColorStitch>) -> CGRect {
     CGRect(
       x: gridOrigin.x + CGFloat(cell.col) * Self.cell,
       y: (CGFloat(chart.height) - 1.0 - CGFloat(cell.row)) * Self.cell,
@@ -96,7 +96,8 @@ struct ChartEditor: View {
 
     for c in cells {
       // Safe: both ends are inside the grid, so every cell on the line between them is too.
-      try? draft!.set(col: c.col, row: c.row, to: brush)
+      // A stitch brush keeps the cell's color.
+      try? draft!.set(col: c.col, row: c.row, to: ColorStitch(brush, color: draft![c.col, c.row].color))
     }
 
     lastCell = hit
@@ -161,14 +162,14 @@ struct ChartEditor: View {
       .font(.caption2.monospaced())
       .foregroundStyle(.secondary)
   }
-  private func draw(_ ctx: inout GraphicsContext, chart: Chart, issues: [ChartIssue]) {
+  private func draw(_ ctx: inout GraphicsContext, chart: Chart<ColorStitch>, issues: [ChartIssue]) {
     drawCells(&ctx, chart: chart)
     drawIssues(&ctx, chart: chart, issues: issues)
     drawGrid(&ctx, chart: chart)
     drawNumber(&ctx, chart: chart)
   }
   /// Fill every cell, then its symbol centred. Knit and no-stitch have an empty symbol: fill only.
-  private func drawCells(_ ctx: inout GraphicsContext, chart: Chart) {
+  private func drawCells(_ ctx: inout GraphicsContext, chart: Chart<ColorStitch>) {
     // Lay out each symbol once; drawing a resolved text per cell is cheap, laying it out isn't.
     // Black ink: cells are paper-white in light and dark mode.
     var symbols: [Stitch: GraphicsContext.ResolvedText] = [:]
@@ -182,7 +183,7 @@ struct ChartEditor: View {
 
     for row in 0..<chart.height {
       for col in 0..<chart.width {
-        let stitch = chart[col, row]
+        let stitch = chart[col, row].stitch
         let rect = cellRect(Cell(col: col, row: row), in: chart)
         ctx.fill(Path(rect), with: .color(stitch.cellFill))
         if let symbol = symbols[stitch] {
@@ -192,7 +193,7 @@ struct ChartEditor: View {
     }
   }
   /// Cells are paper-white in light and dark mode, so the ink is a fixed dark grey, not .primary.
-  private func drawGrid(_ ctx: inout GraphicsContext, chart: Chart) {
+  private func drawGrid(_ ctx: inout GraphicsContext, chart: Chart<ColorStitch>) {
     let bottom = CGFloat(chart.height) * Self.cell
     let thin = GraphicsContext.Shading.color(.black.opacity(0.3))
     let thick = GraphicsContext.Shading.color(.black.opacity(0.7))
@@ -221,7 +222,7 @@ struct ChartEditor: View {
   }
   /// Row numbers on the side the row starts: RS rows at the right, WS rows at the left.
   /// In the round every row is RS, so every number is on the right, where every round starts.
-  private func drawNumber(_ ctx: inout GraphicsContext, chart: Chart) {
+  private func drawNumber(_ ctx: inout GraphicsContext, chart: Chart<ColorStitch>) {
     for r in 0..<chart.height {
       let y = cellRect(Cell(col: 0, row: r), in: chart).midY
       let x =
@@ -240,7 +241,7 @@ struct ChartEditor: View {
   }
   private func drawIssues(
     _ ctx: inout GraphicsContext,
-    chart: Chart,
+    chart: Chart<ColorStitch>,
     issues: [ChartIssue],
   ) {
     for issue in issues where issue.kind != .oddHeight {

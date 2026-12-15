@@ -94,7 +94,7 @@ import Testing
   @Test func aCommitNeverWritesTheChart() {
     // The chart editor may paint after the form's draft was taken; committing a size keeps the paint.
     let (doc, editor) = editing()
-    let painted = try! Chart(rows: [[.yo, .knit], [.knit, .knit]])
+    let painted = Chart<ColorStitch>(try! Chart<Stitch>(rows: [[.yo, .knit], [.knit, .knit]]))
     try! doc.edit("Paint", undo: nil) { $0.chart = painted }
     editor.spec(\.scarf, \.widthCm, show: { $0 }, store: { $0 }).wrappedValue = 25
     editor.commit(.width, undo: nil)

@@ -9,6 +9,7 @@ struct SchematicView: View {
   /// The asked sizes live in the template; the plan has the knitted ones.
   let design: Design
   let plan: Result<Plan, DesignError>
+  let yarn: [YarnUse]  // derived.yarn, one per palette color
   let units: Units
 
   var body: some View {
@@ -28,7 +29,7 @@ struct SchematicView: View {
             drawing.draw(&ctx, in: pen.fit(size, extentCm: drawing.extentCm), pen: pen)
           }
         }
-        numbers(castOn(plan) + (drawing?.lines(pen: pen) ?? []) + yarn(plan))
+        numbers(castOn(plan) + (drawing?.lines(pen: pen) ?? []) + yarnLines())
           .fixedSize()
       }
       .padding()
@@ -53,15 +54,26 @@ struct SchematicView: View {
     [SummaryLine(label: "Cast on", value: "\(plan.castOn) sts")]
   }
 
-  private func yarn(_ plan: Plan) -> [SummaryLine] {
-    [
-      // Rounded up: better a little yarn left over than a few meters short.
-      SummaryLine(
-        label: "Yarn",
-        value: "\(Int(units.showYarn(plan.yarn.meters).rounded(.up))) \(units.yarnLabel)",
-      ),
-      SummaryLine(label: "Skeins", value: "\(plan.yarn.skeins)"),
-    ]
+  /// One color used: "Yarn" and "Skeins" as before. More: one line per color used, "B Navy · 80 m · 1 skein".
+  private func yarnLines() -> [SummaryLine] {
+    let used = yarn.indices.filter { yarn[$0].stitches > 0 }
+    // Rounded up: better a little yarn left over than a few meters short.
+    func meters(_ i: Int) -> Int { Int(units.showYarn(yarn[i].meters).rounded(.up)) }
+
+    if used.count <= 1, let i = used.first ?? yarn.indices.first {
+      return [
+        SummaryLine(label: "Yarn", value: "\(meters(i)) \(units.yarnLabel)"),
+        SummaryLine(label: "Skeins", value: "\(yarn[i].skeins)"),
+      ]
+    }
+    // Each label starts with its color's letter, so they stay unique for the grid's id.
+    return used.map { i in
+      let skeins = yarn[i].skeins
+      return SummaryLine(
+        label: "\(PatternWriter.letter(i)) \(design.materials.colors[i].name)",
+        value: "\(meters(i)) \(units.yarnLabel) · \(skeins) skein\(skeins == 1 ? "" : "s")",
+      )
+    }
   }
 
   private func numbers(_ lines: [SummaryLine]) -> some View {
@@ -81,7 +93,8 @@ struct SchematicView: View {
   HStack {
     ForEach(Template.Kind.allCases, id: \.self) { kind in
       let design = Design(template: .standard(kind))
-      SchematicView(design: design, plan: design.derive().plan, units: .metric)
+      let derived = design.derive()
+      SchematicView(design: design, plan: derived.plan, yarn: derived.yarn, units: .metric)
         .frame(width: 340, height: 420)
     }
   }

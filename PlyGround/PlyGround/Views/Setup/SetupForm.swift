@@ -6,6 +6,7 @@ import PlyCore
 import SwiftUI
 
 struct SetupForm: View {
+  let document: KnitDocument  // ColorsSection edits it directly
   @State private var editor: SetupEditor
   let units: Units
   /// One focus for the whole form, so moving from a size into the gauge commits the size.
@@ -14,6 +15,7 @@ struct SetupForm: View {
 
   /// @State keeps the first editor for the view's lifetime; each window has its own form.
   init(document: KnitDocument, units: Units) {
+    self.document = document
     _editor = State(initialValue: SetupEditor(document: document))
     self.units = units
   }
@@ -27,6 +29,7 @@ struct SetupForm: View {
       }
 
       MaterialsSection(editor: editor, units: units, focus: $focus)
+      ColorsSection(document: document)
 
       // Exhaustive: a new template won't build until it has a case here. S is inferred from
       // the payload, and S.caseKey comes with it, so a section can't meet the wrong case.

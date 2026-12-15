@@ -123,7 +123,9 @@ final class SetupEditor {
     do {
       try document.edit(actionName, undo: undo) { design throws(DesignError) in
         try draft.validate()
-        design.materials = draft.materials
+        // Never the colors: ColorsSection edits them straight into the document, so the draft's copy may be stale.
+        design.materials.gauge = draft.materials.gauge
+        design.materials.yarn = draft.materials.yarn
         design.template = draft.template  // never design.chart: the editor may have painted since the copy
       }
       if rejected?.field == field { rejected = nil }

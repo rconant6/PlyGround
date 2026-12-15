@@ -17,6 +17,7 @@ extension DesignError: @retroactive LocalizedError {
     case .invalidSize: "The size, border or chart is out of range."
     case .outOfRange: "That cell is outside the chart."
     case .unreadable: "This isn't a PlyGround design, or it's damaged."
+    case .invalidColor: "A design has 1 to 8 colors, and every chart cell must use one of them."
     case .invalidShaping:
       "The shaping doesn't fit: make the piece taller, or change fewer stitches."
     case .unsupportedVersion(let v):

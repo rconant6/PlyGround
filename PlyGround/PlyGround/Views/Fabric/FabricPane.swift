@@ -8,15 +8,6 @@
 import PlyCore
 import PlyRender
 import SwiftUI
-import simd
-
-#if canImport(UIKit)
-  import UIKit
-  typealias PlatformColor = UIColor
-#elseif canImport(AppKit)
-  import AppKit
-  typealias PlatformColor = NSColor
-#endif
 
 /// The center pane in fabric mode: the piece as fabric with its yarn color, or why it can't be sized.
 struct FabricPane: View {
@@ -54,26 +45,10 @@ struct FabricPane: View {
 // #Preview { KnitDocument().derived }
 
 extension Color {
+  /// The color as sRGB components with alpha 1, the form Palette takes. SwiftUI resolves it, so there's no
+  /// NSColor/UIColor step; a picked color doesn't depend on the environment, so the default one serves.
   fileprivate var srgb: SIMD4<Float> {
-    var r: CGFloat = 0
-    var g: CGFloat = 0
-    var b: CGFloat = 0
-    var a: CGFloat = 0
-
-    let platformColor = PlatformColor(self)
-
-    #if canImport(AppKit)
-      // NSColor requires explicit conversion to the sRGB color space
-      // before calling getRed(_:green:blue:alpha:), otherwise it crashes on non-RGB colors (like white/gray)
-      guard let srgbColor = platformColor.usingColorSpace(.sRGB) else {
-        return SIMD4<Float>(0, 0, 0, 1)  // opaque, as Palette expects
-      }
-      srgbColor.getRed(&r, green: &g, blue: &b, alpha: &a)
-    #else
-      // UIColor automatically converts to sRGB (or extended sRGB) when extracting RGBA
-      platformColor.getRed(&r, green: &g, blue: &b, alpha: &a)
-    #endif
-
-    return SIMD4<Float>(Float(r), Float(g), Float(b), Float(a))
+    let c = resolve(in: EnvironmentValues())
+    return SIMD4(c.red, c.green, c.blue, 1)
   }
 }
