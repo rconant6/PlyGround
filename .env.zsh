@@ -19,6 +19,10 @@ _pg_xcode=(
   -scheme PlyGround
   -destination 'platform=macOS,arch=arm64'
   -derivedDataPath "$PLYGROUND_ROOT/build/DerivedData"
+  # Explicit modules put -explicit-module-build in the build log, and sourcekit-lsp
+  # (via xcode-build-server) then fails with "Loading the standard library failed".
+  # Every build here writes the log Helix reads, so all of them build implicit.
+  SWIFT_ENABLE_EXPLICIT_MODULES=NO
 )
 
 _pg_core()    { swift build --package-path "$PLYGROUND_ROOT/PlyKit" "$@" }
