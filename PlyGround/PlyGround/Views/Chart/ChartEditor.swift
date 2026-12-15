@@ -1,11 +1,11 @@
-// ChartEditor: palette, Canvas grid, drag to paint. Issues and row numbers follow the template's construction.
+// ChartEditor: brush bar, Canvas grid, drag to paint. Issues and row numbers follow the template's construction.
 import PlyCore
 import SwiftUI
 
 struct ChartEditor: View {
   @Bindable var document: KnitDocument
   @Environment(\.undoManager) private var undo
-  @State private var brush: Stitch = .purl
+  @State private var brush: ChartBrush = .stitch(.purl)
   @State private var draft: Chart<ColorStitch>?  // chart where the drag is painting or nil
   @State private var lastCell: Cell?  // where the drag was last frame to fill gap to next
 
@@ -33,20 +33,30 @@ struct ChartEditor: View {
           .font(.caption)
           .foregroundColor(.red)
       }
+      if let floats = floatCaption(shown.issues(for: construction)) {
+        Text(floats)
+          .font(.caption)
+          .foregroundColor(.purple)
+      }
       // One tool bar along the bottom: the brush on the left, the chart's size on the right.
       HStack {
-        StitchPalette(brush: $brush)
+        BrushBar(brush: $brush, colors: colors)
         Spacer()
         Stepper("Width \(shown.width)", value: widthBinding, in: Chart<ColorStitch>.sides)
         Stepper("Height \(shown.height)", value: heightBinding, in: Chart<ColorStitch>.sides)
       }
     }
     .padding()
+    // A removed color can't stay the brush: fall back to A.
+    .onChange(of: colors.count) {
+      if case .color(let i) = brush, i >= colors.count { brush = .color(0) }
+    }
   }
 
   private var shown: Chart<ColorStitch> {
     draft ?? document.design.chart
   }
+  private var colors: [YarnColor] { document.design.materials.colors }
   /// Flat or round, from the template: decides which issues apply and where row numbers go.
   private var construction: Construction {
     document.design.template.construction
@@ -96,8 +106,10 @@ struct ChartEditor: View {
 
     for c in cells {
       // Safe: both ends are inside the grid, so every cell on the line between them is too.
-      // A stitch brush keeps the cell's color.
-      try? draft!.set(col: c.col, row: c.row, to: ColorStitch(brush, color: draft![c.col, c.row].color))
+      // A stitch brush keeps the cell's color; a color brush keeps its stitch.
+      var cell = draft![c.col, c.row]
+      brush.apply(to: &cell)
+      try? draft!.set(col: c.col, row: c.row, to: cell)
     }
 
     lastCell = hit
@@ -165,34 +177,49 @@ struct ChartEditor: View {
   private func draw(_ ctx: inout GraphicsContext, chart: Chart<ColorStitch>, issues: [ChartIssue]) {
     drawCells(&ctx, chart: chart)
     drawIssues(&ctx, chart: chart, issues: issues)
+    drawFloats(&ctx, chart: chart, issues: issues)
     drawGrid(&ctx, chart: chart)
     drawNumber(&ctx, chart: chart)
   }
-  /// Fill every cell, then its symbol centred. Knit and no-stitch have an empty symbol: fill only.
+  /// The fill for a cell: its yarn, or grey for no-stitch. A color outside the palette shows as A.
+  private func fill(_ cell: ColorStitch) -> Color {
+    cell.stitch == .noStitch ? .gray.opacity(0.45) : yarn(cell).color
+  }
+  private func yarn(_ cell: ColorStitch) -> YarnColor {
+    colors[colors.indices.contains(cell.color) ? cell.color : 0]
+  }
+
+  /// Fill every cell in its yarn, then its symbol centred in ink that reads on that yarn.
+  /// Knit and no-stitch have an empty symbol: fill only.
   private func drawCells(_ ctx: inout GraphicsContext, chart: Chart<ColorStitch>) {
-    // Lay out each symbol once; drawing a resolved text per cell is cheap, laying it out isn't.
-    // Black ink: cells are paper-white in light and dark mode.
-    var symbols: [Stitch: GraphicsContext.ResolvedText] = [:]
-    for stitch in Stitch.allCases where !stitch.symbol.isEmpty {
-      symbols[stitch] = ctx.resolve(
-        Text(verbatim: stitch.symbol)
-          .font(.system(size: Self.cell * 0.6))
-          .foregroundStyle(.black)
-      )
+    // Lay out each symbol once per ink; drawing a resolved text per cell is cheap, laying it out isn't.
+    func symbols(in ink: Color) -> [Stitch: GraphicsContext.ResolvedText] {
+      var out: [Stitch: GraphicsContext.ResolvedText] = [:]
+      for stitch in Stitch.allCases where !stitch.symbol.isEmpty {
+        out[stitch] = ctx.resolve(
+          Text(verbatim: stitch.symbol)
+            .font(.system(size: Self.cell * 0.6))
+            .foregroundStyle(ink)
+        )
+      }
+      return out
     }
+    let black = symbols(in: .black)
+    let white = symbols(in: .white)
 
     for row in 0..<chart.height {
       for col in 0..<chart.width {
-        let stitch = chart[col, row].stitch
+        let cell = chart[col, row]
         let rect = cellRect(Cell(col: col, row: row), in: chart)
-        ctx.fill(Path(rect), with: .color(stitch.cellFill))
-        if let symbol = symbols[stitch] {
+        ctx.fill(Path(rect), with: .color(fill(cell)))
+        let inked = yarn(cell).ink == .white ? white : black
+        if let symbol = inked[cell.stitch] {
           ctx.draw(symbol, at: CGPoint(x: rect.midX, y: rect.midY), anchor: .center)
         }
       }
     }
   }
-  /// Cells are paper-white in light and dark mode, so the ink is a fixed dark grey, not .primary.
+  /// A fixed dark grey whatever the yarn, not .primary: on dark yarn the lines are faint but still read.
   private func drawGrid(_ ctx: inout GraphicsContext, chart: Chart<ColorStitch>) {
     let bottom = CGFloat(chart.height) * Self.cell
     let thin = GraphicsContext.Shading.color(.black.opacity(0.3))
@@ -244,7 +271,8 @@ struct ChartEditor: View {
     chart: Chart<ColorStitch>,
     issues: [ChartIssue],
   ) {
-    for issue in issues where issue.kind != .oddHeight {
+    // Odd height has a caption, and long floats an outline: neither has a badge.
+    for issue in issues where issue.kind == .unbalanced || issue.kind == .mismatch {
       let first = cellRect(Cell(col: 0, row: issue.row), in: chart)
       let band = first.union(cellRect(Cell(col: chart.width - 1, row: issue.row), in: chart))
       let tint: Color = issue.kind == .unbalanced ? .red : .orange
@@ -258,68 +286,39 @@ struct ChartEditor: View {
       )
     }
   }
+  /// A purple outline around each cell a long float crosses.
+  private func drawFloats(
+    _ ctx: inout GraphicsContext,
+    chart: Chart<ColorStitch>,
+    issues: [ChartIssue],
+  ) {
+    for issue in issues {
+      guard case .longFloat(_, let cols) = issue.kind else { continue }
+      for col in cols {
+        let rect = cellRect(Cell(col: col, row: issue.row), in: chart).insetBy(dx: 2, dy: 2)
+        ctx.stroke(Path(rect), with: .color(.purple), lineWidth: 2)
+      }
+    }
+  }
+  /// "Long floats (over 5 sts) in rows 3, 7: catch them or change the chart." nil when there are none.
+  private func floatCaption(_ issues: [ChartIssue]) -> String? {
+    let rows = Set(
+      issues.compactMap { issue -> Int? in
+        guard case .longFloat = issue.kind else { return nil }
+        return issue.row + 1  // 1-based, as the row numbers show
+      }
+    ).sorted()
+    guard !rows.isEmpty else { return nil }
+    let which = rows.count == 1 ? "row" : "rows"
+    let list = rows.map(String.init).joined(separator: ", ")
+    return
+      "Long floats (over \(ChartIssue.longestFloat) sts) in \(which) \(list): catch them or change the chart."
+  }
 
   private struct Cell: Equatable {
     var col: Int
     var row: Int
   }  // chart coords: row 0 bottom, col 0 left
-}
-
-/// A tool strip: one labeled swatch per stitch, the current brush highlighted.
-fileprivate struct StitchPalette: View {
-  @Binding var brush: Stitch
-
-  var body: some View {
-    HStack(spacing: 2) {
-      ForEach(Stitch.allCases, id: \.self) { stitch in
-        let picked = stitch == brush
-        Button {
-          brush = stitch
-        } label: {
-          VStack(spacing: 3) {
-            // The swatch looks exactly like a chart cell.
-            ZStack {
-              Rectangle().fill(stitch.cellFill)
-              Text(stitch.symbol).foregroundStyle(.black)
-            }
-            .frame(width: 22, height: 22)
-            .overlay { Rectangle().strokeBorder(.black.opacity(0.3), lineWidth: 0.5) }
-
-            Text(stitch.paletteLabel)
-              .font(.caption2.monospaced())
-              .foregroundStyle(picked ? .primary : .secondary)
-          }
-          .frame(minWidth: 40)
-          .padding(.vertical, 4)
-          .padding(.horizontal, 4)
-          .background {
-            RoundedRectangle(cornerRadius: 6)
-              .fill(picked ? Color.accentColor.opacity(0.25) : .clear)
-          }
-          .contentShape(Rectangle())  // the whole tile is clickable, not just the swatch and text
-        }
-        .buttonStyle(.plain)
-        // No keyboard focus ring: the tinted tile already shows the brush, and the ring
-        // stayed on whichever tile had focus, so the two could disagree.
-        .focusEffectDisabled()
-        .help(stitch.name)  // tooltip: "Knit two together"
-      }
-    }
-    .padding(3)
-    .background(RoundedRectangle(cornerRadius: 8).fill(.quaternary))
-  }
-}
-
-extension Stitch {
-  fileprivate var cellFill: Color {
-    return self == .noStitch ? Color.gray.opacity(0.45) : Color.white
-  }
-
-  /// The palette's short name: the stitch's right-side abbreviation, as a chart key lists it
-  /// (k, p, yo, k2tog, ssk). No stitch has no abbreviation, since it isn't worked.
-  fileprivate var paletteLabel: String {
-    self == .noStitch ? "no st" : abbreviation(on: .rs)
-  }
 }
 
 #Preview {
