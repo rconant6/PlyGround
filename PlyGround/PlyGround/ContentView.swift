@@ -40,7 +40,8 @@ struct ContentView: View {
       Group {
         switch center {
         case .chart: ChartEditor(document: document)
-        case .fabric: FabricPane(derived: document.derived)
+        case .fabric:
+          FabricPane(derived: document.derived, colors: document.design.materials.colors)
         }
       }
       .inspector(isPresented: $showSetup) {
