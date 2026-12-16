@@ -26,3 +26,19 @@ func close(_ a: Float, _ b: Float, within tol: Float = 1e-4) -> Bool { abs(a - b
 func close(_ a: SIMD2<Float>, _ b: SIMD2<Float>, within tol: Float = 1e-4) -> Bool {
   close(a.x, b.x, within: tol) && close(a.y, b.y, within: tol)
 }
+
+/// Two 3D points within a tolerance, in every lane.
+func close(_ a: SIMD3<Float>, _ b: SIMD3<Float>, within tol: Float = 1e-4) -> Bool {
+  close(a.x, b.x, within: tol) && close(a.y, b.y, within: tol) && close(a.z, b.z, within: tol)
+}
+
+/// Why a test's design couldn't be knitted: a broken test, not a failing claim.
+struct NoPiece: Error {}
+
+/// A real piece, sized by PlyCore: the template's fabric and plan, in the default materials and chart.
+/// M6's drape and renderer tests use these, so they test what the app will show.
+func piece(_ template: Template) throws -> (fabric: Fabric, plan: Plan) {
+  let derived = Design(template: template).derive()
+  guard case .success(let plan) = derived.plan, let fabric = derived.fabric else { throw NoPiece() }
+  return (fabric, plan)
+}

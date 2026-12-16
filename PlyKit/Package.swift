@@ -6,17 +6,15 @@
 // PlyYarn renders yarn on the CPU. It imports PlyCore; nothing imports it but the app.
 import PackageDescription
 
-// M4.5's tests are written ahead of the code and switched on one step at a time.
+// M6's tests are written ahead of the code and switched on one step at a time.
 // Uncomment a step's flag when you start it: its suite compiles from then on, and the step is
 // done when `test` is green. Turn them on in order: each step's tests assume the ones before.
-// After M4.5: delete this list and the #if M45_* lines in the tests, keeping what's inside them.
-let m45Steps: [String] = [
-  "M45_C1",  // YarnWeight.wrapsPerInch and diameterMm, Fiber, Twist, YarnStructure
-  "M45_Y1",  // PCG32, Ray, Frame, AABB
-  "M45_Y2",  // FiberLook, StrandPath, FiberSegment, YarnGeometry
-  "M45_Y3",  // BVH
-  "M45_Y4",  // FiberBSDF, Studio, ColorSpace
-  "M45_Y5",  // YarnScene, SwatchCamera, PathTracer, Film, SwatchRenderer
+// After M6: delete this list and the #if M6_* lines in the tests, keeping what's inside them.
+let m6Steps: [String] = [
+  // "M6_G1",  // ModelVertex, Mesh, OrbitCamera, ModelUniforms
+  // "M6_G2",  // Figure, Mannequin
+  // "M6_D1",  // PieceMesh and its hat, cowl and scarf, ModelScene
+  // "M6_R1",  // RenderError, ShaderLibrary, FabricRenderer's encode, FabricTexture, ModelShaders, ModelRenderer
 ]
 
 let package = Package(
@@ -32,19 +30,24 @@ let package = Package(
     .testTarget(
       name: "PlyCoreTests",
       dependencies: ["PlyCore"],
-      swiftSettings: m45Steps.map { .define($0) },
     ),
 
-    // PlyRender's shaders: the .metal file is copied as text and compiled at runtime with
-    // makeLibrary(source:), because `swift build` doesn't compile .metal files.
+    // PlyRender's shaders: the .metal files are copied as text and compiled at runtime with
+    // makeLibrary(source:) (ShaderLibrary), because `swift build` doesn't compile .metal files.
     .target(
       name: "PlyRender",
       dependencies: ["PlyCore"],
-      resources: [.copy("GPU/Shaders/FabricShaders.metal")],  // source text, compiled at runtime
+      resources: [
+        .copy("GPU/Shaders/FabricShaders.metal")  // M3: the fabric, flat
+        // M6: the piece on the model. Uncomment at R1, once the file exists: a missing resource fails the build.
+        // .copy("GPU/Shaders/ModelShaders.metal"),
+      ],
     ),
     .testTarget(
       name: "PlyRenderTests",
-      dependencies: ["PlyRender", "PlyCore"],  // the tests build Fabric values
+      // The tests build Fabric values, and real pieces from Designs.
+      dependencies: ["PlyRender", "PlyCore"],
+      swiftSettings: m6Steps.map { .define($0) },
     ),
 
     .target(
@@ -54,7 +57,6 @@ let package = Package(
     .testTarget(
       name: "PlyYarnTests",
       dependencies: ["PlyYarn", "PlyCore"],  // the tests build YarnStructure and YarnColor values
-      swiftSettings: m45Steps.map { .define($0) },
     ),
   ],
 )

@@ -24,33 +24,31 @@ func uniformSphere(_ u: SIMD2<Float>) -> SIMD3<Float> {
   return [r * cos(phi), r * sin(phi), z]
 }
 
-#if M45_Y2
-  /// The standard look for `fiber`, cut to 20 fibers per ply: enough to test, quick to build.
-  func testLook(_ fiber: Fiber = .wool) -> FiberLook {
-    var look = FiberLook.standard(fiber)
-    look.fibersPerPly = 20
-    return look
-  }
+/// The standard look for `fiber`, cut to 20 fibers per ply: enough to test, quick to build.
+func testLook(_ fiber: Fiber = .wool) -> FiberLook {
+  var look = FiberLook.standard(fiber)
+  look.fibersPerPly = 20
+  return look
+}
 
-  /// A 4 mm strand lying on the card, with a gentle S (0.2 mm swing) so its frame still turns.
-  func testPath(_ yarn: YarnStructure = worstedWool) -> StrandPath {
-    StrandPath(lengthMm: 4, amplitudeMm: 0.2, radiusMm: Float(yarn.diameterMm) / 2)
-  }
+/// A 4 mm strand lying on the card, with a gentle S (0.2 mm swing) so its frame still turns.
+func testPath(_ yarn: YarnStructure = worstedWool) -> StrandPath {
+  StrandPath(lengthMm: 4, amplitudeMm: 0.2, radiusMm: Float(yarn.diameterMm) / 2)
+}
 
-  /// A straight strand: its frame is the same everywhere (t = +x, n = +y, b = +z), so angles about
-  /// the axis read straight off y and z.
-  func straightPath(_ yarn: YarnStructure = worstedWool, length: Float = 4) -> StrandPath {
-    StrandPath(lengthMm: length, amplitudeMm: 0, radiusMm: Float(yarn.diameterMm) / 2)
-  }
+/// A straight strand: its frame is the same everywhere (t = +x, n = +y, b = +z), so angles about
+/// the axis read straight off y and z.
+func straightPath(_ yarn: YarnStructure = worstedWool, length: Float = 4) -> StrandPath {
+  StrandPath(lengthMm: length, amplitudeMm: 0, radiusMm: Float(yarn.diameterMm) / 2)
+}
 
-  /// The test strand's segments: worsted wool, 20 fibers per ply, 4 mm.
-  func testStrand(seed: UInt64 = 7) -> [FiberSegment] {
-    YarnGeometry.strand(worstedWool, look: testLook(), path: testPath(), seed: seed)
-  }
+/// The test strand's segments: worsted wool, 20 fibers per ply, 4 mm.
+func testStrand(seed: UInt64 = 7) -> [FiberSegment] {
+  YarnGeometry.strand(worstedWool, look: testLook(), path: testPath(), seed: seed)
+}
 
-  /// The s at a core fiber's `i`th point: points are evenly spaced in x along the path.
-  func coreS(_ i: UInt32, path: StrandPath, look: FiberLook) -> Float {
-    let steps = Int(path.lengthMm / look.segmentMm)
-    return path.range.lowerBound + Float(i) * path.lengthMm / Float(steps)
-  }
-#endif
+/// The s at a core fiber's `i`th point: points are evenly spaced in x along the path.
+func coreS(_ i: UInt32, path: StrandPath, look: FiberLook) -> Float {
+  let steps = Int(path.lengthMm / look.segmentMm)
+  return path.range.lowerBound + Float(i) * path.lengthMm / Float(steps)
+}
