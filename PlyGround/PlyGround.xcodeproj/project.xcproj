@@ -64,6 +64,10 @@
           "package": "PlyKit",
           "product-name": "PlyRender",
           "build-phase": { "build-phase": "frameworks" },
+        }, {
+          "package": "PlyKit",
+          "product-name": "PlyYarn",
+          "build-phase": { "build-phase": "frameworks" },
         },
       ],
       "build-settings": {

@@ -22,5 +22,11 @@ struct PlyGroundApp: App {
     // fits a 14" MacBook Pro's default 1512 × 982 pt screen, and is a comfortable start on a monitor.
     // macOS remembers each window's size after the user changes it.
     .defaultSize(width: 1440, height: 900)
+
+    // The yarn renderer's window: one, not per document. A Window scene lists itself in the Window
+    // menu, so it needs no command of its own; ⇧⌘Y opens it.
+    Window("Yarn", id: "yarn") { YarnLab() }
+      .defaultSize(width: 1100, height: 560)
+      .keyboardShortcut("y", modifiers: [.command, .shift])
   }
 }
