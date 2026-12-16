@@ -11,7 +11,7 @@ import PackageDescription
 // done when `test` is green. Turn them on in order: each step's tests assume the ones before.
 // After M6: delete this list and the #if M6_* lines in the tests, keeping what's inside them.
 let m6Steps: [String] = [
-  // "M6_G1",  // ModelVertex, Mesh, OrbitCamera, ModelUniforms
+  "M6_G1",  // ModelVertex, Mesh, OrbitCamera, ModelUniforms
   // "M6_G2",  // Figure, Mannequin
   // "M6_D1",  // PieceMesh and its hat, cowl and scarf, ModelScene
   // "M6_R1",  // RenderError, ShaderLibrary, FabricRenderer's encode, FabricTexture, ModelShaders, ModelRenderer

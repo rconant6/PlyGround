@@ -160,6 +160,18 @@ import simd
       }
     }
 
+    @Test func framingLooksFromAThreeQuarterAngleSlightlyAbove() {
+      // The sphere fits from any side, so the test above can't see the angles: pin them here.
+      // 25° round and 12° up, in radians: a degree count passed as radians fails both.
+      let c = OrbitCamera.framing(lo: SIMD3(-20, -50, -11), hi: SIMD3(20, 34, 14), aspect: 1.5)
+      #expect(close(c.yaw, 25 * .pi / 180))
+      #expect(close(c.pitch, 12 * .pi / 180))
+      #expect(abs(c.pitch) < OrbitCamera.pitchLimit)
+      // So the eye is in front (+z), off to the right (+x) and above (+y) the target.
+      let toEye = c.eye - c.target
+      #expect(toEye.z > 0 && toEye.x > 0 && toEye.y > 0, "eye offset \(toEye)")
+    }
+
     @Test func orbitingStopsShortOfStraightUpOrDown() {
       var c = camera
       c.orbit(byPoints: SIMD2(0, -10_000))
