@@ -13,7 +13,7 @@ import PackageDescription
 let m6Steps: [String] = [
   "M6_G1",  // ModelVertex, Mesh, OrbitCamera, ModelUniforms
   "M6_G2",  // Figure, Mannequin
-  // "M6_D1",  // PieceMesh and its hat, cowl and scarf, ModelScene
+  "M6_D1",  // PieceMesh and its hat, cowl and scarf, ModelScene
   // "M6_R1",  // RenderError, ShaderLibrary, FabricRenderer's encode, FabricTexture, ModelShaders, ModelRenderer
 ]
 
