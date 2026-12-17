@@ -14,7 +14,7 @@ let m6Steps: [String] = [
   "M6_G1",  // ModelVertex, Mesh, OrbitCamera, ModelUniforms
   "M6_G2",  // Figure, Mannequin
   "M6_D1",  // PieceMesh and its hat, cowl and scarf, ModelScene
-  // "M6_R1",  // RenderError, ShaderLibrary, FabricRenderer's encode, FabricTexture, ModelShaders, ModelRenderer
+  "M6_R1",  // RenderError, ShaderLibrary, FabricRenderer's encode, FabricTexture, ModelShaders, ModelRenderer
 ]
 
 let package = Package(
@@ -38,9 +38,8 @@ let package = Package(
       name: "PlyRender",
       dependencies: ["PlyCore"],
       resources: [
-        .copy("GPU/Shaders/FabricShaders.metal")  // M3: the fabric, flat
-        // M6: the piece on the model. Uncomment at R1, once the file exists: a missing resource fails the build.
-        // .copy("GPU/Shaders/ModelShaders.metal"),
+        .copy("GPU/Shaders/FabricShaders.metal"),
+        .copy("GPU/Shaders/ModelShaders.metal"),
       ],
     ),
     .testTarget(

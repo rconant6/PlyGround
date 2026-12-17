@@ -50,15 +50,7 @@ public final class FabricRenderer: NSObject, MTKViewDelegate {
   }
 
   static func makeLibrary(device: MTLDevice) throws(RenderError) -> MTLLibrary {
-    guard let url = Bundle.module.url(forResource: "FabricShaders", withExtension: "metal"),
-      let source = try? String(contentsOf: url, encoding: .utf8)
-    else { throw .noShaderSource }
-
-    do {
-      return try device.makeLibrary(source: source, options: MTLCompileOptions())
-    } catch {
-      throw .compile(String(describing: error))
-    }
+    try ShaderLibrary.make(device: device, named: "FabricShaders")
   }
 
   /// A new fabric. Rebuilds the instance buffer; a different size makes the camera follow the fit again.
@@ -91,13 +83,23 @@ public final class FabricRenderer: NSObject, MTKViewDelegate {
   public func fit() {
     followsFit = true
   }
-  /// Encodes one frame into a pass: the view's own, or an offscreen texture's in the tests.
+  /// Encodes one frame with the camera it follows: the fit, or where the user panned and zoomed.
   func encode(
     _ pass: MTLRenderPassDescriptor,
     viewSize: SIMD2<Float>,
     into commands: MTLCommandBuffer,
   ) {
     if followsFit { camera = .fit(pieceSize, in: viewSize) }
+    encode(pass, camera: camera, viewSize: viewSize, into: commands)
+  }
+
+  /// Encodes one frame through the given camera: the fabric texture's exact framing.
+  func encode(
+    _ pass: MTLRenderPassDescriptor,
+    camera: FabricCamera,
+    viewSize: SIMD2<Float>,
+    into commands: MTLCommandBuffer,
+  ) {
     guard let enc = commands.makeRenderCommandEncoder(descriptor: pass) else { return }
     if let instances, instanceCount > 0 {
       var u = FabricUniforms(
@@ -117,7 +119,6 @@ public final class FabricRenderer: NSObject, MTKViewDelegate {
     }
     enc.endEncoding()  // always: the pass's clear runs even with nothing to draw
   }
-
 }
 
 // MTKViewDelegate

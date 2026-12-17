@@ -11,4 +11,6 @@ public enum RenderError: Error, Equatable {
   case compile(String)  // Metal compiler's message
   case pipeline(String)  // the functions are missing, or pipeline won't build
   case noQueue
+  case noBuffer // a vertex or index buffer couldn't be made
+  case noTexture // the fabric's texture couldn't be made
 }
