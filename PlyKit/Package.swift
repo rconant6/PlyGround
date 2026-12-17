@@ -1,21 +1,10 @@
 // swift-tools-version: 6.0
 // PlyKit: the knitting core, as a pure Swift package. PlyCore imports Foundation and nothing
 // else (no SwiftUI, no AppKit, no Metal), so every rule about knitting is testable with
-// `swift test` and shared by the Mac app now and the iPad app later.
+// `swift test` and shared by the Mac and iPad app.
 // PlyRender draws a PlyCore Fabric with Metal. It imports PlyCore; PlyCore never imports it.
 // PlyYarn renders yarn on the CPU. It imports PlyCore; nothing imports it but the app.
 import PackageDescription
-
-// M6's tests are written ahead of the code and switched on one step at a time.
-// Uncomment a step's flag when you start it: its suite compiles from then on, and the step is
-// done when `test` is green. Turn them on in order: each step's tests assume the ones before.
-// After M6: delete this list and the #if M6_* lines in the tests, keeping what's inside them.
-let m6Steps: [String] = [
-  "M6_G1",  // ModelVertex, Mesh, OrbitCamera, ModelUniforms
-  "M6_G2",  // Figure, Mannequin
-  "M6_D1",  // PieceMesh and its hat, cowl and scarf, ModelScene
-  "M6_R1",  // RenderError, ShaderLibrary, FabricRenderer's encode, FabricTexture, ModelShaders, ModelRenderer
-]
 
 let package = Package(
   name: "PlyKit",
@@ -46,7 +35,6 @@ let package = Package(
       name: "PlyRenderTests",
       // The tests build Fabric values, and real pieces from Designs.
       dependencies: ["PlyRender", "PlyCore"],
-      swiftSettings: m6Steps.map { .define($0) },
     ),
 
     .target(
