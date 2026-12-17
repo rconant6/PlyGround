@@ -10,7 +10,7 @@ import SwiftUI
 
 // MARK: View
 
-/// The window: the chart or fabric fills the center. On the left, a collapsible sidebar with the piece's
+/// The window: the chart, the fabric or the piece on the model fills the center. On the left, a collapsible sidebar with the piece's
 /// shape over the written pattern; on the right, the setup form as a collapsible inspector.
 struct ContentView: View {
   @Bindable var document: KnitDocument
@@ -42,6 +42,12 @@ struct ContentView: View {
         case .chart: ChartEditor(document: document)
         case .fabric:
           FabricPane(derived: document.derived, colors: document.design.materials.colors)
+        case .model:
+          ModelPane(
+            derived: document.derived,
+            colors: document.design.materials.colors,
+            template: document.design.template,
+          )
         }
       }
       .inspector(isPresented: $showSetup) {
@@ -89,12 +95,13 @@ struct ContentView: View {
 
 /// What fills the center: serves only ContentView.
 fileprivate enum Center: String, CaseIterable {
-  case chart, fabric
+  case chart, fabric, model
 
   var name: String {
     switch self {
     case .chart: "Chart"
     case .fabric: "Fabric"
+    case .model: "Model"
     }
   }
 }
