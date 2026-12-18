@@ -19,3 +19,9 @@ enum ChartBrush: Hashable {
     }
   }
 }
+
+extension ChartBrush {
+  /// What the Pencil's eraser paints: the knit stitch, a blank cell in the a chart.
+  // Keeps the cell's color. TODO: confirm
+  static let eraser: ChartBrush = .stitch(.knit)
+}

@@ -1,16 +1,22 @@
-// ChartEditor: brush bar, Canvas grid, drag to paint. Issues and row numbers follow the template's construction.
+// ChartEditor: brush bar, Canvas grid, drag (or the Pencil) to paint, pinch to zoom, hover to preview.
+// Issues and row numbers follow the template's construction.
 import PlyCore
 import SwiftUI
 
 struct ChartEditor: View {
   @Bindable var document: KnitDocument
   @Environment(\.undoManager) private var undo
-  @State private var brush: ChartBrush = .stitch(.purl)
+  @State private var memory = BrushMemory(.stitch(.purl))  // the brush and the one before it
   @State private var draft: Chart<ColorStitch>?  // chart where the drag is painting or nil
   @State private var lastCell: Cell?  // where the drag was last frame to fill gap to next
+  @State private var hoverCell: Cell?  // under the Pencil's tip or the mouse; nil when away
+  @State private var zoom: CGFloat = 1  // the settled zoom
+  @GestureState private var pinch: CGFloat = 1  // the pinch in progress, on top of it
+  @AppStorage("paintWithFinger") private var paintWithFinger = false  // iPad only
 
   // Layout in points. Left to right: badges | WS row number | grid | RS row numbers
-  private static let cell: CGFloat = 24  // big enough for a symbol and a 2 digit number
+  private static let baseCell: CGFloat = 24  // big enough for a symbol and a 2 digit number
+  private static let zoomRange: ClosedRange<CGFloat> = 0.5...3  // 12 to 72 pt a cell (look)
   private static let badge: CGFloat = 30  // issue badtes ("+1", "-2"),  left of all
   private static let numbers: CGFloat = 24  // one row-number collumn on each side
   private static let footer: CGFloat = 18  // column numbers under the grid
@@ -19,14 +25,26 @@ struct ChartEditor: View {
   var body: some View {
     VStack(alignment: .leading) {
       ScrollView([.horizontal, .vertical]) {
-        Canvas { ctx, _ in draw(&ctx, chart: shown, issues: shown.issues(for: construction)) }
-          .frame(width: canvasSize(shown).width, height: canvasSize(shown).height)
-          .gesture(
-            DragGesture(minimumDistance: 0, coordinateSpace: .local)
-              .onChanged { paint(at: $0.location) }
-              .onEnded { _ in commitDraft() }
-          )
+        Canvas { ctx, _ in
+          draw(&ctx, chart: shown, issues: shown.issues(for: construction))
+          drawHover(&ctx, chart: shown)
+        }
+        .frame(width: canvasSize(shown).width, height: canvasSize(shown).height)
+        .modifier(PaintInput(fingerPaints: paintWithFinger, paint: paint(at:), end: commitDraft))
+        .onContinuousHover(coordinateSpace: .local) { phase in
+          switch phase {
+          case .active(let p): hoverCell = cellAt(p, in: shown)
+          case .ended: hoverCell = nil
+          }
+        }
+        .modifier(PencilBrushControls(memory: $memory, colors: colors))
       }
+      .scrollDisabled(paintWithFinger)  // a finger can't both paint and scroll
+      .simultaneousGesture(
+        MagnifyGesture()
+          .updating($pinch) { v, state, _ in state = v.magnification }
+          .onEnded { v in zoom = (zoom * v.magnification).clamped(to: Self.zoomRange) }
+      )
       // Only flat charts can have an odd height issue: in the round every row is RS.
       if shown.issues(for: construction).contains(where: { $0.kind == .oddHeight }) {
         Text("Charts for flat knitting need an even number of rows.")
@@ -40,8 +58,12 @@ struct ChartEditor: View {
       }
       // One tool bar along the bottom: the brush on the left, the chart's size on the right.
       HStack {
-        BrushBar(brush: $brush, colors: colors)
+        BrushBar(brush: brush, colors: colors)
         Spacer()
+        #if os(iOS)
+          Toggle("Paint with finger", systemImage: "hand.point.up", isOn: $paintWithFinger)
+            .toggleStyle(.button)
+        #endif
         Stepper("Width \(shown.width)", value: widthBinding, in: Chart<ColorStitch>.sides)
         Stepper("Height \(shown.height)", value: heightBinding, in: Chart<ColorStitch>.sides)
       }
@@ -49,7 +71,7 @@ struct ChartEditor: View {
     .padding()
     // A removed color can't stay the brush: fall back to A.
     .onChange(of: colors.count) {
-      if case .color(let i) = brush, i >= colors.count { brush = .color(0) }
+      if case .color(let i) = memory.current, i >= colors.count { memory.pick(.color(0)) }
     }
   }
 
@@ -57,6 +79,16 @@ struct ChartEditor: View {
     draft ?? document.design.chart
   }
   private var colors: [YarnColor] { document.design.materials.colors }
+  /// The cell's size in points: the base size times the zoom and any pinch in progress, kept in range.
+  private var cell: CGFloat {
+    (Self.baseCell * zoom * pinch).clamped(
+      to: Self.baseCell * Self.zoomRange.lowerBound...Self.baseCell * Self.zoomRange.upperBound
+    )
+  }
+  /// The brush bar's brush: reads the one in hand; a pick remembers the one before.
+  private var brush: Binding<ChartBrush> {
+    Binding(get: { memory.current }, set: { memory.pick($0) })
+  }
   /// Flat or round, from the template: decides which issues apply and where row numbers go.
   private var construction: Construction {
     document.design.template.construction
@@ -65,17 +97,17 @@ struct ChartEditor: View {
     return CGPoint(x: Self.badge + Self.numbers, y: 0)
   }
   private func gridEnd(_ chart: Chart<ColorStitch>) -> CGFloat {
-    gridOrigin.x + CGFloat(chart.width) * Self.cell
+    gridOrigin.x + CGFloat(chart.width) * cell
   }
   private func canvasSize(_ chart: Chart<ColorStitch>) -> CGSize {
     CGSize(
-      width: Self.badge + Self.numbers + CGFloat(chart.width) * Self.cell + Self.numbers,
-      height: CGFloat(chart.height) * Self.cell + Self.footer,
+      width: Self.badge + Self.numbers + CGFloat(chart.width) * cell + Self.numbers,
+      height: CGFloat(chart.height) * cell + Self.footer,
     )
   }
   private func cellAt(_ p: CGPoint, in chart: Chart<ColorStitch>) -> Cell? {
-    let col: Int = Int(floor((p.x - gridOrigin.x) / Self.cell))
-    let fromTop: Int = Int(floor(p.y / Self.cell))
+    let col: Int = Int(floor((p.x - gridOrigin.x) / cell))
+    let fromTop: Int = Int(floor(p.y / cell))
     let row: Int = chart.height - 1 - fromTop
 
     if (0..<chart.width).contains(col) && (0..<chart.height).contains(row) {
@@ -86,10 +118,10 @@ struct ChartEditor: View {
   }
   private func cellRect(_ cell: Cell, in chart: Chart<ColorStitch>) -> CGRect {
     CGRect(
-      x: gridOrigin.x + CGFloat(cell.col) * Self.cell,
-      y: (CGFloat(chart.height) - 1.0 - CGFloat(cell.row)) * Self.cell,
-      width: Self.cell,
-      height: Self.cell,
+      x: gridOrigin.x + CGFloat(cell.col) * self.cell,
+      y: (CGFloat(chart.height) - 1.0 - CGFloat(cell.row)) * self.cell,
+      width: self.cell,
+      height: self.cell,
     )
   }
 
@@ -108,7 +140,7 @@ struct ChartEditor: View {
       // Safe: both ends are inside the grid, so every cell on the line between them is too.
       // A stitch brush keeps the cell's color; a color brush keeps its stitch.
       var cell = draft![c.col, c.row]
-      brush.apply(to: &cell)
+      memory.current.apply(to: &cell)
       try? draft!.set(col: c.col, row: c.row, to: cell)
     }
 
@@ -181,6 +213,18 @@ struct ChartEditor: View {
     drawGrid(&ctx, chart: chart)
     drawNumber(&ctx, chart: chart)
   }
+  /// What the cell under the tip would become, faded, and outlined in the accent color.
+  /// Nothing while a stroke is painting, or with nothing under the tip.
+  private func drawHover(_ ctx: inout GraphicsContext, chart: Chart<ColorStitch>) {
+    guard draft == nil, let hover = hoverCell,
+      (0..<chart.width).contains(hover.col), (0..<chart.height).contains(hover.row)
+    else { return }
+    let rect = cellRect(hover, in: chart)
+    var preview = chart[hover.col, hover.row]
+    memory.current.apply(to: &preview)
+    ctx.fill(Path(rect), with: .color(fill(preview).opacity(0.6)))
+    ctx.stroke(Path(rect.insetBy(dx: 1, dy: 1)), with: .color(.accentColor), lineWidth: 2)
+  }
   /// The fill for a cell: its yarn, or grey for no-stitch. A color outside the palette shows as A.
   private func fill(_ cell: ColorStitch) -> Color {
     cell.stitch == .noStitch ? .gray.opacity(0.45) : yarn(cell).color
@@ -198,7 +242,7 @@ struct ChartEditor: View {
       for stitch in Stitch.allCases where !stitch.symbol.isEmpty {
         out[stitch] = ctx.resolve(
           Text(verbatim: stitch.symbol)
-            .font(.system(size: Self.cell * 0.6))
+            .font(.system(size: cell * 0.6))
             .foregroundStyle(ink)
         )
       }
@@ -221,13 +265,13 @@ struct ChartEditor: View {
   }
   /// A fixed dark grey whatever the yarn, not .primary: on dark yarn the lines are faint but still read.
   private func drawGrid(_ ctx: inout GraphicsContext, chart: Chart<ColorStitch>) {
-    let bottom = CGFloat(chart.height) * Self.cell
+    let bottom = CGFloat(chart.height) * cell
     let thin = GraphicsContext.Shading.color(.black.opacity(0.3))
     let thick = GraphicsContext.Shading.color(.black.opacity(0.7))
 
     // Vertical lines: i = 0 is the grid's left edge, i = width its right edge.
     for i in 0...chart.width {
-      let x = gridOrigin.x + CGFloat(i) * Self.cell
+      let x = gridOrigin.x + CGFloat(i) * cell
       // Counted from stitch 1 at the right edge: (width − i) stitches lie to the right of this line.
       let heavy = (chart.width - i) % Self.tenth == 0
       var line = Path()
@@ -238,7 +282,7 @@ struct ChartEditor: View {
 
     // Horizontal lines: j = 0 is the top edge, j = height the bottom (closing) edge.
     for j in 0...chart.height {
-      let y = CGFloat(j) * Self.cell
+      let y = CGFloat(j) * cell
       // Counted from row 1 at the bottom: (height − j) rows lie below this line.
       let heavy = (chart.height - j) % Self.tenth == 0
       var line = Path()
@@ -260,7 +304,7 @@ struct ChartEditor: View {
     }
 
     // Column numbers in the footer, right to left: stitch 1 starts an RS row at the right edge.
-    let footerY = CGFloat(chart.height) * Self.cell + Self.footer / 2
+    let footerY = CGFloat(chart.height) * cell + Self.footer / 2
     for c in 0..<chart.width {
       let x = cellRect(Cell(col: c, row: 0), in: chart).midX
       ctx.draw(label("\(chart.width - c)"), at: CGPoint(x: x, y: footerY), anchor: .center)
@@ -324,4 +368,11 @@ struct ChartEditor: View {
 #Preview {
   ChartEditor(document: KnitDocument())
     .frame(width: 800, height: 800)
+}
+
+extension Comparable {
+  /// This value, held inside the range.
+  fileprivate func clamped(to r: ClosedRange<Self>) -> Self {
+    min(max(self, r.lowerBound), r.upperBound)
+  }
 }
