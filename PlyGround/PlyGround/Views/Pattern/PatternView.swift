@@ -1,4 +1,4 @@
-// PatternView: the written pattern, one line per row, with a button that copies it all.
+// PatternView: the written pattern, one line per row, with buttons that copy or share it all.
 import SwiftUI
 
 struct PatternView: View {
@@ -11,15 +11,27 @@ struct PatternView: View {
           Text(line).monospaced()
         }
       }.textSelection(.enabled)
-      Button("Copy pattern") {
-        // A pasteboard must be cleared before writing, or setData is refused.
-        NSPasteboard.general.clearContents()
-        NSPasteboard.general.setData(
-          lines.joined(separator: "\n").data(using: .utf8),
-          forType: .string,
-        )
+      HStack {
+        Button("Copy pattern") { Pasteboard.copy(text) }
+        // Notes, Mail, Messages or AirDrop: how she'd send a pattern from the iPad.
+        ShareLink("Share", item: text)
       }
       .padding(.bottom, 12)  // off the window's bottom edge
     }
+  }
+
+  private var text: String { lines.joined(separator: "\n") }
+}
+
+/// The system pasteboard on either platform. Serves only PatternView.
+fileprivate enum Pasteboard {
+  static func copy(_ text: String) {
+    #if os(macOS)
+      // A pasteboard must be cleared before writing, or setData is refused.
+      NSPasteboard.general.clearContents()
+      NSPasteboard.general.setString(text, forType: .string)
+    #else
+      UIPasteboard.general.string = text
+    #endif
   }
 }

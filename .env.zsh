@@ -74,7 +74,7 @@ _pg_ipad()    { xcodebuild -project "$PLYGROUND_ROOT/PlyGround/PlyGround.xcodepr
                   -derivedDataPath "$PLYGROUND_ROOT/build/DerivedData-iOS" SWIFT_ENABLE_EXPLICIT_MODULES=NO \
                   -configuration Debug build -quiet "$@" && print -P "%F{green}built%f $_pg_ipad_app" }
 # boot fails if it's already booted: that's fine
-_pg_ipadrun() { _pg_ipad && { xcrun simctl boot "$PLYGROUND_IPAD" 2>/dev/null; open -a Simulator
+_pg_ipadrun() { _pg_ipad && { xcrun simctl boot "$PLYGROUND_IPAD" 2>/dev/null; open -a Simulator 2>/dev/null
                   xcrun simctl install "$PLYGROUND_IPAD" "$_pg_ipad_app" &&
                   xcrun simctl launch "$PLYGROUND_IPAD" jp.2815SARrd.PlyGround >/dev/null } }
 _pg_ipadtest() { ( cd "$PLYGROUND_ROOT/PlyKit" && xcodebuild -scheme PlyKit-Package \

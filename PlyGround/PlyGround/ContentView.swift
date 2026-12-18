@@ -24,7 +24,7 @@ struct ContentView: View {
 
   var body: some View {
     NavigationSplitView {
-      VSplitView {
+      SidebarSplit {
         SchematicView(
           design: document.design,
           plan: document.derived.plan,
@@ -32,6 +32,7 @@ struct ContentView: View {
           units: units,
         )
         .frame(minHeight: 220, idealHeight: 300)
+      } bottom: {
         PatternView(lines: document.derived.pattern)
           .frame(minHeight: 200)
       }
@@ -91,6 +92,28 @@ struct ContentView: View {
 
 #Preview {
   ContentView(document: KnitDocument())
+}
+
+/// The sidebar's two parts, one above the other: a draggable split on the Mac, a plain stack on the
+/// iPad (VSplitView is AppKit's). Serves only ContentView.
+fileprivate struct SidebarSplit<Top: View, Bottom: View>: View {
+  @ViewBuilder let top: Top
+  @ViewBuilder let bottom: Bottom
+
+  var body: some View {
+    #if os(macOS)
+      VSplitView {
+        top
+        bottom
+      }
+    #else
+      VStack(spacing: 0) {
+        top
+        Divider()
+        bottom
+      }
+    #endif
+  }
 }
 
 /// What fills the center: serves only ContentView.
