@@ -7,8 +7,9 @@
 
 import simd
 
-/// Where the view looks and how close. View points have their origin at the view's bottom-left, y up
-/// (an unflipped NSView), the same way up as the piece.
+/// Where the view looks and how close. View points have their origin at the view's bottom-left, y up,
+/// the same way up as the piece: an NSView's points as they come, a UIView's with y flipped
+/// (FabricMTKView does it).
 public struct FabricCamera: Hashable, Sendable {
   public var center: SIMD2<Float>  // cm: the piece point at the view's centre
   public var cmPerPoint: Float  // zoom: larger shows more of the piece
