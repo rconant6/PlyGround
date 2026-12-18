@@ -56,16 +56,19 @@ struct ChartEditor: View {
           .font(.caption)
           .foregroundColor(.purple)
       }
-      // One tool bar along the bottom: the brush on the left, the chart's size on the right.
-      HStack {
-        BrushBar(brush: brush, colors: colors)
-        Spacer()
-        #if os(iOS)
-          Toggle("Paint with finger", systemImage: "hand.point.up", isOn: $paintWithFinger)
-            .toggleStyle(.button)
-        #endif
-        Stepper("Width \(shown.width)", value: widthBinding, in: Chart<ColorStitch>.sides)
-        Stepper("Height \(shown.height)", value: heightBinding, in: Chart<ColorStitch>.sides)
+      // The tools along the bottom: the brush on the left, the chart's size on the right. One row
+      // when it fits; on a narrow center (the iPad with both side columns open), the size goes
+      // under the brush rather than squeezing every label.
+      ViewThatFits(in: .horizontal) {
+        HStack {
+          BrushBar(brush: brush, colors: colors)
+          Spacer()
+          sizeControls
+        }
+        VStack(alignment: .leading) {
+          BrushBar(brush: brush, colors: colors)
+          HStack { sizeControls }
+        }
       }
     }
     .padding()
@@ -73,6 +76,21 @@ struct ChartEditor: View {
     .onChange(of: colors.count) {
       if case .color(let i) = memory.current, i >= colors.count { memory.pick(.color(0)) }
     }
+  }
+
+  /// The finger switch (iPad only, an icon: its name shows on a long press) and the two steppers,
+  /// each at its natural width so a label never wraps.
+  @ViewBuilder private var sizeControls: some View {
+    #if os(iOS)
+      Toggle("Paint with finger", systemImage: "hand.point.up", isOn: $paintWithFinger)
+        .toggleStyle(.button)
+        .labelStyle(.iconOnly)
+        .help("Paint with finger")
+    #endif
+    Stepper("Width \(shown.width)", value: widthBinding, in: Chart<ColorStitch>.sides)
+      .fixedSize()
+    Stepper("Height \(shown.height)", value: heightBinding, in: Chart<ColorStitch>.sides)
+      .fixedSize()
   }
 
   private var shown: Chart<ColorStitch> {

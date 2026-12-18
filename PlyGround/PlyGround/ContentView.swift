@@ -57,17 +57,19 @@ struct ContentView: View {
       }
     }
     .toolbar {
-      ToolbarItem(placement: .principal) {
+      ToolbarItem(placement: Self.centerPlacement) {
         Picker("View", selection: $center) {
           ForEach(Center.allCases, id: \.self) { Text($0.name) }
         }
         .pickerStyle(.segmented)
+        .fixedSize()
       }
       ToolbarItem {
         Picker("Units", selection: $units) {
           ForEach(Units.allCases, id: \.self) { Text($0.lengthLabel) }
         }
         .pickerStyle(.segmented)
+        .fixedSize()  // on the iPad a segmented picker in the bar otherwise stretches to fill it
       }
       ToolbarItem {
         Button {
@@ -87,6 +89,18 @@ struct ContentView: View {
         .help(showSetup ? "Hide setup" : "Show setup")
       }
     }
+  }
+}
+
+extension ContentView {
+  /// Where the Chart / Fabric / Model switch sits. The Mac's title bar centers it. On the iPad the
+  /// principal spot is the document's title, whose tap opens rename: there it goes leading instead.
+  fileprivate static var centerPlacement: ToolbarItemPlacement {
+    #if os(macOS)
+      .principal
+    #else
+      .topBarLeading
+    #endif
   }
 }
 
