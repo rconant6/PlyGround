@@ -13,7 +13,7 @@ import PackageDescription
 // step's probe kernels compile only once the shaders they call exist.
 // After M4.6: delete this list and the #if M46_* lines in the tests and probes, keeping what's inside.
 let m46Steps: [String] = [
-  // "M46_G1",  // FiberBSDF.Lobes, YarnScene, PathTracer, GPUParams
+  "M46_G1",  // FiberBSDF.Lobes, YarnScene, PathTracer, GPUParams
   // "M46_G2",  // YarnMath.metal, YarnGeometry.metal
   // "M46_G3",  // FiberBSDF.metal
   // "M46_G4",  // YarnTracer.metal

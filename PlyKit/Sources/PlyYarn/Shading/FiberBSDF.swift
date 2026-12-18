@@ -13,41 +13,20 @@ import simd
 /// 2 is TRT (in, bounced once inside, back out), and 3 is everything after, lumped together.
 struct FiberBSDF {
   let h: Float  // where across the fiber the ray landed, −1…1
-  let eta: Float
-  let sigmaA: SIMD3<Float>  // absorption per unit length, in fiber radii (pbrt's units)
-  let v: [4 of Float]  // each lobe's longitudinal variance
-  let s: Float  // the azimuthal logistic's scale
-  let sin2kAlpha: [3 of Float]  // sin of α, 2α, 4α: the cuticle scales' tilt, doubled for each lobe
-  let cos2kAlpha: [3 of Float]  // cos of α, 2α, 4α
   let gammaO: Float  // asin(h): the angle inside the fiber's cross-section where the ray landed
+  let sigmaA: SIMD3<Float>  // absorption per unit length, in fiber radii (pbrt's units)
+  let lobes: Lobes  // everything that doesn't depend on h, worked out once per look
 
-  init(h: Float, sigmaA: SIMD3<Float>, look: FiberLook) {
+  init(h: Float, sigmaA: SIMD3<Float>, lobes: Lobes) {
     self.h = h
-    self.eta = look.eta
     self.sigmaA = sigmaA
-    let betaM = look.betaM
-    let betaN = look.betaN
-
-    // Chiang's fits from roughness to variance and scale (pbrt-v4, HairBxDF's constructor). Rough
-    // lobes are wider; TT is half as wide as R, TRT twice.
-    let v0 = sqr(0.726 * betaM + 0.812 * sqr(betaM) + 3.7 * pow(betaM, 20))
-    v = [v0, v0 / 4, 4 * v0, 4 * v0]
-    s = (Float.pi / 8).squareRoot() * (0.265 * betaN + 1.194 * sqr(betaN) + 5.372 * pow(betaN, 22))
-
-    // α, then 2α and 4α by the double-angle formulas.
-    let alpha = look.alphaDegrees * .pi / 180
-    var sines: [3 of Float] = .init(repeating: 0)
-    var cosines: [3 of Float] = .init(repeating: 0)
-    sines[0] = sin(alpha)
-    cosines[0] = safeSqrt(1 - sqr(sines[0]))
-    for i in 1...2 {
-      sines[i] = 2 * cosines[i - 1] * sines[i - 1]
-      cosines[i] = sqr(cosines[i - 1]) - sqr(sines[i - 1])
-    }
-    sin2kAlpha = sines
-    cos2kAlpha = cosines
-
+    self.lobes = lobes
     gammaO = asin(simd_clamp(h, -1, 1))
+  }
+
+  /// Lobes worked out from the look on the spot: for the tests, which build one BSDF at a time.
+  init(h: Float, sigmaA: SIMD3<Float>, look: FiberLook) {
+    self.init(h: h, sigmaA: sigmaA, lobes: Lobes(look: look))
   }
 
   /// pbrt's f: already divided by |cosθi| (wi.z), so a caller multiplies by |wi.z| and gets the plain lobe sum.
@@ -64,16 +43,16 @@ struct FiberBSDF {
         cosThetaO: o.cosThetaP[p],
         sinThetaI: sinThetaI,
         sinThetaO: o.sinThetaP[p],
-        v: v[p],
+        v: lobes.v[p],
       )
-      sum += m * o.a[p] * np(phi: phi, p: p, s: s, gammaO: gammaO, gammaT: o.gammaT)
+      sum += m * o.a[p] * np(phi: phi, p: p, s: lobes.s, gammaO: gammaO, gammaT: o.gammaT)
     }
     let m3 = mp(
       cosThetaI: cosThetaI,
       cosThetaO: o.cosTheta,
       sinThetaI: sinThetaI,
       sinThetaO: o.sinTheta,
-      v: v[3],
+      v: lobes.v[3],
     )
     sum += m3 * o.a[3] / (2 * .pi)  // the lumped lobe is spread evenly around the fiber
 
@@ -95,16 +74,16 @@ struct FiberBSDF {
         cosThetaO: o.cosThetaP[p],
         sinThetaI: sinThetaI,
         sinThetaO: o.sinThetaP[p],
-        v: v[p],
+        v: lobes.v[p],
       )
-      sum += m * share[p] * np(phi: phi, p: p, s: s, gammaO: gammaO, gammaT: o.gammaT)
+      sum += m * share[p] * np(phi: phi, p: p, s: lobes.s, gammaO: gammaO, gammaT: o.gammaT)
     }
     let m3 = mp(
       cosThetaI: cosThetaI,
       cosThetaO: o.cosTheta,
       sinThetaI: sinThetaI,
       sinThetaO: o.sinTheta,
-      v: v[3],
+      v: lobes.v[3],
     )
     sum += m3 * share[3] / (2 * .pi)
     return sum
@@ -129,7 +108,7 @@ struct FiberBSDF {
 
     // θ from the lobe's Mp, around the lobe's tilted θo.
     let u1 = max(u[1], 1e-5)
-    let cosTheta = 1 + v[p] * log(u1 + (1 - u1) * exp(-2 / v[p]))
+    let cosTheta = 1 + lobes.v[p] * log(u1 + (1 - u1) * exp(-2 / lobes.v[p]))
     let sinTheta = safeSqrt(1 - sqr(cosTheta))
     let cosPhi = cos(2 * .pi * u[2])
     let sinThetaOP = p < 3 ? o.sinThetaP[p] : o.sinTheta
@@ -141,7 +120,7 @@ struct FiberBSDF {
     let dPhi =
       p < 3
       ? bigPhi(p: p, gammaO: gammaO, gammaT: o.gammaT)
-        + sampleTrimmedLogistic(u[3], s, -.pi, .pi)
+        + sampleTrimmedLogistic(u[3], lobes.s, -.pi, .pi)
       : 2 * .pi * u[3]
     let phiI = o.phi + dPhi
     let wi = SIMD3<Float>(sinThetaI, cosThetaI * cos(phiI), cosThetaI * sin(phiI))
@@ -161,6 +140,41 @@ struct FiberBSDF {
     let logC = SIMD3(log(safe.x), log(safe.y), log(safe.z))
     return (logC / fit) * (logC / fit)
   }
+
+  /// Everything the BSDF works out that doesn't depend on h: computed once per scene, sent to the GPU as is.
+  /// The field order is the layout: FiberBSDF.metal's Lobes matches it, 48 bytes.
+  struct Lobes: Sendable {
+    var v: [4 of Float]  // each lobe's longitudinal variance (R, TT, TRT, the rest)
+    var sin2kAlpha: [3 of Float]  // sin of α, 2α, 4α
+    var cos2kAlpha: [3 of Float]
+    var s: Float  // the azimuthal logistic's scale
+    var eta: Float  // the fiber's index of refraction
+    init(look: FiberLook) {
+      eta = look.eta
+      let betaM = look.betaM
+      let betaN = look.betaN
+
+      // Chiang's fits from roughness to variance and scale (pbrt-v4, HairBxDF's constructor). Rough
+      // lobes are wider; TT is half as wide as R, TRT twice.
+      let v0 = sqr(0.726 * betaM + 0.812 * sqr(betaM) + 3.7 * pow(betaM, 20))
+      v = [v0, v0 / 4, 4 * v0, 4 * v0]
+      s =
+        (Float.pi / 8).squareRoot() * (0.265 * betaN + 1.194 * sqr(betaN) + 5.372 * pow(betaN, 22))
+
+      // α, then 2α and 4α by the double-angle formulas.
+      let alpha = look.alphaDegrees * .pi / 180
+      var sines: [3 of Float] = .init(repeating: 0)
+      var cosines: [3 of Float] = .init(repeating: 0)
+      sines[0] = sin(alpha)
+      cosines[0] = safeSqrt(1 - sqr(sines[0]))
+      for i in 1...2 {
+        sines[i] = 2 * cosines[i - 1] * sines[i - 1]
+        cosines[i] = sqr(cosines[i - 1]) - sqr(sines[i - 1])
+      }
+      sin2kAlpha = sines
+      cos2kAlpha = cosines
+    }
+  }
 }
 
 /// The geometry f, pdf and sample all need from wo: its angles, the refracted path through the fiber,
@@ -178,9 +192,9 @@ fileprivate struct Outgoing {
 
     // Refraction into the fiber: θ by Snell's law, and γ by the modified index Bravais found for
     // a tilted cylinder.
-    let sinThetaT = sinTheta / bsdf.eta
+    let sinThetaT = sinTheta / bsdf.lobes.eta
     let cosThetaT = safeSqrt(1 - sqr(sinThetaT))
-    let etaP = safeSqrt(sqr(bsdf.eta) - sqr(sinTheta)) / cosTheta
+    let etaP = safeSqrt(sqr(bsdf.lobes.eta) - sqr(sinTheta)) / cosTheta
     let sinGammaT = bsdf.h / etaP
     let cosGammaT = safeSqrt(1 - sqr(sinGammaT))
     gammaT = asin(simd_clamp(sinGammaT, -1, 1))
@@ -188,10 +202,10 @@ fileprivate struct Outgoing {
     // One pass through the fiber: the chord is 2 cosγt across, stretched by 1 / cosθt along it.
     let d = bsdf.sigmaA * (2 * cosGammaT / cosThetaT)
     let transmittance = SIMD3(exp(-d.x), exp(-d.y), exp(-d.z))
-    a = ap(cosThetaO: cosTheta, eta: bsdf.eta, h: bsdf.h, transmittance: transmittance)
+    a = ap(cosThetaO: cosTheta, eta: bsdf.lobes.eta, h: bsdf.h, transmittance: transmittance)
 
     // R sees θo tilted by −2α, TT by +α, TRT by +4α.
-    let (s2, c2) = (bsdf.sin2kAlpha, bsdf.cos2kAlpha)
+    let (s2, c2) = (bsdf.lobes.sin2kAlpha, bsdf.lobes.cos2kAlpha)
     var sines: [3 of Float] = .init(repeating: 0)
     var cosines: [3 of Float] = .init(repeating: 0)
     sines[0] = sinTheta * c2[1] - cosTheta * s2[1]

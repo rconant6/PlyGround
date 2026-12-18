@@ -15,6 +15,7 @@ struct YarnScene: Sendable {
   let sigmaA: SIMD3<Float>  // FiberBSDF.sigmaA(reflectance: linear color, betaN: look.betaN)
   let cardAlbedo: SIMD3<Float> = .init(repeating: 0.75)  // 0.75: light grey paper, linear
   let studio: Studio
+  let lobes: FiberBSDF.Lobes
 
   enum Surface {
     case card
@@ -43,6 +44,7 @@ struct YarnScene: Sendable {
     self.sigmaA = FiberBSDF.sigmaA(reflectance: ColorSpace.linear(color), betaN: look.betaN)
     self.look = look
     self.studio = studio
+    self.lobes = FiberBSDF.Lobes(look: look)
   }
 
   func intersect(_ ray: Ray) -> Hit? {
