@@ -10,6 +10,11 @@
 #   xc         open the project in Xcode, when you do want it
 #   lsp        point Helix (sourcekit-lsp) at the app: writes buildServer.json, then builds;
 #              and adds a second server that checks Swift files as the iPad sees them
+#   ipad       build the app for the iPad simulator   ($PLYGROUND_IPAD, default iPad Pro 13-inch (M5))
+#   ipadrun    ipad, then boot that simulator, install and launch the app
+#   ipadtest   PlyKit's tests on that simulator
+#   ipadinstall  build Release for a real iPad and install it ($PLYGROUND_DEVICE: its name in
+#              `xcrun devicectl list devices`). The free team's install lasts 7 days.
 #   clean      remove PlyKit/.build and build/
 #   todos      list every TODO: in PlyKit and PlyGround, in color
 
@@ -26,6 +31,11 @@ _pg_xcode=(
   SWIFT_ENABLE_EXPLICIT_MODULES=NO
 )
 
+# The iPad simulator: one with iOS 27, the minimum (older iPad models only have older runtimes).
+# iPad builds go to build/DerivedData-iOS: Helix's build server reads the Mac build's log in
+# build/DerivedData, and an iPad build there would point it at iOS flags.
+: ${PLYGROUND_IPAD:="iPad Pro 13-inch (M5)"}
+_pg_ipad_app="$PLYGROUND_ROOT/build/DerivedData-iOS/Build/Products/Debug-iphonesimulator/PlyGround.app"
 _pg_core()    { swift build --package-path "$PLYGROUND_ROOT/PlyKit" "$@" }
 _pg_test()    { swift test --package-path "$PLYGROUND_ROOT/PlyKit" "$@" }
 _pg_app()     { xcodebuild "${_pg_xcode[@]}" -configuration Debug build -quiet "$@" && print -P "%F{green}built%f $_pg_app_path" }
@@ -59,6 +69,28 @@ _pg_lsp()     { _pg_lsp_ipad && ( cd "$PLYGROUND_ROOT" && xcode-build-server con
 # todos: grep runs from the project root so paths print short; sed does the color
 # (macOS grep colors only the match, not file or line). file cyan, line green, TODO: bold yellow.
 _pg_todos()   { ( cd "$PLYGROUND_ROOT" && grep -rnE --include='*.swift' --exclude-dir=.build 'TODO:' PlyKit PlyGround ) | sed -E $'s/^([^:]+):([0-9]+):/\e[36m\\1\e[90m:\e[32m\\2\e[90m:\e[0m /; s/TODO:/\e[1;33mTODO:\e[0m/' }
+_pg_ipad()    { xcodebuild -project "$PLYGROUND_ROOT/PlyGround/PlyGround.xcodeproj" -scheme PlyGround \
+                  -destination "platform=iOS Simulator,name=$PLYGROUND_IPAD" \
+                  -derivedDataPath "$PLYGROUND_ROOT/build/DerivedData-iOS" SWIFT_ENABLE_EXPLICIT_MODULES=NO \
+                  -configuration Debug build -quiet "$@" && print -P "%F{green}built%f $_pg_ipad_app" }
+# boot fails if it's already booted: that's fine
+_pg_ipadrun() { _pg_ipad && { xcrun simctl boot "$PLYGROUND_IPAD" 2>/dev/null; open -a Simulator
+                  xcrun simctl install "$PLYGROUND_IPAD" "$_pg_ipad_app" &&
+                  xcrun simctl launch "$PLYGROUND_IPAD" jp.2815SARrd.PlyGround >/dev/null } }
+_pg_ipadtest() { ( cd "$PLYGROUND_ROOT/PlyKit" && xcodebuild -scheme PlyKit-Package \
+                  -destination "platform=iOS Simulator,name=$PLYGROUND_IPAD" \
+                  -derivedDataPath "$PLYGROUND_ROOT/build/DerivedData-iOS" test -quiet "$@" ) }
+# A free (Personal Team) install: xcodebuild registers the iPad and makes a 7-day profile with the
+# account signed in to Xcode, then devicectl installs over the cable or the same Wi-Fi.
+_pg_ipadinstall() {
+  [[ -n $PLYGROUND_DEVICE ]] || { print 'set PLYGROUND_DEVICE to the iPad'"'"'s name (xcrun devicectl list devices)'; return 1 }
+  xcodebuild -project "$PLYGROUND_ROOT/PlyGround/PlyGround.xcodeproj" -scheme PlyGround \
+    -destination "platform=iOS,name=$PLYGROUND_DEVICE" -configuration Release \
+    -derivedDataPath "$PLYGROUND_ROOT/build/DerivedData-iOS" SWIFT_ENABLE_EXPLICIT_MODULES=NO \
+    -allowProvisioningUpdates build -quiet &&
+  xcrun devicectl device install app --device "$PLYGROUND_DEVICE" \
+    "$PLYGROUND_ROOT/build/DerivedData-iOS/Build/Products/Release-iphoneos/PlyGround.app"
+}
 _pg_clean()   { rm -rf "$PLYGROUND_ROOT/PlyKit/.build" "$PLYGROUND_ROOT/build" && print cleaned }
 
 # Aliases, not functions named test/run: an alias only touches what you type,
@@ -72,5 +104,9 @@ alias apptest='_pg_apptest'
 alias apptest-ui='_pg_uitest'
 alias xc='open "$PLYGROUND_ROOT/PlyGround/PlyGround.xcodeproj"'
 alias lsp='_pg_lsp'
+alias ipad='_pg_ipad'
+alias ipadrun='_pg_ipadrun'
+alias ipadtest='_pg_ipadtest'
+alias ipadinstall='_pg_ipadinstall'
 alias clean='_pg_clean'
 alias todos='_pg_todos'

@@ -49,5 +49,15 @@
 			</dict>
 		</dict>
 	</array>
+
+	<!-- iPad: open designs through the system's document browser, in place (no copy) -->
+	<key>UISupportsDocumentBrowser</key>
+	<true/>
+	<key>LSSupportsOpeningDocumentsInPlace</key>
+	<true/>
+
+	<!-- Uses no encryption of its own, so App Store Connect doesn't ask on every upload -->
+	<key>ITSAppUsesNonExemptEncryption</key>
+	<false/>
 </dict>
 </plist>
