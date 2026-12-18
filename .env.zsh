@@ -13,8 +13,9 @@
 #   ipad       build the app for the iPad simulator   ($PLYGROUND_IPAD, default iPad Pro 13-inch (M5))
 #   ipadrun    ipad, then boot that simulator, install and launch the app
 #   ipadtest   PlyKit's tests on that simulator
-#   ipadinstall  build Release for a real iPad and install it ($PLYGROUND_DEVICE: its name in
-#              `xcrun devicectl list devices`). The free team's install lasts 7 days.
+#   ipadinstall  build for a real iPad and install it, by cable or Wi-Fi ($PLYGROUND_DEVICE: its
+#              name in `xcrun devicectl list devices`, default Randy's iPad). Debug, for testing;
+#              Xcode's Run on the iPad does the same with the debugger attached.
 #   clean      remove PlyKit/.build and build/
 #   todos      list every TODO: in PlyKit and PlyGround, in color
 
@@ -35,6 +36,7 @@ _pg_xcode=(
 # iPad builds go to build/DerivedData-iOS: Helix's build server reads the Mac build's log in
 # build/DerivedData, and an iPad build there would point it at iOS flags.
 : ${PLYGROUND_IPAD:="iPad Pro 13-inch (M5)"}
+: ${PLYGROUND_DEVICE:="Randy’s iPad"}  # a curly apostrophe, as the iPad names itself
 _pg_ipad_app="$PLYGROUND_ROOT/build/DerivedData-iOS/Build/Products/Debug-iphonesimulator/PlyGround.app"
 _pg_core()    { swift build --package-path "$PLYGROUND_ROOT/PlyKit" "$@" }
 _pg_test()    { swift test --package-path "$PLYGROUND_ROOT/PlyKit" "$@" }
@@ -83,13 +85,12 @@ _pg_ipadtest() { ( cd "$PLYGROUND_ROOT/PlyKit" && xcodebuild -scheme PlyKit-Pack
 # A free (Personal Team) install: xcodebuild registers the iPad and makes a 7-day profile with the
 # account signed in to Xcode, then devicectl installs over the cable or the same Wi-Fi.
 _pg_ipadinstall() {
-  [[ -n $PLYGROUND_DEVICE ]] || { print 'set PLYGROUND_DEVICE to the iPad'"'"'s name (xcrun devicectl list devices)'; return 1 }
   xcodebuild -project "$PLYGROUND_ROOT/PlyGround/PlyGround.xcodeproj" -scheme PlyGround \
-    -destination "platform=iOS,name=$PLYGROUND_DEVICE" -configuration Release \
+    -destination "platform=iOS,name=$PLYGROUND_DEVICE" \
     -derivedDataPath "$PLYGROUND_ROOT/build/DerivedData-iOS" SWIFT_ENABLE_EXPLICIT_MODULES=NO \
-    -allowProvisioningUpdates build -quiet &&
+    -allowProvisioningUpdates -allowProvisioningDeviceRegistration build -quiet &&
   xcrun devicectl device install app --device "$PLYGROUND_DEVICE" \
-    "$PLYGROUND_ROOT/build/DerivedData-iOS/Build/Products/Release-iphoneos/PlyGround.app"
+    "$PLYGROUND_ROOT/build/DerivedData-iOS/Build/Products/Debug-iphoneos/PlyGround.app"
 }
 _pg_clean()   { rm -rf "$PLYGROUND_ROOT/PlyKit/.build" "$PLYGROUND_ROOT/build" && print cleaned }
 

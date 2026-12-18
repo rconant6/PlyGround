@@ -56,6 +56,22 @@
 	<key>LSSupportsOpeningDocumentsInPlace</key>
 	<true/>
 
+	<!-- The app's own iCloud Drive folder, "PlyGround", on the Mac and the iPad. The container is
+	     named in PlyGround.entitlements; Public shows it in iCloud Drive and Files; Any lets her
+	     make folders inside it. A new container's folder appears after a build-number bump. -->
+	<key>NSUbiquitousContainers</key>
+	<dict>
+		<key>iCloud.jp.2815SARrd.PlyGround</key>
+		<dict>
+			<key>NSUbiquitousContainerIsDocumentScopePublic</key>
+			<true/>
+			<key>NSUbiquitousContainerName</key>
+			<string>PlyGround</string>
+			<key>NSUbiquitousContainerSupportedFolderLevels</key>
+			<string>Any</string>
+		</dict>
+	</dict>
+
 	<!-- Uses no encryption of its own, so App Store Connect doesn't ask on every upload -->
 	<key>ITSAppUsesNonExemptEncryption</key>
 	<false/>
