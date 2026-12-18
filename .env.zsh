@@ -7,7 +7,8 @@
 #   run        build the app, then launch it (quits a running copy first)
 #   build      core, then app
 #   apptest    the app's unit tests             apptest-ui: the UI tests too
-#   xc         open the project in Xcode, when you do want it
+#   yarnbench  time the yarn swatch on each engine, in Release (prints the GPU and its per-pass ms)
+#   xc        open the project in Xcode, when you do want it
 #   lsp        point Helix (sourcekit-lsp) at the app: writes buildServer.json, then builds
 #   clean      remove PlyKit/.build and build/
 #   todos      list every TODO: in PlyKit and PlyGround, in color
@@ -32,6 +33,9 @@ _pg_run()     { _pg_app && { pkill -x PlyGround 2>/dev/null; open "$_pg_app_path
 _pg_build()   { _pg_core && _pg_app }
 _pg_apptest() { xcodebuild "${_pg_xcode[@]}" test -only-testing:PlyGroundTests -quiet "$@" }
 _pg_uitest()  { xcodebuild "${_pg_xcode[@]}" test -quiet "$@" }
+# Release, because Debug Swift is several times slower and the CPU's number would mean nothing.
+# -enable-testing keeps @testable import working in Release. PLY_BENCH switches the suite on.
+_pg_yarnbench() { PLY_BENCH=1 swift test -c release -Xswiftc -enable-testing --package-path "$PLYGROUND_ROOT/PlyKit" --filter SwatchBench "$@" 2>&1 | grep --line-buffered -E 'yarnbench|error|passed after|failed after' }
 _pg_lsp()     { ( cd "$PLYGROUND_ROOT" && xcode-build-server config -project PlyGround/PlyGround.xcodeproj -scheme PlyGround --build_root "$PLYGROUND_ROOT/build/DerivedData" >/dev/null ) && { _pg_app; print 'lsp: ready (in Helix, :lsp-restart)' } }
 # todos: grep runs from the project root so paths print short; sed does the color
 # (macOS grep colors only the match, not file or line). file cyan, line green, TODO: bold yellow.
@@ -47,6 +51,7 @@ alias run='_pg_run'
 alias build='_pg_build'
 alias apptest='_pg_apptest'
 alias apptest-ui='_pg_uitest'
+alias yarnbench='_pg_yarnbench'
 alias xc='open "$PLYGROUND_ROOT/PlyGround/PlyGround.xcodeproj"'
 alias lsp='_pg_lsp'
 alias clean='_pg_clean'
