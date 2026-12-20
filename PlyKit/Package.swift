@@ -3,7 +3,7 @@
 // else (no SwiftUI, no AppKit, no Metal), so every rule about knitting is testable with
 // `swift test` and shared by the Mac and iPad app.
 // PlyRender draws a PlyCore Fabric with Metal. It imports PlyCore; PlyCore never imports it.
-// PlyYarn renders yarn on the CPU. It imports PlyCore; nothing imports it but the app.
+// PlyYarn renders yarn, on the CPU and with Metal. It imports PlyCore; nothing imports it but the app.
 import PackageDescription
 
 let package = Package(
@@ -40,6 +40,9 @@ let package = Package(
     .target(
       name: "PlyYarn",
       dependencies: ["PlyCore"],
+      // The shaders, copied as text and compiled at runtime (YarnShaders), as PlyRender's are. The
+      // folder is copied whole, so a new .metal file needs no line here: Bundle.module's Shaders/.
+      resources: [.copy("GPU/Shaders")],
     ),
     .testTarget(
       name: "PlyYarnTests",

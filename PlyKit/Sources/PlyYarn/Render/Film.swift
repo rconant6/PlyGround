@@ -28,6 +28,15 @@ public struct Film: Sendable {
     for (i, value) in values.enumerated() { sum[start + i] += value }
   }
 
+  /// Replaces the running sum with the GPU's, width × height float3s (16 bytes each, as SIMD3<Float>), and
+  /// counts the pass.
+  mutating func replaceSum(from gpu: UnsafeRawPointer) {
+    sum.withUnsafeMutableBytes { dest in
+      dest.copyMemory(from: UnsafeRawBufferPointer(start: gpu, count: dest.count))
+    }
+    finishPass()
+  }
+
   /// Counts a pass once all its rows are in.
   mutating func finishPass() { passes += 1 }
 

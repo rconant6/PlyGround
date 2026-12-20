@@ -35,7 +35,7 @@ enum PathTracer {
         let seg = scene.segments[Int(k)]
         let wo = -ray.direction
         let frame = Frame(fiber: seg.tangent, toward: wo)
-        let bsdf = FiberBSDF(h: h, sigmaA: scene.sigmaA, look: scene.look)
+        let bsdf = FiberBSDF(h: h, sigmaA: scene.sigmaA, lobes: scene.lobes)
 
         guard let (wi, weight) = bsdf.sample(frame.local(wo), rng.float4()) else { break blk}
         beta *= weight

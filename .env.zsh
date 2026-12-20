@@ -7,6 +7,7 @@
 #   run        build the app, then launch it (quits a running copy first)
 #   build      core, then app
 #   apptest    the app's unit tests             apptest-ui: the UI tests too
+#   yarnbench  time the yarn swatch on each engine, in Release (prints the GPU and its per-pass ms)
 #   xc         open the project in Xcode, when you do want it
 #   lsp        point Helix (sourcekit-lsp) at the app: writes buildServer.json, then builds;
 #              and adds a second server that checks Swift files as the iPad sees them
@@ -45,6 +46,9 @@ _pg_run()     { _pg_app && { pkill -x PlyGround 2>/dev/null; open "$_pg_app_path
 _pg_build()   { _pg_core && _pg_app }
 _pg_apptest() { xcodebuild "${_pg_xcode[@]}" test -only-testing:PlyGroundTests -quiet "$@" }
 _pg_uitest()  { xcodebuild "${_pg_xcode[@]}" test -quiet "$@" }
+# Release, because Debug Swift is several times slower and the CPU's number would mean nothing.
+# -enable-testing keeps @testable import working in Release. PLY_BENCH switches the suite on.
+_pg_yarnbench() { PLY_BENCH=1 swift test -c release -Xswiftc -enable-testing --package-path "$PLYGROUND_ROOT/PlyKit" --filter SwatchBench "$@" 2>&1 | grep --line-buffered -E 'yarnbench|error|passed after|failed after' }
 # A second sourcekit-lsp in Helix compiles every Swift file for the iPad simulator, so code under
 # #if os(iOS) gets checked too; it reports diagnostics only (the Mac one does completion and the
 # rest), so an error in shared code shows twice. It finds the iPad SDK through a Swift SDK bundle,
@@ -103,6 +107,7 @@ alias run='_pg_run'
 alias build='_pg_build'
 alias apptest='_pg_apptest'
 alias apptest-ui='_pg_uitest'
+alias yarnbench='_pg_yarnbench'
 alias xc='open "$PLYGROUND_ROOT/PlyGround/PlyGround.xcodeproj"'
 alias lsp='_pg_lsp'
 alias ipad='_pg_ipad'

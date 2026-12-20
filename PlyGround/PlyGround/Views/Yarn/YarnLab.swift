@@ -6,6 +6,7 @@
 //
 
 import PlyCore
+import PlyYarn
 import SwiftUI
 
 /// The Yarn window: the yarn's build on the left, its swatch card filling in on the right.
@@ -16,6 +17,17 @@ struct YarnLab: View {
   var body: some View {
     HStack(spacing: 0) {
       Form {
+        Section {
+          Picker("Engine", selection: $preview.engine) {
+            ForEach(SwatchEngine.allCases) { Text($0.label).tag($0) }
+          }
+          .pickerStyle(.segmented)
+          if let note = preview.engineNote {
+            Text(note)
+              .font(.caption)
+              .foregroundStyle(.secondary)
+          }
+        }
         Picker("Weight", selection: $preview.weight) {
           ForEach(YarnWeight.allCases, id: \.self) { Text($0.name) }
         }
@@ -59,10 +71,15 @@ struct YarnLab: View {
         } else {
           ProgressView("Spinning the yarn…")  // building the fibers and the BVH takes a moment
         }
-        Text(
-          preview.passes < YarnPreview.targetPasses
-            ? "Pass \(preview.passes) of \(YarnPreview.targetPasses)" : "Done"
-        )
+        HStack {
+          Text(
+            preview.passes < YarnPreview.targetPasses
+              ? "Pass \(preview.passes) of \(YarnPreview.targetPasses)" : "Done"
+          )
+          if let ms = preview.msPerPass {
+            Text(String(format: "%.0f ms a pass", ms))
+          }
+        }
         .font(.caption)
         .foregroundStyle(.secondary)
       }
