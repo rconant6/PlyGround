@@ -1,13 +1,11 @@
 // The tests' probe kernels (M4.6): each runs one piece of the tracer over a buffer of inputs, so the
-// tests can check it against its CPU twin. Each step's probes compile only once that step's shaders
-// exist: the tests pass the M46_* macros of the steps switched on (GPUSupport.swift), and the app
-// passes none, so for the app this file is empty. Every probe struct has a Swift mirror in
+// tests can check it against its CPU twin. Only the tests compile it, after the app's shaders
+// (GPUSupport.swift); YarnShaders never joins it. Every probe struct has a Swift mirror in
 // GPUSupport.swift, field for field.
 
 // Where a field starts, in bytes: MSL has no offsetof.
 #define PROBE_OFFSET(type, field) uint((thread char*)&probe_.field - (thread char*)&probe_)
 
-#if M46_G2
 // Sizes and offsets of the G2 structs, in the order GPUSupport's layoutG2 reads them.
 kernel void probeLayoutG2(device uint* out [[buffer(0)]]) {
   { Segment probe_; out[0] = sizeof(Segment); out[1] = PROBE_OFFSET(Segment, radius);
@@ -45,9 +43,7 @@ kernel void probeBVH(const device Node* nodes [[buffer(0)]], const device uint* 
                      uint i [[thread_position_in_grid]]) {
   out[i] = walkBVH(nodes, order, segments, nodeCount, rays[i], 1e-4f, INFINITY);
 }
-#endif
 
-#if M46_G3
 kernel void probeLayoutG3(device uint* out [[buffer(0)]]) {
   Lobes probe_;
   out[0] = sizeof(Lobes); out[1] = PROBE_OFFSET(Lobes, sin2kAlpha); out[2] = PROBE_OFFSET(Lobes, cos2kAlpha);
@@ -66,18 +62,14 @@ kernel void probeBSDF(constant Lobes& lobes [[buffer(0)]], const device BSDFCase
   BSDFResult r = {bsdf.f(c.wo, c.wi), s.wi, s.weight, bsdf.pdf(c.wo, c.wi), s.ok ? 1u : 0u};
   out[i] = r;
 }
-#endif
 
-#if M46_G4
 kernel void probeLayoutG4(device uint* out [[buffer(0)]]) {
   Params probe_;
   out[0] = sizeof(Params); out[1] = PROBE_OFFSET(Params, sigmaA); out[2] = PROBE_OFFSET(Params, lobes);
   out[3] = PROBE_OFFSET(Params, keyCosRadius); out[4] = PROBE_OFFSET(Params, width);
   out[5] = PROBE_OFFSET(Params, nodeCount); out[6] = PROBE_OFFSET(Params, seed);
 }
-#endif
 
-#if M46_R1
 // Ray i through RTScene.intersect with the card pushed out of reach: what the path loop sees.
 // Its pipeline links ribbonIntersection, and the table at 4 holds it, with the segments at its buffer 0.
 kernel void probeRTScene(primitive_acceleration_structure accel [[buffer(0)]],
@@ -89,4 +81,3 @@ kernel void probeRTScene(primitive_acceleration_structure accel [[buffer(0)]],
   FiberHit r = {h.kind == 2, h.segment, h.t, h.h};
   out[i] = r;
 }
-#endif

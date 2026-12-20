@@ -1,7 +1,6 @@
 // Step G2's tests (M4.6): the kernel's basics against their CPU twins, through YarnProbes.metal.
 // The structs line up byte for byte, PCG32 draws the same numbers bit for bit, and the ribbon test
 // and the BVH walk find the same fibers.
-#if M46_G2
 import Foundation
 import Metal
 import PlyCore
@@ -157,4 +156,3 @@ struct KernelBasicsTests {
     #expect(walk(rays, segments: [], bvh: BVH([])).allSatisfy { !$0.found })
   }
 }
-#endif

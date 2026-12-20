@@ -1,7 +1,6 @@
 // Step G4's tests (M4.6): YarnTracer.metal's Params lines up with GPUParams, and tracePassBVH, run
 // directly on the test card, adds one finite sample per pixel, the same one for the same pass.
 // (Whether its image matches the CPU's is G5's test, through the renderer.)
-#if M46_G4
 import Foundation
 import Metal
 import PlyCore
@@ -78,4 +77,3 @@ struct PathLoopTests {
     #expect(a != b)
   }
 }
-#endif

@@ -1,6 +1,5 @@
 // Step G3's tests (M4.6): FiberBSDF.metal against FiberBSDF.swift, through probeBSDF. The same f, pdf
 // and samples for the same inputs, and the same energy checks ShadingTests makes on the CPU.
-#if M46_G3
 import Foundation
 import Metal
 import PlyCore
@@ -138,4 +137,3 @@ struct FiberShineTests {
     }
   }
 }
-#endif

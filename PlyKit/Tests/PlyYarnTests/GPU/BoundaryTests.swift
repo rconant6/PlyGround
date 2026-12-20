@@ -1,7 +1,6 @@
 // Step G1's tests (M4.6): what crosses to the GPU. FiberBSDF's per-scene constants become Lobes
 // without changing the CPU's image by a bit, and the structs the GPU reads keep the layout their MSL
 // twins expect (the MSL side is checked by G2's to G4's probes).
-#if M46_G1
 import Foundation
 import PlyCore
 import Testing
@@ -138,4 +137,3 @@ import simd
     #expect(p.nodeCount == UInt32(card.scene.bvh.nodes.count))
   }
 }
-#endif

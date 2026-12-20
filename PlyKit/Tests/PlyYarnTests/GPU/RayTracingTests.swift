@@ -1,7 +1,6 @@
 // Step R1's tests (M4.6): Metal's ray-tracing API over one box per segment, with the ribbon test as
 // the intersection function. The boxes hold the capsules, RTScene finds what the hand BVH finds with
 // the skip honored, and the two GPU images agree.
-#if M46_R1
 import Foundation
 import Metal
 import PlyCore
@@ -133,4 +132,3 @@ struct RayTracingTests {
     #expect(abs(brightness(rt) / brightness(bvh) - 1) <= 0.005, "\(brightness(rt)) against \(brightness(bvh))")
   }
 }
-#endif

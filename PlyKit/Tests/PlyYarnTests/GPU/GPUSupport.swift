@@ -1,7 +1,6 @@
 // Shared helpers for M4.6's GPU suites: the shaders compiled with the probes, buffers in and out, and
 // dispatches. The probe structs mirror YarnProbes.metal's, field for field; layoutG2's test checks the
 // ones the tracer itself uses.
-#if M46_G2
 import Foundation
 import Metal
 import PlyCore
@@ -15,41 +14,16 @@ enum GPU {
   static let device: MTLDevice? = MTLCreateSystemDefaultDevice()
   static var available: Bool { device != nil }
 
-  /// The shader files each step adds, in YarnShaders' order.
-  static let filesByStep: [(step: String, files: [String])] = [
-    ("M46_G2", ["YarnMath", "YarnGeometry"]),
-    ("M46_G3", ["FiberBSDF"]),
-    ("M46_G4", ["YarnTracer"]),
-    ("M46_R1", ["YarnTracerRT"]),
-  ]
-
-  /// The steps switched on in Package.swift, as the macros YarnProbes.metal tests.
-  static var steps: [String] {
-    var s = ["M46_G2"]
-    #if M46_G3
-      s.append("M46_G3")
-    #endif
-    #if M46_G4
-      s.append("M46_G4")
-    #endif
-    #if M46_R1
-      s.append("M46_R1")
-    #endif
-    return s
-  }
-
-  /// Every shader file the switched-on steps have, then the probes, joined and compiled with those
-  /// steps' macros. Built once: compiling takes a moment.
+  /// The app's shader files, then the probes, joined and compiled as YarnShaders does. Built once:
+  /// compiling takes a moment.
   static let library: MTLLibrary = {
-    let files = filesByStep.filter { steps.contains($0.step) }.flatMap(\.files) + ["YarnProbes"]
     var joined = ""
-    for name in files {
+    for name in YarnShaders.files + ["YarnProbes"] {
       let url = Bundle.module.url(forResource: name, withExtension: "metal", subdirectory: "Shaders")!
       joined += "#line 1 \"\(name).metal\"\n" + (try! String(contentsOf: url, encoding: .utf8)) + "\n"
     }
     let options = MTLCompileOptions()
     options.mathMode = .safe
-    options.preprocessorMacros = Dictionary(uniqueKeysWithValues: steps.map { ($0, NSNumber(value: 1)) })
     return try! device!.makeLibrary(source: joined, options: options)
   }()
 
@@ -95,12 +69,7 @@ enum GPU {
     linking: [String] = [],
     bind: (MTLComputeCommandEncoder, MTLComputePipelineState) -> Void,
   ) {
-    var pipeline = try! device!.makeComputePipelineState(function: library.makeFunction(name: kernel)!)
-    #if M46_R1  // YarnShaders exists from G5; only R1's probes link anything
-      if !linking.isEmpty { pipeline = try! YarnShaders.pipeline(kernel, in: library, device: device!, linking: linking) }
-    #else
-      precondition(linking.isEmpty, "linking functions comes in R1")
-    #endif
+    let pipeline = try! YarnShaders.pipeline(kernel, in: library, device: device!, linking: linking)
     let cb = queue.makeCommandBuffer()!
     let enc = cb.makeComputeCommandEncoder()!
     enc.setComputePipelineState(pipeline)
@@ -186,9 +155,7 @@ func near(_ a: Float, _ b: Float, rel: Float, abs: Float = 1e-6) -> Bool {
 func near(_ a: SIMD3<Float>, _ b: SIMD3<Float>, rel: Float, abs: Float = 1e-6) -> Bool {
   near(a.x, b.x, rel: rel, abs: abs) && near(a.y, b.y, rel: rel, abs: abs) && near(a.z, b.z, rel: rel, abs: abs)
 }
-#endif
 
-#if M46_G4
 /// The CPU's 32 × 16 test card (as RenderTests frames it) with its GPU params: the scene both sides render.
 struct TestCard {
   static let width = 32, height = 16
@@ -231,9 +198,7 @@ func tileMeans(_ film: Film, tile: Int = 8) -> [SIMD3<Float>] {
   }
   return means
 }
-#endif
 
-#if M46_G5
 /// The root mean square of the tiles' differences, in luminance-ish units (the channels' mean).
 func tileDifference(_ a: Film, _ b: Film) -> Float {
   let d = zip(tileMeans(a), tileMeans(b)).map { (($0 - $1).x + ($0 - $1).y + ($0 - $1).z) / 3 }
@@ -252,4 +217,3 @@ func render(_ r: any SwatchRendering, passes: Int) async throws -> Film {
   for n in 0..<passes { film = try await r.render(pass: n, onto: film) }
   return film
 }
-#endif

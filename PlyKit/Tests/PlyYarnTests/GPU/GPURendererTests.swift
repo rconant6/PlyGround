@@ -1,6 +1,5 @@
 // Step G5's tests (M4.6): driving the kernel from Swift. The engines and their default, Film taking
 // the GPU's sum, and GPUSwatchRenderer's image matching the CPU renderer's, tile by tile.
-#if M46_G5
 import Foundation
 import Metal
 import PlyCore
@@ -93,4 +92,3 @@ struct GPURendererTests {
     #expect(c.x > c.y && c.x > c.z, "\(c)")
   }
 }
-#endif
