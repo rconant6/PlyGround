@@ -45,10 +45,12 @@ public enum SwatchEngine: String, CaseIterable, Sendable, Identifiable {
     }
   }
 
-  /// The default for this Mac: provisional until the bench has run on both machines.
+  /// The default for this Mac: ray tracing wherever Metal offers it, in hardware or not. Measured
+  /// 2026-12-20: fastest on the M2 Max in software (24 ms a pass, against the hand BVH's 79 and the
+  /// CPU's 330) and on the M5 Pro in hardware (9.4 ms, against 39 and 141).
   public static func preferred(for device: MTLDevice?) -> SwatchEngine {
     guard let d = device else { return .cpu }
-    if d.supportsFamily(.apple9) { return .gpuRayTracing } else { return .gpu }
+    return d.supportsRaytracing ? .gpuRayTracing : .gpu
   }
 }
 

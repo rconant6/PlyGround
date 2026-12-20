@@ -32,11 +32,11 @@ struct GPURendererTests {
   }
 
   @Test func theDefaultFollowsTheHardware() {
-    // No Metal: the CPU. GPU family 9 (M3 and later) traces in hardware: ray tracing. Earlier
-    // (this M2 Max): the hand BVH. Provisional until both Macs have run the bench.
+    // No Metal: the CPU. Ray tracing wherever Metal offers it, hardware or software: the bench showed it
+    // fastest on both Macs (2026-12-20). A GPU without it: the hand BVH.
     #expect(SwatchEngine.preferred(for: nil) == .cpu)
     if let device = MTLCreateSystemDefaultDevice() {
-      #expect(SwatchEngine.preferred(for: device) == (device.supportsFamily(.apple9) ? .gpuRayTracing : .gpu))
+      #expect(SwatchEngine.preferred(for: device) == (device.supportsRaytracing ? .gpuRayTracing : .gpu))
     }
   }
 
