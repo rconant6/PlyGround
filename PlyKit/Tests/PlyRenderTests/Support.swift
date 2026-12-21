@@ -42,3 +42,12 @@ func piece(_ template: Template) throws -> (fabric: Fabric, plan: Plan) {
   guard case .success(let plan) = derived.plan, let fabric = derived.fabric else { throw NoPiece() }
   return (fabric, plan)
 }
+
+/// The templates the figure can wear. M5's shawl has no model yet (ModelPane says so), so it's left out.
+var drapedKinds: [Template.Kind] {
+  #if M5_T1
+    Template.Kind.allCases.filter { $0 != .shawl }
+  #else
+    Template.Kind.allCases
+  #endif
+}

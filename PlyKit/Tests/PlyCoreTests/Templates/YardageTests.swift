@@ -45,7 +45,7 @@ import Testing
     #expect(d.yarn[0].skeins == 1)
   }
 
-  @Test(arguments: Template.Kind.allCases)
+  @Test(arguments: fixedKinds)  // M5: the shawl's own suite counts its fabric
   func theYarnCountsEveryStitchOfTheFabric(kind: Template.Kind) throws {
     let d = Template.standard(kind).derive(chart: checks, materials: twoColors())
     let f = try #require(d.fabric)

@@ -20,6 +20,15 @@ import Testing
     #expect(StitchShape(.noStitch) == nil)
   }
 
+  #if M5_S1
+    // M5: the new stitches show as knit Vs until the crossings are drawn in Metal. Before S1 they fell
+    // into the default and came out nil, which FabricGeometry force-unwraps: a crash on the first cable.
+    @Test(arguments: [Stitch.ktbl, .slip, .c2f, .c2b, .c4f, .c4b])
+    func newStitchesDrawAsKnit(_ s: Stitch) {
+      #expect(StitchShape(s) == .knit)
+    }
+  #endif
+
   @Test func rawValuesAreTheShadersConstants() {
     // FabricShaders.metal: kKnit = 0, kPurl = 1, kEyelet = 2, kLeanRight = 3, kLeanLeft = 4.
     #expect(StitchShape.allCases.map(\.rawValue) == [0, 1, 2, 3, 4])

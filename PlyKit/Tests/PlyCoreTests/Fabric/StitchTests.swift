@@ -15,7 +15,20 @@ import Testing
     .init(stitch: .k2tog, consumes: 2, produces: 1, rs: "k2tog", ws: "p2tog"),
     .init(stitch: .ssk, consumes: 2, produces: 1, rs: "ssk", ws: "ssp"),
     .init(stitch: .noStitch, consumes: 0, produces: 0, rs: "", ws: ""),
-  ]
+  ] + m5
+  #if M5_S1
+    // M5's stitches: their own suite (CableStitchTests) checks them in full.
+    static let m5: [Expected] = [
+      .init(stitch: .ktbl, consumes: 1, produces: 1, rs: "k1tbl", ws: "p1tbl"),
+      .init(stitch: .slip, consumes: 1, produces: 1, rs: "sl1 wyib", ws: "sl1 wyif"),
+      .init(stitch: .c2f, consumes: 1, produces: 1, rs: "C2F", ws: "C2F"),
+      .init(stitch: .c2b, consumes: 1, produces: 1, rs: "C2B", ws: "C2B"),
+      .init(stitch: .c4f, consumes: 1, produces: 1, rs: "C4F", ws: "C4F"),
+      .init(stitch: .c4b, consumes: 1, produces: 1, rs: "C4B", ws: "C4B"),
+    ]
+  #else
+    static let m5: [Expected] = []
+  #endif
 
   @Test(arguments: table)
   func theTable(_ e: Expected) {
@@ -38,7 +51,12 @@ import Testing
   @Test(arguments: Stitch.allCases)
   func wrongSideDiffersExceptYoAndNoStitch(_ s: Stitch) {
     let same = s.abbreviation(on: .rs) == s.abbreviation(on: .ws)
-    #expect(same == (s == .yo || s == .noStitch))
+    #if M5_S1
+      // A cable is written the same on either side (it's worked on RS rows).
+      #expect(same == (s == .yo || s == .noStitch || s.span > 1))
+    #else
+      #expect(same == (s == .yo || s == .noStitch))
+    #endif
   }
 
   @Test func symbolsFollowTheChartConvention() {

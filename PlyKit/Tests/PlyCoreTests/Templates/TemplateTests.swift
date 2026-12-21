@@ -60,7 +60,7 @@ import Testing
   func everyStandardPlans(kind: Template.Kind) throws {
     // Each standard, at worsted with the seed chart, must give a knittable plan and a pattern.
     // This grows by itself as R2 and R3 add kinds.
-    let derived = Template.standard(kind).derive(chart: StitchChart.seed, materials: .standard)
+    let derived = Template.standard(kind).derive(chart: sampleChart(for: kind), materials: .standard)
     let plan = try derived.plan.get()
     #expect(plan.castOn > 0)
     let yarn = try #require(derived.yarn.first)

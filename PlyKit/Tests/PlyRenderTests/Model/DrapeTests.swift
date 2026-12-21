@@ -208,7 +208,7 @@ struct DrapeTests {
 
   // MARK: every template
 
-  @Test(arguments: Template.Kind.allCases)
+  @Test(arguments: drapedKinds)
   func everyUVIsInTheFabric(kind: Template.Kind) throws {
     let (fabric, plan) = try piece(.standard(kind))
     let m = PieceMesh.make(fabric: fabric, plan: plan, figure: figure)

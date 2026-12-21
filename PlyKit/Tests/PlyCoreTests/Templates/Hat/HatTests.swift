@@ -39,7 +39,9 @@ import Testing
     let p = try HatSpec.standard.plan(body: StitchChart.seed, materials: worsted)
     #expect(p.brimRounds == 12)
     #expect(close(p.crownCm, 8.33))
-    #expect(p.chartHeight == 2)
+    #if !M5_R2
+      #expect(p.chartHeight == 2)  // M5 drops it: bodyRounds says the same
+    #endif
     #expect(p.repeatsUp == 9)
     #expect(p.bodyRounds == 18)
     #expect(p.totalRounds == 50)
@@ -124,7 +126,11 @@ import Testing
   // MARK: the hat as a template (R3 adds the case)
 
   @Test func theHatCase() throws {
-    #expect(Template.Kind.allCases == [.scarf, .cowl, .hat])
+    #if M5_T1
+      #expect(Template.Kind.allCases == [.scarf, .cowl, .hat, .shawl])
+    #else
+      #expect(Template.Kind.allCases == [.scarf, .cowl, .hat])
+    #endif
     #expect(Template.Kind.hat.name == "Hat")
     #expect(Template.standard(.hat) == .hat(spec: .standard))
     #expect(Template.standard(.hat).construction == .round)

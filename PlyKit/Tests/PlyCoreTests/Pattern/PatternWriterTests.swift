@@ -61,7 +61,14 @@ import Testing
   }
 
   @Test func runsFromCellsInReadingOrder() {
-    let cells = [Stitch.knit, .knit, .purl, .yo].map { ColorStitch($0) }
+    #if M5_S3
+      // M5: runs are built from units (CablePatternTests has the cable cases).
+      let cells = [Stitch.knit, .knit, .purl, .yo].enumerated().map {
+        StitchUnit(cols: $0.offset..<$0.offset + 1, stitch: $0.element, color: 0, broken: false)
+      }
+    #else
+      let cells = [Stitch.knit, .knit, .purl, .yo].map { ColorStitch($0) }
+    #endif
     let runs = PatternWriter.runs(of: cells, on: .rs, colored: false)
     #expect(runs.map(\.text) == ["k2", "p1", "yo"])
   }
@@ -70,16 +77,30 @@ import Testing
 
   /// The writer never reads the size or the yarn, so they're zero.
   static func plan(repeatsUp: Int, borderRows: Int) -> ScarfPlan {
-    ScarfPlan(
-      castOn: 12,
-      repeatsAcross: 4,
-      repeatsUp: repeatsUp,
-      borderRows: borderRows,
-      chartHeight: 2,
-      totalRows: 2 * repeatsUp + 2 * borderRows,
-      widthCm: 0,
-      lengthCm: 0,
-    )
+    #if M5_R2
+      // M5: the plan holds the body's rows (the seed's 2, repeatsUp times) in place of the chart's height.
+      ScarfPlan(
+        castOn: 12,
+        repeatsAcross: 4,
+        repeatsUp: repeatsUp,
+        borderRows: borderRows,
+        bodyRows: 2 * repeatsUp,
+        totalRows: 2 * repeatsUp + 2 * borderRows,
+        widthCm: 0,
+        lengthCm: 0,
+      )
+    #else
+      ScarfPlan(
+        castOn: 12,
+        repeatsAcross: 4,
+        repeatsUp: repeatsUp,
+        borderRows: borderRows,
+        chartHeight: 2,
+        totalRows: 2 * repeatsUp + 2 * borderRows,
+        widthCm: 0,
+        lengthCm: 0,
+      )
+    #endif
   }
 
   /// M2 (G3) renames PatternWriter.pattern to PatternWriter.scarf.

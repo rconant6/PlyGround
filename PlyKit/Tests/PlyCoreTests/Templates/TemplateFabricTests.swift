@@ -16,7 +16,7 @@ import Testing
 
   @Test(arguments: Template.Kind.allCases)
   func oneRowPerPlannedRow(kind: Template.Kind) throws {
-    let d = Template.standard(kind).derive(chart: StitchChart.seed, materials: worsted)
+    let d = Template.standard(kind).derive(chart: sampleChart(for: kind), materials: worsted)
     let plan = try d.plan.get()
     let f = try #require(d.fabric)
     let rows =
@@ -24,6 +24,9 @@ import Testing
       case .scarf(let s): s.totalRows
       case .cowl(let c): c.totalRounds
       case .hat(let h): h.totalRounds
+      #if M5_T1
+        case .shawl(let s): s.totalRows
+      #endif
       }
     #expect(f.rows.count == rows)
     #expect(!stitches(f.rows.joined()).contains(.noStitch))
@@ -34,7 +37,7 @@ import Testing
   @Test(arguments: Template.Kind.allCases)
   func theFabricHasTheStitchesTheYarnCounts(kind: Template.Kind) throws {
     // Both count the stitches made, so the drawing and the yardage can't disagree.
-    let d = Template.standard(kind).derive(chart: StitchChart.seed, materials: worsted)
+    let d = Template.standard(kind).derive(chart: sampleChart(for: kind), materials: worsted)
     // M4: the yarn is counted from the fabric, color by color.
     #expect(try #require(d.fabric).stitchCount == d.yarn.reduce(0) { $0 + $1.stitches })
   }
