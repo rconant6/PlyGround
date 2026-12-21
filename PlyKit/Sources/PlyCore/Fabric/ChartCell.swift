@@ -10,7 +10,7 @@
 public protocol ChartCell: Hashable, Codable, Sendable {
   /// This stitch in A, the main color: what a new or resized chart fills with
   init(_ stitch: Stitch)
-  var stitch: Stitch { get }
+  var stitch: Stitch { get set }
 
   /// The yarn it's worked in: an index into Materials.colors. 0 is A, the main color.
   var color: Int { get }

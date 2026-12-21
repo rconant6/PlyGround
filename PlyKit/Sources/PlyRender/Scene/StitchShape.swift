@@ -21,7 +21,9 @@ public enum StitchShape: UInt32, CaseIterable, Sendable {
     switch (stitch.lean, stitch) {
     case (.right, _): self = .leanRight
     case (.left, _): self = .leanLeft
-    case (nil, .knit): self = .knit
+    case (nil, .knit), (nil, .ktbl), (nil, .slip),
+      (nil, .c2f), (nil, .c2b), (nil, .c4f), (nil, .c4b):
+      self = .knit
     case (nil, .purl): self = .purl
     case (nil, .yo): self = .eyelet
     default: return nil  // .noStitch
