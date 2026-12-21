@@ -8,5 +8,6 @@ public enum DesignError: Error, Hashable, Sendable {
   case unreadable  // a file that isn't a design
   case unsupportedVersion(Int)  // a file from a newer PlyKit
   case invalidShaping  // a crown or spread that can't be knit: too short for crown or more changes than the stitches allow
-  case invalidColor // a color that is outside of sRGB values of 0...1
+  case invalidColor  // a color that is outside of sRGB values of 0...1
+  case invalidRepeat  // a box outside the chart or empty, a round chart with edge columns, // or a growing chart whose rows don't add whole repeats
 }

@@ -8,7 +8,8 @@ public struct Design: Hashable, Sendable {
   /// v1: a ScarfSpec that held gauge and yarn.
   /// v2: materials and template split apart.
   /// v3: materials gain colors, and each chart cell is a stitch and a color.
-  public static let fileVersion = 3
+  /// v4: the chart gains a repeat box, and stitches gain ktbl, slip and four cables.
+  public static let fileVersion = 4
 
   public var materials: Materials
   public var template: Template
@@ -51,7 +52,7 @@ public struct Design: Hashable, Sendable {
         template: file.template,
         chart: Chart(file.chart),
       )
-    case 3:
+    case 3, 4:  // a v3 chart has no box, which decodes as the whole chart
       let file = try decode(DesignFile.self, from: fileData)
       self.init(materials: file.materials, template: file.template, chart: file.chart)
     default:  // 0 or negative: no PlyKit ever wrote it
@@ -105,7 +106,7 @@ fileprivate func decode<T: Decodable>(_ type: T.Type, from data: Data) throws(De
 }
 
 ///  The .plyknit JSON shape.
-// v3: what fileData() writes
+// v4: what fileData() writes. v3 files decode through it too: no box means the whole chart.
 fileprivate struct DesignFile: Codable {
   var version: Int
   var materials: Materials

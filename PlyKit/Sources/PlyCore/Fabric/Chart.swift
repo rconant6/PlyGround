@@ -1,11 +1,13 @@
 // Chart: the stitch grid and its row checks. Step P5.
 
 /// A stitch-pattern repeat.
-/// Codable as { "cells", "height", "width" }; decoding doesn't validate.
+/// Codable as { "box", "cells", "height", "width" }; a missing box decodes as the whole chart. Decoding
+/// doesn't validate.
 public struct Chart<Cell: ChartCell>: Hashable, Codable, Sendable {
   public private(set) var width: Int
   public private(set) var height: Int
   public private(set) var cells: [Cell]  // cells[row * width + col]; row 0 bottom, col 0 left
+  public private(set) var box: RepeatBox
 
   public static var sides: ClosedRange<Int> { 1...64 }
   public static var seed: Chart<Cell> {
@@ -19,6 +21,7 @@ public struct Chart<Cell: ChartCell>: Hashable, Codable, Sendable {
     // otherwise leave it empty and let validate() throw.
     let valid = Self.sides.contains(width) && Self.sides.contains(height)
     self.cells = valid ? Array(repeating: fill, count: width * height) : []
+    self.box = .whole(width: width, height: height)
     try validate()
   }
 
@@ -26,6 +29,7 @@ public struct Chart<Cell: ChartCell>: Hashable, Codable, Sendable {
     self.width = width
     self.height = height
     self.cells = cells
+    self.box = .whole(width: width, height: height)
     try validate()
   }
 
@@ -37,11 +41,32 @@ public struct Chart<Cell: ChartCell>: Hashable, Codable, Sendable {
     try self.init(width: first.count, height: rows.count, cells: rows.flatMap { $0 })
   }
 
-  /// no check: for map, whose size is already this chart's.
-  fileprivate init(unchecked width: Int, height: Int, cells: [Cell]) {
+  public init(width: Int, height: Int, cells: [Cell], box: RepeatBox) throws(DesignError) {
     self.width = width
     self.height = height
     self.cells = cells
+    self.box = box
+    try validate()
+  }
+
+  public enum CodingKeys: String, CodingKey { case width, height, cells, box }
+  public init(from decoder: Decoder) throws {
+    let c = try decoder.container(keyedBy: CodingKeys.self)
+    let w = try c.decode(Int.self, forKey: .width)
+    let h = try c.decode(Int.self, forKey: .height)
+    let cells = try c.decode([Cell].self, forKey: .cells)
+    let box = try c.decodeIfPresent(RepeatBox.self, forKey: .box) ?? .whole(width: w, height: h)
+    // No validate here: Design.validate checks the chart after decoding, so a bad box comes out as
+    // .invalidRepeat. Thrown from in here, the file reader would report it as .unreadable.
+    self.init(unchecked: w, height: h, cells: cells, box: box)
+  }
+
+  /// No check: for map, whose size is already this chart's, and the decoder (Design validates).
+  fileprivate init(unchecked width: Int, height: Int, cells: [Cell], box: RepeatBox) {
+    self.width = width
+    self.height = height
+    self.cells = cells
+    self.box = box
   }
 
   /// Precondition: inside the grid.
@@ -73,7 +98,9 @@ public struct Chart<Cell: ChartCell>: Hashable, Codable, Sendable {
       let span = s.span
 
       if span == 1 {
-        units.append(StitchUnit(cols: c..<(c + 1), stitch: s, color: self[c, r].color, broken: false))
+        units.append(
+          StitchUnit(cols: c..<(c + 1), stitch: s, color: self[c, r].color, broken: false)
+        )
         c += 1
       } else {
         var end = c + 1  // First cell is already known to be `s`
@@ -87,12 +114,21 @@ public struct Chart<Cell: ChartCell>: Hashable, Codable, Sendable {
         for k in 0..<whole {
           let startCol = c + k * span
           let endCol = c + (k + 1) * span
-          units.append(StitchUnit(cols: startCol..<endCol, stitch: s, color: self[startCol, r].color, broken: false))
+          units.append(
+            StitchUnit(
+              cols: startCol..<endCol,
+              stitch: s,
+              color: self[startCol, r].color,
+              broken: false,
+            )
+          )
         }
 
         let remainderStart = c + whole * span
         for col in remainderStart..<end {
-          units.append(StitchUnit(cols: col..<(col + 1), stitch: s, color: self[col, r].color, broken: true))
+          units.append(
+            StitchUnit(cols: col..<(col + 1), stitch: s, color: self[col, r].color, broken: true)
+          )
         }
 
         c = end
@@ -100,6 +136,11 @@ public struct Chart<Cell: ChartCell>: Hashable, Codable, Sendable {
     }
 
     return units
+  }
+
+  public mutating func setBox(_ box: RepeatBox) throws(DesignError) {
+    guard box.fits(width: width, height: height) else { throw .invalidRepeat }
+    self.box = box
   }
 
   /// Sets stitch's cells from (col, row) rightward, keeping each cell's color. A cable already there,
@@ -146,12 +187,20 @@ public struct Chart<Cell: ChartCell>: Hashable, Codable, Sendable {
         next.cells[row * width + col] = cells[row * self.width + col]
       }
     }
+
+    let clamped = RepeatBox(
+      cols: box.cols.clamped(to: 0..<width),
+      rows: box.rows.clamped(to: 0..<height),
+    )
+    next.box =
+      clamped.fits(width: width, height: height) ? clamped : .whole(width: width, height: height)
+
     self = next
   }
 
   /// The same grid with every cell transformed: Chart<Stitch> -> Chart<ColorStitch>, or recoloring
   public func map<T: ChartCell>(_ transform: (Cell) -> T) -> Chart<T> {
-    Chart<T>(unchecked: width, height: height, cells: cells.map(transform))
+    Chart<T>(unchecked: width, height: height, cells: cells.map(transform), box: box)
   }
   /// The colors the chart's stitches use, ascending. No-sttich cells aren't worked, so they dont' count.
   public var colorsUsed: [Int] {
@@ -166,36 +215,63 @@ public struct Chart<Cell: ChartCell>: Hashable, Codable, Sendable {
     row(r).reduce(0) { $0 + $1.stitch.produces }
   }
 
-  /// Odd height (flat only: in the round every row is RS, so an odd chart is fine),
-  /// then unbalanced rows, then mismatches, then cables, then floats, each bottom to top.
-  public func issues(for construction: Construction) -> [ChartIssue] {
+  /// Odd box height (flat only), then unbalanced rows, then mismatches and growth, then cables, then
+  /// floats, each bottom to top. `growth` .growing lets the edges gain stitches and asks the box rows to
+  /// add whole repeats (the shawl); .fixed, the default, is every other template.
+  public func issues(for construction: Construction, growth: Growth = .fixed) -> [ChartIssue] {
     var found: [ChartIssue] = []
-    if construction == .flat {
-      if !height.isMultiple(of: 2) {
-        found.append(ChartIssue(row: 0, kind: .oddHeight, delta: 0))
-      }
+    let bottom = box.rows.lowerBound
+    let top = box.rows.upperBound - 1
+
+    // The repeated rows must alternate RS and WS evenly; in the round every row is RS.
+    if construction == .flat, !box.rows.count.isMultiple(of: 2) {
+      found.append(ChartIssue(row: bottom, kind: .oddHeight, delta: 0))
     }
 
     let used = (0..<height).map { consumed(inRow: $0) }
     let made = (0..<height).map { produced(inRow: $0) }
 
-    for r in 0..<height where made[r] != used[r] {
-      found.append(ChartIssue(row: r, kind: .unbalanced, delta: made[r] - used[r]))
-    }
-
-    // The repeat stacks, so row 0 sits on the top row.
-    // Skip rows next to an unbalanced one so one mistake isn't reported twice.
+    // The repeat itself must never grow, or each repeat would widen the row by a different amount.
+    // In a fixed piece the edges must balance too; a growing piece's edges gain stitches on purpose.
+    var flagged = Set<Int>()
     for r in 0..<height {
-      let below = r == 0 ? height - 1 : r - 1
-      guard made[r] == used[r], made[below] == used[below] else { continue }
-      if used[r] != made[below] {
-        found.append(ChartIssue(row: r, kind: .mismatch, delta: used[r] - made[below]))
+      let d = produced(inRow: r, cols: box.cols) - consumed(inRow: r, cols: box.cols)
+      let whole = made[r] - used[r]
+      if d != 0 {
+        found.append(ChartIssue(row: r, kind: .unbalanced, delta: d))
+        flagged.insert(r)
+      } else if growth == .fixed, whole != 0 {
+        found.append(ChartIssue(row: r, kind: .unbalanced, delta: whole))
+        flagged.insert(r)
       }
     }
 
-    // Cables, by row. R1 reads each row through the box's regions, so a cable across the box's edge breaks.
+    // Each row sits on the one below; the box's bottom row also sits on its top row each pass.
+    // A pair with a flagged row is skipped, so one mistake isn't reported twice.
     for r in 0..<height {
-      let us = units(inRow: r)
+      if r > 0, !flagged.contains(r), !flagged.contains(r - 1), used[r] != made[r - 1] {
+        found.append(ChartIssue(row: r, kind: .mismatch, delta: used[r] - made[r - 1]))
+      }
+      guard r == bottom, !flagged.contains(bottom), !flagged.contains(top) else { continue }
+      switch growth {
+      case .fixed:
+        if used[bottom] != made[top] {
+          found.append(ChartIssue(row: bottom, kind: .mismatch, delta: used[bottom] - made[top]))
+        }
+      case .growing:
+        // Each pass must add whole repeats to every half, or the * repeat can't be worked again.
+        let grown = made[top] - used[bottom]
+        let w = repeatStitches
+        if w == 0 || grown <= 0 || !grown.isMultiple(of: w) {
+          found.append(ChartIssue(row: bottom, kind: .growthNotWhole, delta: grown))
+        }
+      }
+    }
+
+    // Cables, by row, read region by region: a cable across the box's edge is cut in two and breaks.
+    let (left, mid, right) = regions
+    for r in 0..<height {
+      let us: [StitchUnit] = [left, mid, right].flatMap { units(inRow: r, cols: $0) }
       let broken = us.filter(\.broken).flatMap(\.cols)
       if !broken.isEmpty {
         found.append(ChartIssue(row: r, kind: .brokenCable(cols: broken), delta: broken.count))
@@ -253,6 +329,7 @@ public struct Chart<Cell: ChartCell>: Hashable, Codable, Sendable {
     guard Self.sides.contains(width), Self.sides.contains(height),
       cells.count == width * height
     else { throw .invalidSize }
+    guard box.fits(width: width, height: height) else { throw .invalidRepeat }
   }
 }
 

@@ -11,6 +11,8 @@ public struct ChartIssue: Hashable, Sendable {
     case brokenCable(cols: [Int])
     /// A flat chart's cable on a WS row
     case cableOnWS(cols: [Int])
+    /// A growing chart's box rows don't add a whole number of repeats
+    case growthNotWhole
   }
 
   public let row: Int  // chart row, 0 = bottom (oddHeight: 0)
@@ -18,6 +20,7 @@ public struct ChartIssue: Hashable, Sendable {
   // unbalanced: produced − consumed · mismatch: consumed − row below's produced · oddHeight: 0
   // longFloat: the float's length in sttiches (cols.count)
   // brokenCable, cableOnWS: number of cells
+  // growthNotWhole: the stitches the box rows add each pass (top's produced − bottom's consumed)
   public let delta: Int
 
   /// The longest a color is carried before the chart is flagged. Stranded-knitting guidance is "no more

@@ -22,6 +22,8 @@ extension DesignError: @retroactive LocalizedError {
       "The shaping doesn't fit: make the piece taller, or change fewer stitches."
     case .unsupportedVersion(let v):
       "This design was saved by a newer PlyGround (file version \(v))."
+    case .invalidRepeat:
+      "The repeat box must sit inside the chart, and in the round it must span every column."
     }
   }
 }
