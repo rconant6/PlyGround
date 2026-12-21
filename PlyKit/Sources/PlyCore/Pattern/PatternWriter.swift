@@ -30,11 +30,11 @@ public enum PatternWriter {
     construction: Construction = .flat,
   ) -> String {
     let side = construction.side(ofRow: label - 1)
-    // RS reads right to left. `reversed()` is a lazy view, so wrap it in Array to get [ColorStitch].
+    // RS reads right to left. `reversed()` is a lazy view, so wrap it in Array to get [StitchUnit].
     // In the round every row is RS, so a round chart row is always reversed.
-    let cells = chart.row(r).map(\.colored)
-    let colored = cells.contains { $0.stitch != .noStitch && $0.color != 0 }
-    let ordered = side == .rs ? Array(cells.reversed()) : cells
+    let us = chart.units(inRow: r)
+    let colored = us.contains { $0.stitch != .noStitch && $0.color != 0 }
+    let ordered = side == .rs ? Array(us.reversed()) : us
     let body = runs(of: ordered, on: side, colored: colored).map(\.text).joined(separator: ", ")
     let edge = colored ? "k\(e) A" : "k\(e)"
 
@@ -53,13 +53,15 @@ public enum PatternWriter {
     }
   }
 
-  /// Neighbours with the same abbreviation and color merge into one run. `colored` false drops colors.
-  static func runs(of cells: [ColorStitch], on side: Side, colored: Bool) -> [Run] {
+  /// Neighbouring units with the same abbreviation and color merge into one run, in the order they're
+  /// worked. A broken cable cell is written as a knit. `colored` false drops colors.
+  static func runs(of units: [StitchUnit], on side: Side, colored: Bool) -> [Run] {
     var runs: [Run] = []
 
-    for cell in cells where cell.stitch != .noStitch {
-      let abbr = cell.stitch.abbreviation(on: side)
-      let color = colored ? cell.color : nil
+    for unit in units where unit.stitch != .noStitch {
+      let abbr = unit.broken ? "k" : unit.stitch.abbreviation(on: side)
+      let color = colored ? unit.color : nil  // a cable takes its first cell's color
+
       if runs.last?.abbreviation == abbr, runs.last?.color == color {
         runs[runs.count - 1].count += 1
       } else {
