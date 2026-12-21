@@ -7,12 +7,17 @@ public struct ChartIssue: Hashable, Sendable {
     /// A color carried behind too many stitches: `cols` are the chart columns it crosses, in the order it
     /// crosses them (left → right, wrapping into the next repeat).
     case longFloat(color: Int, cols: [Int])
+    /// Cells of a cable stitch that don't make a whole cable
+    case brokenCable(cols: [Int])
+    /// A flat chart's cable on a WS row
+    case cableOnWS(cols: [Int])
   }
 
   public let row: Int  // chart row, 0 = bottom (oddHeight: 0)
   public let kind: Kind
   // unbalanced: produced − consumed · mismatch: consumed − row below's produced · oddHeight: 0
   // longFloat: the float's length in sttiches (cols.count)
+  // brokenCable, cableOnWS: number of cells
   public let delta: Int
 
   /// The longest a color is carried before the chart is flagged. Stranded-knitting guidance is "no more

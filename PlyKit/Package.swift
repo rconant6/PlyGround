@@ -10,7 +10,7 @@ import PackageDescription
 // changes, under #if) turns on. Retired, with the #if lines, when the stage closes.
 let m5Steps: [String] = [
   "M5_S1",  // Stitch, ChartCell, StitchShape: the new stitches
-  // "M5_S2",  // StitchUnit, Chart.units and place, ChartIssue's cable kinds
+  "M5_S2",  // StitchUnit, Chart.units and place, ChartIssue's cable kinds
   // "M5_S3",  // PatternWriter: runs over units
   // "M5_R1",  // RepeatBox, Growth, Chart's box and checks, Chart+Layout, DesignError, Design v4
   // "M5_R2",  // Fabric, PatternWriter's regions, chartRounds, the scarf, cowl and hat

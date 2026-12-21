@@ -54,6 +54,83 @@ public struct Chart<Cell: ChartCell>: Hashable, Codable, Sendable {
     cells[r * width..<(r + 1) * width]
   }
 
+  /// The row's stitches as the knitter works them, left → right, over `cols` only.
+  public func units(inRow r: Int, cols: Range<Int>? = nil) -> [StitchUnit] {
+    // 1. Validate row bounds and grid width
+    guard r >= 0, r < height, width > 0 else { return [] }
+
+    // 2. Clamp requested column range safely to 0..<width
+    let fullRange = 0..<width
+    let range = cols?.clamped(to: fullRange) ?? fullRange
+    guard !range.isEmpty else { return [] }
+
+    var units: [StitchUnit] = []
+    units.reserveCapacity(range.count)
+
+    var c = range.lowerBound
+    while c < range.upperBound {
+      let s = self[c, r].stitch
+      let span = s.span
+
+      if span == 1 {
+        units.append(StitchUnit(cols: c..<(c + 1), stitch: s, color: self[c, r].color, broken: false))
+        c += 1
+      } else {
+        var end = c + 1  // First cell is already known to be `s`
+        while end < range.upperBound, self[end, r].stitch == s {
+          end += 1
+        }
+
+        let length = end - c
+        let whole = length / span
+
+        for k in 0..<whole {
+          let startCol = c + k * span
+          let endCol = c + (k + 1) * span
+          units.append(StitchUnit(cols: startCol..<endCol, stitch: s, color: self[startCol, r].color, broken: false))
+        }
+
+        let remainderStart = c + whole * span
+        for col in remainderStart..<end {
+          units.append(StitchUnit(cols: col..<(col + 1), stitch: s, color: self[col, r].color, broken: true))
+        }
+
+        c = end
+      }
+    }
+
+    return units
+  }
+
+  /// Sets stitch's cells from (col, row) rightward, keeping each cell's color. A cable already there,
+  /// even in part, turns back to knits first. Throws .outOfRange when it doesn't fit.
+  public mutating func place(_ stitch: Stitch, col: Int, row: Int) throws(DesignError) {
+    guard (0..<height).contains(row), col >= 0, col + stitch.span <= width else {
+      throw .outOfRange
+    }
+
+    let target = col..<(col + stitch.span)
+
+    // Clear any whole multi-cell cables overlapped by `target` back to `.knit`
+    for unit in units(inRow: row)
+    where unit.stitch.span > 1 && !unit.broken && unit.cols.overlaps(target) {
+      for c in unit.cols {
+        let i = row * width + c
+        var cell = cells[i]
+        cell.stitch = .knit
+        cells[i] = cell
+      }
+    }
+
+    // Paint the new stitch across all columns in `target` (preserving cell colors)
+    for c in target {
+      let i = row * width + c
+      var cell = cells[i]
+      cell.stitch = stitch
+      cells[i] = cell
+    }
+  }
+
   public mutating func set(col: Int, row: Int, to stitch: Cell) throws(DesignError) {
     guard (0..<width).contains(col), (0..<height).contains(row) else { throw .outOfRange }
     cells[row * width + col] = stitch
@@ -90,7 +167,7 @@ public struct Chart<Cell: ChartCell>: Hashable, Codable, Sendable {
   }
 
   /// Odd height (flat only: in the round every row is RS, so an odd chart is fine),
-  /// then unbalanced rows, then mismatches, each bottom to top.
+  /// then unbalanced rows, then mismatches, then cables, then floats, each bottom to top.
   public func issues(for construction: Construction) -> [ChartIssue] {
     var found: [ChartIssue] = []
     if construction == .flat {
@@ -113,6 +190,22 @@ public struct Chart<Cell: ChartCell>: Hashable, Codable, Sendable {
       guard made[r] == used[r], made[below] == used[below] else { continue }
       if used[r] != made[below] {
         found.append(ChartIssue(row: r, kind: .mismatch, delta: used[r] - made[below]))
+      }
+    }
+
+    // Cables, by row. R1 reads each row through the box's regions, so a cable across the box's edge breaks.
+    for r in 0..<height {
+      let us = units(inRow: r)
+      let broken = us.filter(\.broken).flatMap(\.cols)
+      if !broken.isEmpty {
+        found.append(ChartIssue(row: r, kind: .brokenCable(cols: broken), delta: broken.count))
+      }
+      // Cables are crossed on RS rows (to confirm: some patterns cross on WS).
+      if construction == .flat, construction.side(ofRow: r) == .ws {
+        let crossed = us.filter { $0.stitch.cross != nil && !$0.broken }.flatMap(\.cols)
+        if !crossed.isEmpty {
+          found.append(ChartIssue(row: r, kind: .cableOnWS(cols: crossed), delta: crossed.count))
+        }
       }
     }
 
