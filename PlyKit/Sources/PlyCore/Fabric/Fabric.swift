@@ -33,18 +33,24 @@ public struct Fabric: Hashable, Sendable {
     stitches.map({ ColorStitch($0) })
   }
 
-  /// One chart row as it shows in the fabric, `repeats` times across. A chart cell already shows the RS
-  /// (that's what a chart is), so cells go in unchanged on either side. No-stitch cells are dropped:
-  /// they make nothing, so they take no room.
+  /// One chart row as it shows in the fabric: the left edge once,
+  /// the box repeats times, the right edge once."
   public static func chartRow(
     _ r: Int,
     of chart: Chart<some ChartCell>,
     repeats: Int,
   ) -> [ColorStitch] {
-    let one = chart.row(r).filter { $0.stitch != .noStitch }
-      .map(\.colored)
+    let (left, box, right) = chart.regions
 
-    return Array(repeating: one, count: repeats).flatMap { $0 }
+    func cells(_ cols: Range<Int>) -> [ColorStitch] {
+      cols.map { chart[$0, r] }.filter { $0.stitch != .noStitch }.map(\.colored)
+    }
+
+    let repeated = cells(box)
+
+    return cells(left)
+      + Array(repeating: repeated, count: repeats).flatMap { $0 }
+      + cells(right)
   }
 
   /// A round's stitches in worked order, turned to read left → right from the RS. A round is worked

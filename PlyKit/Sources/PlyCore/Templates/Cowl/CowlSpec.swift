@@ -27,15 +27,24 @@ public struct CowlSpec: TemplateSpec {
     try validate()
     try materials.validate()
 
+    // A tube has no edges: the box must span every column, so the repeat runs all the way around.
+    guard body.box.cols == 0..<body.width else { throw .invalidRepeat }
+    let w = body.repeatStitches
+    guard w > 0 else { throw .invalidRepeat }  // a repeat of no-stitch cells can't size
+
     let gauge = materials.gauge
-    let castOn = RoundSizing.castOn(aroundCm: circumferenceCm, gauge: gauge, repeats: [body.width])
-    let repeatsAround = castOn / body.width
+    let castOn = RoundSizing.castOn(aroundCm: circumferenceCm, gauge: gauge, repeats: [w])
+    let repeatsAround = castOn / w
     let borderRounds = 2 * borderRidges  // at each edge
-    // ideal rounds for the asked height, minus both borders: Double until rounded to whole repeats
-    let bodyRounds: Double = gauge.rows(forCm: heightCm) - Double(2 * borderRounds)
-    let repeatsUp = max(1, Int((bodyRounds / Double(body.height)).rounded()))
+    // ideal rounds for the asked height, minus both borders and the chart's set-up and finishing
+    // rounds: Double until rounded to whole repeats of the box's rounds
+    let ideal: Double =
+      gauge.rows(forCm: heightCm)
+      - Double(2 * borderRounds + body.setupRows + body.finishingRows)
+    let repeatsUp = max(1, Int((ideal / Double(body.box.rows.count)).rounded()))
     // Int from here on: whole rounds are what get knitted
-    let totalRounds = repeatsUp * body.height + 2 * borderRounds
+    let bodyRounds = body.bodyRowCount(passes: repeatsUp)
+    let totalRounds = bodyRounds + 2 * borderRounds
 
     // the cowl as it will really come out, after rounding to whole repeats
     let knitCircumferenceCm = gauge.widthCm(ofStitches: castOn)
@@ -46,7 +55,7 @@ public struct CowlSpec: TemplateSpec {
       repeatsAround: repeatsAround,
       repeatsUp: repeatsUp,
       borderRounds: borderRounds,
-      chartHeight: body.height,
+      bodyRounds: bodyRounds,
       totalRounds: totalRounds,
       circumferenceCm: knitCircumferenceCm,
       heightCm: knitHeightCm,

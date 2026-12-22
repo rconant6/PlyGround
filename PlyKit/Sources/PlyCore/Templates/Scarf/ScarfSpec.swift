@@ -46,27 +46,37 @@ public struct ScarfSpec: TemplateSpec {
   //   counts  (Int)     whole stitches, rows and repeats: what actually gets knitted
   // The flow is cm → ideal → round to whole repeats → counts → back to cm and meters.
   // Every Int ↔ Double crossing is explicit, so each rounding point is visible.
-  public func plan(body: Chart<some ChartCell>, materials: Materials) throws(DesignError) -> ScarfPlan {
+  public func plan(body: Chart<some ChartCell>, materials: Materials) throws(DesignError)
+    -> ScarfPlan
+  {
     try validate()
     try materials.validate()
 
+    let w = body.repeatStitches
+    guard w > 0 else { throw .invalidRepeat }
+
     // ── Across ──
-    // ideal stitches for the asked width, minus the garter edges: what the chart repeats fill
+    // ideal stitches for the asked width, minus the garter edges and the chart's own edge columns
+    // (worked once per row): what the box's repeats fill
+    let edges = body.castOnCount(repeats: 0)
     let bodySts: Double =
-      materials.gauge.stitches(forCm: widthCm) - Double(2 * edgeStitches)
-    // whole repeats of the chart's width, nearest; at least one so there's always a body
-    let repeatsAcross: Int = max(1, Int((bodySts / Double(body.width)).rounded()))
+      materials.gauge.stitches(forCm: widthCm) - Double(2 * edgeStitches + edges)
+    // whole repeats of the box's stitches, nearest; at least one so there's always a body
+    let repeatsAcross: Int = max(1, Int((bodySts / Double(w)).rounded()))
     // Int from here on: the real cast-on is whole repeats plus the edges
-    let castOn: Int = repeatsAcross * body.width + 2 * edgeStitches
+    let castOn: Int = body.castOnCount(repeats: repeatsAcross) + 2 * edgeStitches
 
     // ── Up ──
     // a garter ridge is 2 rows; this many rows at each end
     let borderRows: Int = 2 * borderRidges
-    // ideal rows for the asked length, minus both borders
-    let bodyRows: Double =
-      materials.gauge.rows(forCm: lengthCm) - Double(2 * borderRows)
-    let repeatsUp: Int = max(1, Int((bodyRows / Double(body.height)).rounded()))
-    let totalRows: Int = repeatsUp * body.height + 2 * borderRows
+    // ideal rows for the asked length, minus both borders and the chart's set-up and finishing rows
+    // (worked once each): what the box's rows repeat to fill
+    let ideal: Double =
+      materials.gauge.rows(forCm: lengthCm)
+      - Double(2 * borderRows + body.setupRows + body.finishingRows)
+    let repeatsUp: Int = max(1, Int((ideal / Double(body.box.rows.count)).rounded()))
+    let bodyRows = body.bodyRowCount(passes: repeatsUp)
+    let totalRows = bodyRows + 2 * borderRows
 
     // ── Back to cm and yarn ──
     // the scarf as it will really come out, after rounding to whole repeats
@@ -80,7 +90,7 @@ public struct ScarfSpec: TemplateSpec {
       repeatsAcross: repeatsAcross,
       repeatsUp: repeatsUp,
       borderRows: borderRows,
-      chartHeight: body.height,
+      bodyRows: bodyRows,
       totalRows: totalRows,
       widthCm: knitWidthCm,
       lengthCm: knitLengthCm,

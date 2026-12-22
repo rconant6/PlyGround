@@ -38,15 +38,11 @@ extension PatternWriter {
     from first: Int,
     repeatsUp: Int,
   ) -> [String] {
-    let h = chart.height
-    var lines = (0..<h).map { r in
-      row(r, of: chart, label: first + r, edgeStitches: 0, construction: .round)
+    return chartLines(chart, firstLabel: first, passes: repeatsUp, construction: .round) {
+      r,
+      label in
+      row(r, of: chart, label: label, edgeStitches: 0, construction: .round)
     }
-    if repeatsUp > 1 {
-      // lowercase mid-sentence, like the scarf's "Repeat rows"
-      lines.append("Repeat rnds \(first)–\(first + h - 1) \(repeatsUp - 1) more times.")
-    }
-    return lines
   }
 
   /// An even spread as words, grouping repeats:

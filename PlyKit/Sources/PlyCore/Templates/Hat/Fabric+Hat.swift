@@ -23,7 +23,7 @@ extension Fabric {
 
     rows += (0..<plan.bodyRounds).map {
       chartRow(
-        $0 % plan.chartHeight,
+        chart.chartRow(forBodyRow: $0, passes: plan.repeatsUp).row,
         of: chart,
         repeats: plan.repeatsAround,
       )

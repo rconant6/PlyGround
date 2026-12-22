@@ -6,7 +6,7 @@
 //
 
 extension Fabric {
-  /// The whole cowl, first round first: garter rounds (knit, purl, knit…), the chart, garter rounds.
+  /// The whole cowl, first round first: garter rounds (knit, purl, knit…), the chart's body, garter rounds.
   /// Every round is RS, so a purl round shows as bumps; no rsFace needed.
   public static func cowl(
     spec: CowlSpec,
@@ -33,7 +33,7 @@ extension Fabric {
         garter(i - (n - b))
       } else {
         chartRow(
-          (i - b) % plan.chartHeight,
+          chart.chartRow(forBodyRow: i - b, passes: plan.repeatsUp).row,
           of: chart,
           repeats: plan.repeatsAround,
         )

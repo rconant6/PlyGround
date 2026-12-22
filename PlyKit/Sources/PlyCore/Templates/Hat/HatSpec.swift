@@ -39,7 +39,12 @@ public struct HatSpec: TemplateSpec {
     try materials.validate()
     let g = materials.gauge
 
-    let repeats = brimCm > 0 ? [body.width, rib.repeatWidth] : [body.width]
+    // A tube has no edges: the box must span every column, so the repeat runs all the way around.
+    guard body.box.cols == 0..<body.width else { throw .invalidRepeat }
+    let w = body.repeatStitches
+    guard w > 0 else { throw .invalidRepeat }  // a repeat of no-stitch cells can't size
+
+    let repeats = brimCm > 0 ? [w, rib.repeatWidth] : [w]
     let castOn = RoundSizing.castOn(aroundCm: targetCm, gauge: g, repeats: repeats)
     let brimRounds = Int(g.rows(forCm: brimCm).rounded())
 
@@ -48,8 +53,10 @@ public struct HatSpec: TemplateSpec {
 
     let bodyCm = heightCm - g.heightCm(ofRows: brimRounds) - crownCm
     guard bodyCm > 0 else { throw .invalidShaping }
-    let repeatsUp = max(1, Int((g.rows(forCm: bodyCm) / Double(body.height)).rounded()))
-    let bodyRounds = repeatsUp * body.height
+    // the box's rounds repeat to fill the body; set-up and finishing rounds are worked once each
+    let ideal = g.rows(forCm: bodyCm) - Double(body.setupRows + body.finishingRows)
+    let repeatsUp = max(1, Int((ideal / Double(body.box.rows.count)).rounded()))
+    let bodyRounds = body.bodyRowCount(passes: repeatsUp)
     let totalRounds = brimRounds + bodyRounds + crown.rounds
     let circumferenceCm = g.widthCm(ofStitches: castOn)
     let heightCm = g.heightCm(ofRows: totalRounds)
@@ -57,9 +64,8 @@ public struct HatSpec: TemplateSpec {
     return HatPlan(
       castOn: castOn,
       brimRounds: brimRounds,
-      repeatsAround: castOn / body.width,
+      repeatsAround: castOn / w,
       repeatsUp: repeatsUp,
-      chartHeight: body.height,
       bodyRounds: bodyRounds,
       totalRounds: totalRounds,
       crown: crown,

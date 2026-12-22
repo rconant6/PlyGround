@@ -30,26 +30,33 @@ public enum PatternWriter {
     construction: Construction = .flat,
   ) -> String {
     let side = construction.side(ofRow: label - 1)
-    // RS reads right to left. `reversed()` is a lazy view, so wrap it in Array to get [StitchUnit].
-    // In the round every row is RS, so a round chart row is always reversed.
-    let us = chart.units(inRow: r)
-    let colored = us.contains { $0.stitch != .noStitch && $0.color != 0 }
-    let ordered = side == .rs ? Array(us.reversed()) : us
-    let body = runs(of: ordered, on: side, colored: colored).map(\.text).joined(separator: ", ")
-    let edge = colored ? "k\(e) A" : "k\(e)"
+    let colored = chart.units(inRow: r).contains { $0.stitch != .noStitch && $0.color != 0 }
+    // The edges are garter, so they're knit on both sides. No edges: nothing before or after the *.
+    let edge = e == 0 ? "" : colored ? "k\(e) A" : "k\(e)"
 
+    let parts = rowParts(
+      r,
+      of: chart,
+      side: side,
+      colored: colored,
+      lead: edge,
+      trail: edge,
+      trailStitches: e,
+    )
     switch construction {
     case .flat:
       // "Row 1 (RS):": the side matters, because the knitter turns the work each row.
       let head = "\(construction.rowWord) \(label) (\(side.label)):"
-      // The edges are garter, so they're knit on both sides.
-      return e > 0
-        ? "\(head) \(edge), *\(body); rep from * to last \(e) sts, \(edge)."
-        : "\(head) *\(body); rep from * to end."
+      let tail =
+        parts.afterStitches > 0
+        ? "rep from * to last \(parts.afterStitches) sts" : "rep from * to end"
+      let before = parts.before.isEmpty ? "" : "\(parts.before), "
+      let after = parts.after.isEmpty ? "" : ", \(parts.after)"
+      return "\(head) \(before)*\(parts.body); \(tail)\(after)."
     case .round:
       // "Rnd 7:": no side tag, the work is never turned. No edges either: a tube has none,
-      // so the repeat runs all the way around and `e` is ignored.
-      return "\(construction.rowWord) \(label): *\(body); rep from * around."
+      // so the repeat runs all the way around and `e` is ignored. The box spans every column.
+      return "\(construction.rowWord) \(label): *\(parts.body); rep from * around."
     }
   }
 
@@ -69,5 +76,87 @@ public enum PatternWriter {
       }
     }
     return runs
+  }
+}
+
+extension PatternWriter {
+  /// A row's words in the order they're worked, around the repeat: `before` and `after` are the edge
+  /// regions (template edges included), `body` the box. afterStitches is what `after` consumes: the
+  /// "to last n sts" count.
+  struct RowParts: Hashable {
+    let before: String  // "" when there's nothing before the *
+    let body: String
+    let after: String  // "" when there's nothing after the repeat
+    let afterStitches: Int
+  }
+
+  static func rowParts(
+    _ r: Int,
+    of chart: Chart<some ChartCell>,
+    side: Side,
+    colored: Bool,
+    lead: String,
+    trail: String,
+    trailStitches: Int,
+  ) -> RowParts {
+    let (left, box, right) = chart.regions
+    let leftUnits = chart.units(inRow: r, cols: left)
+    let repeatedUnits = chart.units(inRow: r, cols: box)
+    let rightUnits = chart.units(inRow: r, cols: right)
+
+    // RS reads right to left, so each region's units are reversed and the right edge comes first.
+    let (first, last) =
+      side == .rs ? (rightUnits.reversed(), leftUnits.reversed()) : (leftUnits, rightUnits)
+    let body = side == .rs ? Array(repeatedUnits.reversed()) : repeatedUnits
+
+    let textFirst = runs(of: first, on: side, colored: colored).map(\.text).joined(separator: ", ")
+    let textRepeated = runs(of: body, on: side, colored: colored).map(\.text).joined(
+      separator: ", "
+    )
+    let textLast = runs(of: last, on: side, colored: colored).map(\.text).joined(separator: ", ")
+
+    return RowParts(
+      before: [lead, textFirst].filter { !$0.isEmpty }.joined(separator: ", "),
+      body: textRepeated,
+      after: [textLast, trail].filter { !$0.isEmpty }.joined(separator: ", "),
+      afterStitches: chart.consumed(inRow: r, cols: side == .rs ? left : right) + trailStitches,
+    )
+  }
+  /// Every chart row once, in body order, then the repeat line, with the finishing rows after it.
+  static func chartLines(
+    _ chart: Chart<some ChartCell>,
+    firstLabel: Int,
+    passes: Int,
+    construction: Construction,
+    repeatNote: String? = nil,
+    line: (Int, Int) -> String,
+  ) -> [String] {
+    var res = [String]()
+
+    var label = firstLabel
+    for r in 0..<chart.setupRows {
+      res.append(line(r, label))
+      label += 1
+    }
+
+    let boxFirst = label
+    for r in chart.box.rows {
+      res.append(line(r, label))
+      label += 1
+    }
+    if passes > 1 {
+      var repeatLine =
+        "Repeat \(construction.rowsWord.lowercased()) \(boxFirst)–\(label - 1) \(passes - 1) more times."
+      if let note = repeatNote { repeatLine += " " + note }  // the shawl's: how the repeat grows
+      res.append(repeatLine)
+      label += (passes - 1) * chart.box.rows.count
+    }
+
+    for r in chart.box.rows.upperBound..<chart.height {
+      res.append(line(r, label))
+      label += 1
+    }
+
+    return res
   }
 }

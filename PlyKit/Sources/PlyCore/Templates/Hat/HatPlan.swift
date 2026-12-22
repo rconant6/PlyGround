@@ -15,7 +15,7 @@ public struct HatPlan: Hashable, Sendable {
     public var endStitches: Int { sections }  // one per section after the last decrease: what the yarn threads through
   }
 
-  public let castOn, brimRounds, repeatsAround, repeatsUp, chartHeight, bodyRounds, totalRounds: Int
+  public let castOn, brimRounds, repeatsAround, repeatsUp, bodyRounds, totalRounds: Int
   public let crown: Crown
   public let circumferenceCm, heightCm, crownCm: Double
 }

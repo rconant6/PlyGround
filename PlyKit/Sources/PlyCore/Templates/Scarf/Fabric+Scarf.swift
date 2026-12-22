@@ -22,7 +22,10 @@ extension Fabric {
 
       return switch plan.row(at: r) {
       case .border: inMain(Array(repeating: face, count: plan.castOn))
-      case .body(let c): edge + chartRow(c, of: chart, repeats: plan.repeatsAcross) + edge
+      case .body(let i):
+        // which chart row body row i is: set-up, a pass of the box, or finishing
+        edge + chartRow(chart.chartRow(forBodyRow: i, passes: plan.repeatsUp).row, of: chart,
+          repeats: plan.repeatsAcross) + edge
       }
     }
 

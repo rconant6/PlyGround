@@ -6,6 +6,6 @@
 //
 
 public struct CowlPlan: Hashable, Sendable {
-  public let castOn, repeatsAround, repeatsUp, borderRounds, chartHeight, totalRounds: Int
+  public let castOn, repeatsAround, repeatsUp, borderRounds, bodyRounds, totalRounds: Int
   public let circumferenceCm, heightCm: Double  // as knitted
 }
