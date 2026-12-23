@@ -9,4 +9,5 @@ public struct Derived: Equatable, Sendable {
   public var pattern: [String] { lines.map(\.text) }
   public let fabric: Fabric?  // nil when the plan fails
   public let yarn: [YarnUse] // one per palette color, in order: empty when the plan fails
+  public let guide: KnitGuide?  // every row as the knitter meets it; nil when the plan fails
 }

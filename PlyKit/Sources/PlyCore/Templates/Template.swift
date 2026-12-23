@@ -123,6 +123,7 @@ public enum Template: Hashable, Codable, Sendable {
       } ?? []
     let fabric = plan.map { spec.fabric(plan: $0, chart: chart, gauge: materials.gauge) }
     let yarn = fabric?.yarn(materials: materials) ?? []
+    let guide = fabric.map { KnitGuide(lines: lines, fabric: $0, construction: spec.construction) }
 
     return Derived(
       plan: planned.map(wrap),
@@ -130,6 +131,7 @@ public enum Template: Hashable, Codable, Sendable {
       lines: lines,
       fabric: fabric,
       yarn: yarn,
+      guide: guide,
     )
   }
 
