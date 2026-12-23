@@ -6,7 +6,7 @@
 claude-docs/
 CLAUDE.md
 .claude/
-design/
+/design/
 
 # Build output
 build/
