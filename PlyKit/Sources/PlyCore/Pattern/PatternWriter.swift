@@ -122,7 +122,9 @@ extension PatternWriter {
       afterStitches: chart.consumed(inRow: r, cols: side == .rs ? left : right) + trailStitches,
     )
   }
-  /// Every chart row once, in body order, then the repeat line, with the finishing rows after it.
+  /// Every chart row once, in body order, then the repeat line, with the finishing rows after it. Each line
+  /// carries the row it covers and the chart row it writes; the repeat line carries the rows it adds and
+  /// the box rows it repeats.
   static func chartLines(
     _ chart: Chart<some ChartCell>,
     firstLabel: Int,
@@ -130,32 +132,33 @@ extension PatternWriter {
     construction: Construction,
     repeatNote: String? = nil,
     line: (Int, Int) -> String,
-  ) -> [String] {
-    var res = [String]()
-
+  ) -> [PatternLine] {
+    var res = [PatternLine]()
     var label = firstLabel
-    for r in 0..<chart.setupRows {
-      res.append(line(r, label))
+
+    // One chart row worked once: its line covers its own row.
+    func once(_ r: Int) {
+      res.append(PatternLine(line(r, label), rows: label...label, chartRow: r))
       label += 1
     }
+
+    for r in 0..<chart.setupRows { once(r) }
 
     let boxFirst = label
-    for r in chart.box.rows {
-      res.append(line(r, label))
-      label += 1
-    }
+    for r in chart.box.rows { once(r) }
     if passes > 1 {
-      var repeatLine =
+      var text =
         "Repeat \(construction.rowsWord.lowercased()) \(boxFirst)–\(label - 1) \(passes - 1) more times."
-      if let note = repeatNote { repeatLine += " " + note }  // the shawl's: how the repeat grows
-      res.append(repeatLine)
-      label += (passes - 1) * chart.box.rows.count
+      if let note = repeatNote { text += " " + note }  // the shawl's: how the repeat grows
+      // The rows it adds: every later pass of the box, numbered on from its first pass.
+      let added = (passes - 1) * chart.box.rows.count
+      res.append(
+        PatternLine(text, rows: label...(label + added - 1), repeating: boxFirst...(label - 1))
+      )
+      label += added
     }
 
-    for r in chart.box.rows.upperBound..<chart.height {
-      res.append(line(r, label))
-      label += 1
-    }
+    for r in chart.box.rows.upperBound..<chart.height { once(r) }
 
     return res
   }

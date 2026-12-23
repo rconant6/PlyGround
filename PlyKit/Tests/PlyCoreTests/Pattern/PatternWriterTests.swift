@@ -88,7 +88,7 @@ import Testing
 
   /// M2 (G3) renames PatternWriter.pattern to PatternWriter.scarf.
   static func whole(spec: ScarfSpec, plan: ScarfPlan, chart: StitchChart) -> [String] {
-    PatternWriter.scarf(spec: spec, plan: plan, chart: chart)
+    PatternWriter.scarf(spec: spec, plan: plan, chart: chart).map(\.text)
   }
 
   @Test func wholePatternWithBordersAndRepeats() {

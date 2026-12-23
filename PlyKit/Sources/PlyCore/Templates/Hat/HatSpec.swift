@@ -75,7 +75,7 @@ public struct HatSpec: TemplateSpec {
     )
   }
 
-  public func pattern(plan: HatPlan, chart: Chart<some ChartCell>) -> [String] {
+  public func pattern(plan: HatPlan, chart: Chart<some ChartCell>) -> [PatternLine] {
     PatternWriter.hat(spec: self, plan: plan, chart: chart)
   }
 

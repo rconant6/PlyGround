@@ -97,7 +97,7 @@ public struct ScarfSpec: TemplateSpec {
     )
   }
 
-  public func pattern(plan: ScarfPlan, chart: Chart<some ChartCell>) -> [String] {
+  public func pattern(plan: ScarfPlan, chart: Chart<some ChartCell>) -> [PatternLine] {
     PatternWriter.scarf(spec: self, plan: plan, chart: chart)
   }
 

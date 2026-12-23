@@ -12,16 +12,19 @@ extension PatternWriter {
     spec: CowlSpec,
     plan: CowlPlan,
     chart: Chart<some ChartCell>,
-  ) -> [String] {
+  ) -> [PatternLine] {
     let b = plan.borderRounds
-    var lines = castOnAndJoin(plan.castOn)
+    var lines = castOnAndJoin(plan.castOn).map(PatternLine.note)
 
-    if b > 0 { lines.append(garterRounds(1, b)) }
+    if b > 0 { lines.append(PatternLine(garterRounds(1, b), rows: 1...b)) }
     lines += chartRounds(chart, from: b + 1, repeatsUp: plan.repeatsUp)
-    if b > 0 { lines.append(garterRounds(plan.totalRounds - b + 1, plan.totalRounds)) }
+    if b > 0 {
+      let top = plan.totalRounds - b + 1
+      lines.append(PatternLine(garterRounds(top, plan.totalRounds), rows: top...plan.totalRounds))
+    }
 
     // Loosely: a tight bind-off won't stretch over the head like the rest of the tube.
-    lines.append("Bind off loosely.")
+    lines.append(.note("Bind off loosely."))
     return lines
   }
 }

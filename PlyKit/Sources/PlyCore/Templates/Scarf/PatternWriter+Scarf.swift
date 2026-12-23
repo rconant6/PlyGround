@@ -7,18 +7,21 @@ extension PatternWriter {
     spec: ScarfSpec,
     plan: ScarfPlan,
     chart: Chart<some ChartCell>,
-  ) -> [String] {
+  ) -> [PatternLine] {
     let b = plan.borderRows
-    var lines = ["Cast on \(plan.castOn) sts."]
+    var lines: [PatternLine] = [.note("Cast on \(plan.castOn) sts.")]
 
-    if b > 0 { lines.append("Rows 1–\(b): knit.") }  // en dash
+    if b > 0 { lines.append(PatternLine("Rows 1–\(b): knit.", rows: 1...b)) }  // en dash
     lines += chartLines(chart, firstLabel: b + 1, passes: plan.repeatsUp, construction: .flat) {
       r, label in
       row(r, of: chart, label: label, edgeStitches: spec.edgeStitches)
     }
-    if b > 0 { lines.append("Rows \(b + plan.bodyRows + 1)–\(plan.totalRows): knit.") }
+    if b > 0 {
+      let top = b + plan.bodyRows + 1
+      lines.append(PatternLine("Rows \(top)–\(plan.totalRows): knit.", rows: top...plan.totalRows))
+    }
 
-    lines.append("Bind off all sts knitwise.")
+    lines.append(.note("Bind off all sts knitwise."))
     return lines
   }
 }

@@ -116,9 +116,9 @@ public enum Template: Hashable, Codable, Sendable {
 
     let plan = try? planned.get()
     // The color key goes here, once, rather than in each template's writer. A chart all in A has none.
-    let pattern =
+    let lines =
       plan.map {
-        PatternWriter.colorKey(materials.colors, used: chart.colorsUsed)
+        PatternWriter.colorKey(materials.colors, used: chart.colorsUsed).map(PatternLine.note)
           + spec.pattern(plan: $0, chart: chart)
       } ?? []
     let fabric = plan.map { spec.fabric(plan: $0, chart: chart, gauge: materials.gauge) }
@@ -127,7 +127,7 @@ public enum Template: Hashable, Codable, Sendable {
     return Derived(
       plan: planned.map(wrap),
       issues: chart.issues(for: spec.construction, growth: spec.growth),
-      pattern: pattern,
+      lines: lines,
       fabric: fabric,
       yarn: yarn,
     )

@@ -13,13 +13,14 @@ extension PatternWriter {
     spec: HatSpec,
     plan: HatPlan,
     chart: Chart<some ChartCell>,
-  ) -> [String] {
+  ) -> [PatternLine] {
     let brim = plan.brimRounds
-    var lines = castOnAndJoin(plan.castOn)
+    var lines = castOnAndJoin(plan.castOn).map(PatternLine.note)
 
     if brim > 0 {
       // The brim wording comes from the rib, so a k1, p1 brim writes itself.
-      lines.append("Rnds 1–\(brim): *k\(spec.rib.knit), p\(spec.rib.purl); rep from * around.")
+      let text = "Rnds 1–\(brim): *k\(spec.rib.knit), p\(spec.rib.purl); rep from * around."
+      lines.append(PatternLine(text, rows: 1...brim))
     }
     lines += chartRounds(chart, from: brim + 1, repeatsUp: plan.repeatsUp)
     lines += crownLines(plan.crown, firstRound: brim + plan.bodyRounds + 1)
@@ -27,30 +28,33 @@ extension PatternWriter {
   }
 
   /// One line per crown round, each shaping round with its stitch count: knitters check the count
-  /// after every shaping round. Ends with the finishing line.
-  static func crownLines(_ c: HatPlan.Crown, firstRound: Int) -> [String] {
+  /// after every shaping round. Each covers its own round. Ends with the finishing line, a note.
+  static func crownLines(_ c: HatPlan.Crown, firstRound: Int) -> [PatternLine] {
     let s = c.sections
-    var lines: [String] = []
+    var lines: [PatternLine] = []
     var r = firstRound
 
-    if let setup = c.setup {
-      lines.append("Rnd \(r): \(spread(setup)) — \(setup.to) sts.")
+    // One crown round's line, covering round r.
+    func round(_ text: String) {
+      lines.append(PatternLine(text, rows: r...r))
       r += 1
+    }
+
+    if let setup = c.setup {
+      round("Rnd \(r): \(spread(setup)) — \(setup.to) sts.")
     }
     // j = stitches per section after this round. A section of j + 1 knits j − 1, then joins the last two.
     for j in stride(from: c.perSection - 1, through: 1, by: -1) {
       let body = j > 1 ? "k\(j - 1), k2tog" : "k2tog"
-      lines.append("Rnd \(r): *\(body); rep from * around — \(s * j) sts.")
-      r += 1
+      round("Rnd \(r): *\(body); rep from * around — \(s * j) sts.")
       // A plain round between decreases lets the crown lie flat; none after the last.
-      if j > 1 {
-        lines.append("Rnd \(r): knit.")
-        r += 1
-      }
+      if j > 1 { round("Rnd \(r): knit.") }
     }
 
     lines.append(
-      "Cut yarn, leaving a \(tailText) tail. Thread it through the remaining \(c.endStitches) sts and pull tight."
+      .note(
+        "Cut yarn, leaving a \(tailText) tail. Thread it through the remaining \(c.endStitches) sts and pull tight."
+      )
     )
     return lines
   }

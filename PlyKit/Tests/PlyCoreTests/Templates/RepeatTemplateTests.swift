@@ -97,7 +97,7 @@ import Testing
     // RS rows read right to left, so the right edge comes first. "to last 4 sts" is the left
     // edge's 1 and the garter's 3. The edges stay written apart ("k1, k3"): to confirm.
     #expect(
-      PatternWriter.scarf(spec: spec, plan: plan, chart: c) == [
+      PatternWriter.scarf(spec: spec, plan: plan, chart: c).map(\.text) == [
         "Cast on 40 sts.",
         "Rows 1–6: knit.",
         "Row 7 (RS): k3, k1, *k4; rep from * to last 4 sts, k1, k3.",
@@ -154,7 +154,7 @@ import Testing
   @Test func chartRoundsWriteSetupBoxAndFinishing() throws {
     // Round rows read right to left: "p k" is "k1, p1".
     #expect(
-      PatternWriter.chartRounds(try Self.banded(), from: 7, repeatsUp: 23) == [
+      PatternWriter.chartRounds(try Self.banded(), from: 7, repeatsUp: 23).map(\.text) == [
         "Rnd 7: *k2; rep from * around.",
         "Rnd 8: *k1, p1; rep from * around.",
         "Rnd 9: *p1, k1; rep from * around.",
@@ -162,7 +162,7 @@ import Testing
         "Rnd 54: *p2; rep from * around.",
       ]
     )
-    #expect(PatternWriter.chartRounds(try Self.banded(), from: 1, repeatsUp: 1).count == 4)
+    #expect(PatternWriter.chartRounds(try Self.banded(), from: 1, repeatsUp: 1).map(\.text).count == 4)
   }
 
   @Test func theHatsBodyFollowsTheLayout() throws {

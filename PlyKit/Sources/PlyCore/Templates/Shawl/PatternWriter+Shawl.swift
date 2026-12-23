@@ -8,13 +8,13 @@
 extension PatternWriter {
   /// The whole shawl: cast on and place markers, every chart row once, the repeat, finishing, bind off.
   public static func shawl(spec: ShawlSpec, plan: ShawlPlan, chart: Chart<some ChartCell>)
-    -> [String]
+    -> [PatternLine]
   {
     // The cast-on is edge, half, center, half, edge, so the center stitch is the middle one (1-based).
     // A plain cast-on stands in for the usual garter tab (to confirm).
     let center = plan.castOn / 2 + 1
-    var lines = [
-      "Cast on \(plan.castOn) sts. Place a marker each side of st \(center), the center stitch."
+    var lines: [PatternLine] = [
+      .note("Cast on \(plan.castOn) sts. Place a marker each side of st \(center), the center stitch.")
     ]
 
     // Each pass of the box holds `added` more repeats per half than the last, so the repeat line
@@ -32,7 +32,7 @@ extension PatternWriter {
     }
 
     // Loosely: a lace edge has to stretch open when it's blocked (to confirm).
-    lines.append("\(plan.finalStitches) sts. Bind off loosely.")
+    lines.append(.note("\(plan.finalStitches) sts. Bind off loosely."))
 
     return lines
   }

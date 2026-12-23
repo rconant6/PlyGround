@@ -61,7 +61,7 @@ import Testing
     let spec = CowlSpec.standard
     let plan = try spec.plan(body: StitchChart.seed, materials: worsted)
     #expect(
-      PatternWriter.cowl(spec: spec, plan: plan, chart: StitchChart.seed) == [
+      PatternWriter.cowl(spec: spec, plan: plan, chart: StitchChart.seed).map(\.text) == [
         "Cast on 108 sts.",
         Self.join,
         "Rnds 1–6: alternate knit and purl rounds, starting with knit.",
@@ -80,7 +80,7 @@ import Testing
     let spec = HatSpec.standard
     let plan = try spec.plan(body: StitchChart.seed, materials: worsted)
     #expect(
-      PatternWriter.hat(spec: spec, plan: plan, chart: StitchChart.seed) == [
+      PatternWriter.hat(spec: spec, plan: plan, chart: StitchChart.seed).map(\.text) == [
         "Cast on 92 sts.",
         Self.join,
         "Rnds 1–12: *k2, p2; rep from * around.",
@@ -116,7 +116,7 @@ import Testing
     var spec = HatSpec.standard
     spec.headCm = 59.3  // 96 sts: 12 per section, no setup round
     let plan = try spec.plan(body: StitchChart.seed, materials: worsted)
-    let crown = PatternWriter.crownLines(plan.crown, firstRound: 31)
+    let crown = PatternWriter.crownLines(plan.crown, firstRound: 31).map(\.text)
     #expect(crown.first == "Rnd 31: *k10, k2tog; rep from * around — 88 sts.")
     #expect(crown.count == plan.crown.rounds + 1)  // one line per round, plus the finishing line
   }
@@ -125,7 +125,7 @@ import Testing
     var spec = HatSpec.standard
     spec.brimCm = 0
     let plan = try spec.plan(body: StitchChart.seed, materials: worsted)
-    let lines = PatternWriter.hat(spec: spec, plan: plan, chart: StitchChart.seed)
+    let lines = PatternWriter.hat(spec: spec, plan: plan, chart: StitchChart.seed).map(\.text)
     #expect(lines[2] == "Rnd 1: *p1, k1; rep from * around.")
   }
 

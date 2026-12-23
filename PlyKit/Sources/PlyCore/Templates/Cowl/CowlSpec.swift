@@ -62,7 +62,7 @@ public struct CowlSpec: TemplateSpec {
     )
   }
 
-  public func pattern(plan: CowlPlan, chart: Chart<some ChartCell>) -> [String] {
+  public func pattern(plan: CowlPlan, chart: Chart<some ChartCell>) -> [PatternLine] {
     PatternWriter.cowl(spec: self, plan: plan, chart: chart)
   }
 

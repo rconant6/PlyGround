@@ -37,7 +37,7 @@ import Testing
     #expect(p.castOn == 36 && p.totalRows == 360)
     #expect(plan.castOn == 36)  // the shared summary agrees
     #expect(
-      derived.pattern == PatternWriter.scarf(spec: .standard, plan: p, chart: StitchChart.seed)
+      derived.pattern == PatternWriter.scarf(spec: .standard, plan: p, chart: StitchChart.seed).map(\.text)
     )
   }
 

@@ -103,7 +103,7 @@ import Testing
     // A plain cast-on and "bind off loosely" stand in for the usual garter tab and stretchy bind-off
     // (to confirm). WS rows write "1 sts before m" the way the scarf writes "last 1 sts" (to confirm).
     #expect(
-      ShawlSpec.standard.pattern(plan: try standardPlan(), chart: shawlWedge) == [
+      ShawlSpec.standard.pattern(plan: try standardPlan(), chart: shawlWedge).map(\.text) == [
         "Cast on 9 sts. Place a marker each side of st 5, the center stitch.",
         "Row 1 (RS): k2, yo, *k2; rep from * to m, yo, sm, k1, sm, yo, *k2; rep from * to last 2 sts, yo, k2.",
         "Row 2 (WS): k2, p1, *p2; rep from * to 1 sts before m, p1, sm, p1, sm, p1, *p2; rep from * to last 3 sts, p1, k2.",

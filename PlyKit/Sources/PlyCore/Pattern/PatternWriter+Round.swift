@@ -37,10 +37,8 @@ extension PatternWriter {
     _ chart: Chart<some ChartCell>,
     from first: Int,
     repeatsUp: Int,
-  ) -> [String] {
-    return chartLines(chart, firstLabel: first, passes: repeatsUp, construction: .round) {
-      r,
-      label in
+  ) -> [PatternLine] {
+    chartLines(chart, firstLabel: first, passes: repeatsUp, construction: .round) { r, label in
       row(r, of: chart, label: label, edgeStitches: 0, construction: .round)
     }
   }

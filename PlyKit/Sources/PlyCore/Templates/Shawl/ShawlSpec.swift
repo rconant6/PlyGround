@@ -99,7 +99,7 @@ public struct ShawlSpec: TemplateSpec {
     )
   }
 
-  public func pattern(plan: ShawlPlan, chart: Chart<some ChartCell>) -> [String] {
+  public func pattern(plan: ShawlPlan, chart: Chart<some ChartCell>) -> [PatternLine] {
     PatternWriter.shawl(spec: self, plan: plan, chart: chart)
   }
 
