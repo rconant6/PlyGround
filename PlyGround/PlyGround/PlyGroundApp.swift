@@ -11,10 +11,13 @@ import SwiftUI
 struct PlyGroundApp: App {
   /// Keeps the running Dock tile in the system icon style (see AppDelegate.swift).
   @NSApplicationDelegateAdaptor(AppDelegate.self) private var appDelegate
+  /// Knitting progress for every design: one store, so two windows on one design agree.
+  @State private var progress = ProgressStore(folder: ProgressStore.standardFolder())
 
   var body: some Scene {
     DocumentGroup { document in
       ContentView(document: document)
+        .environment(progress)
     } makeDocument: { _, _ in
       KnitDocument()
     }

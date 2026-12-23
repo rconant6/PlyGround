@@ -10,10 +10,11 @@ import SwiftUI
 
 // MARK: View
 
-/// The window: the chart, the fabric or the piece on the model fills the center. On the left, a collapsible sidebar with the piece's
+/// The window: the chart, the fabric, the piece on the model or knitting mode fills the center. On the left, a collapsible sidebar with the piece's
 /// shape over the written pattern; on the right, the setup form as a collapsible inspector.
 struct ContentView: View {
   @Bindable var document: KnitDocument
+  @Environment(ProgressStore.self) private var progress
   /// What fills the center, per window and restored with it.
   @SceneStorage("center") private var center: Center = .chart
 
@@ -34,7 +35,7 @@ struct ContentView: View {
         // Room for the drawing's 180-point floor, the numbers under it (up to ~8 lines with
         // several colors) and the padding; less and the last lines are cut off.
         .frame(minHeight: 340, idealHeight: 380)
-        PatternView(lines: document.derived.pattern)
+        PatternView(lines: document.derived.pattern, current: currentLines)
           .frame(minHeight: 200)
       }
       .navigationSplitViewColumnWidth(min: 300, ideal: 380, max: 560)
@@ -42,6 +43,7 @@ struct ContentView: View {
       Group {
         switch center {
         case .chart: ChartEditor(document: document)
+        case .knit: KnitPane(document: document)
         case .fabric:
           FabricPane(derived: document.derived, colors: document.design.materials.colors)
         case .model:
@@ -89,21 +91,32 @@ struct ContentView: View {
       }
     }
   }
+
+  /// The pattern lines to highlight: the ones being read at the knitter's row. None on a fresh start
+  /// unless the Knit tab is showing, so a design being drawn isn't marked up.
+  private var currentLines: Set<Int> {
+    guard let guide = document.derived.guide else { return [] }
+    let row = progress.progress(for: document.design.id).clamped(to: guide).row
+    guard row > 1 || center == .knit else { return [] }
+    return Set(guide.lines(atRow: row))
+  }
 }
 
 #Preview {
   ContentView(document: KnitDocument())
+    .environment(ProgressStore(folder: FileManager.default.temporaryDirectory))
 }
 
 /// What fills the center: serves only ContentView.
 fileprivate enum Center: String, CaseIterable {
-  case chart, fabric, model
+  case chart, fabric, model, knit
 
   var name: String {
     switch self {
     case .chart: "Chart"
     case .fabric: "Fabric"
     case .model: "Model"
+    case .knit: "Knit"
     }
   }
 }
