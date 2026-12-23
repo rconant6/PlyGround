@@ -25,7 +25,7 @@ struct ContentView: View {
 
   var body: some View {
     NavigationSplitView {
-      VSplitView {
+      SidebarSplit {
         SchematicView(
           design: document.design,
           plan: document.derived.plan,
@@ -35,6 +35,7 @@ struct ContentView: View {
         // Room for the drawing's 180-point floor, the numbers under it (up to ~8 lines with
         // several colors) and the padding; less and the last lines are cut off.
         .frame(minHeight: 340, idealHeight: 380)
+      } bottom: {
         PatternView(lines: document.derived.pattern, current: currentLines)
           .frame(minHeight: 200)
       }
@@ -60,17 +61,19 @@ struct ContentView: View {
       }
     }
     .toolbar {
-      ToolbarItem(placement: .principal) {
+      ToolbarItem(placement: Self.centerPlacement) {
         Picker("View", selection: $center) {
           ForEach(Center.allCases, id: \.self) { Text($0.name) }
         }
         .pickerStyle(.segmented)
+        .fixedSize()
       }
       ToolbarItem {
         Picker("Units", selection: $units) {
           ForEach(Units.allCases, id: \.self) { Text($0.lengthLabel) }
         }
         .pickerStyle(.segmented)
+        .fixedSize()  // on the iPad a segmented picker in the bar otherwise stretches to fill it
       }
       ToolbarItem {
         Button {
@@ -102,9 +105,43 @@ struct ContentView: View {
   }
 }
 
+extension ContentView {
+  /// Where the Chart / Fabric / Model switch sits. The Mac's title bar centers it. On the iPad the
+  /// principal spot is the document's title, whose tap opens rename: there it goes leading instead.
+  fileprivate static var centerPlacement: ToolbarItemPlacement {
+    #if os(macOS)
+      .principal
+    #else
+      .topBarLeading
+    #endif
+  }
+}
+
 #Preview {
   ContentView(document: KnitDocument())
     .environment(ProgressStore(folder: FileManager.default.temporaryDirectory))
+}
+
+/// The sidebar's two parts, one above the other: a draggable split on the Mac, a plain stack on the
+/// iPad (VSplitView is AppKit's). Serves only ContentView.
+fileprivate struct SidebarSplit<Top: View, Bottom: View>: View {
+  @ViewBuilder let top: Top
+  @ViewBuilder let bottom: Bottom
+
+  var body: some View {
+    #if os(macOS)
+      VSplitView {
+        top
+        bottom
+      }
+    #else
+      VStack(spacing: 0) {
+        top
+        Divider()
+        bottom
+      }
+    #endif
+  }
 }
 
 /// What fills the center: serves only ContentView.

@@ -36,3 +36,5 @@ xcuserdata/
 # Editor build server (xcode-build-server, machine-specific paths)
 buildServer.json
 .compile
+# Helix's second (iPad) language server, written by `lsp`
+.helix/

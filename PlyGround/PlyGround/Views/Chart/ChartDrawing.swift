@@ -14,9 +14,11 @@ struct ChartDrawing {
   let colors: [YarnColor]
   /// Flat or round: decides which side each row's number goes on.
   let construction: Construction
+  /// One cell's side in points: the base size unless the editor is zoomed.
+  var cellSize: CGFloat = Self.baseCell
 
   // Layout in points. Left to right: badges | WS row number | grid | RS row numbers
-  static let cellSize: CGFloat = 24  // big enough for a symbol and a 2 digit number
+  static let baseCell: CGFloat = 24  // big enough for a symbol and a 2 digit number
   static let badge: CGFloat = 30  // issue badges ("+1", "-2"), left of all
   static let numbers: CGFloat = 24  // one row-number column on each side
   static let footer: CGFloat = 18  // column numbers under the grid
@@ -25,15 +27,15 @@ struct ChartDrawing {
   /// The whole drawing's size, numbers and badges included.
   var size: CGSize {
     CGSize(
-      width: Self.badge + Self.numbers + CGFloat(chart.width) * Self.cellSize + Self.numbers,
-      height: CGFloat(chart.height) * Self.cellSize + Self.footer,
+      width: Self.badge + Self.numbers + CGFloat(chart.width) * cellSize + Self.numbers,
+      height: CGFloat(chart.height) * cellSize + Self.footer,
     )
   }
 
   /// The cell under a point, or nil off the grid.
   func cell(at p: CGPoint) -> Cell? {
-    let col = Int(floor((p.x - gridOrigin.x) / Self.cellSize))
-    let fromTop = Int(floor(p.y / Self.cellSize))
+    let col = Int(floor((p.x - gridOrigin.x) / cellSize))
+    let fromTop = Int(floor(p.y / cellSize))
     let row = chart.height - 1 - fromTop
     guard (0..<chart.width).contains(col), (0..<chart.height).contains(row) else { return nil }
     return Cell(col: col, row: row)
@@ -41,15 +43,15 @@ struct ChartDrawing {
 
   func rect(of cell: Cell) -> CGRect {
     CGRect(
-      x: gridOrigin.x + CGFloat(cell.col) * Self.cellSize,
-      y: (CGFloat(chart.height) - 1.0 - CGFloat(cell.row)) * Self.cellSize,
-      width: Self.cellSize,
-      height: Self.cellSize,
+      x: gridOrigin.x + CGFloat(cell.col) * cellSize,
+      y: (CGFloat(chart.height) - 1.0 - CGFloat(cell.row)) * cellSize,
+      width: cellSize,
+      height: cellSize,
     )
   }
 
   private var gridOrigin: CGPoint { CGPoint(x: Self.badge + Self.numbers, y: 0) }
-  private var gridEnd: CGFloat { gridOrigin.x + CGFloat(chart.width) * Self.cellSize }
+  private var gridEnd: CGFloat { gridOrigin.x + CGFloat(chart.width) * cellSize }
 
   // x: 0 ──── 30 ──── 54 ─────────────────────── gridEnd ──── gridEnd+24
   //    │ badge │ WS #s │          grid            │   RS #s   │
@@ -74,6 +76,16 @@ struct ChartDrawing {
     drawBox(&ctx)
     if let row { drawCurrent(&ctx, row: row) }
   }
+  /// What `cell` would become under `brush`, faded and outlined in the accent color: the preview
+  /// under the Pencil's tip or the mouse.
+  func drawPreview(_ ctx: inout GraphicsContext, at cell: Cell, brush: ChartBrush) {
+    guard (0..<chart.width).contains(cell.col), (0..<chart.height).contains(cell.row) else { return }
+    let square = rect(of: cell)
+    var preview = chart[cell.col, cell.row]
+    brush.apply(to: &preview)
+    ctx.fill(Path(square), with: .color(fill(preview).opacity(0.6)))
+    ctx.stroke(Path(square.insetBy(dx: 1, dy: 1)), with: .color(.accentColor), lineWidth: 2)
+  }
   /// The fill for a cell: its yarn, or grey for no-stitch. A color outside the palette shows as A.
   private func fill(_ cell: ColorStitch) -> Color {
     cell.stitch == .noStitch ? .gray.opacity(0.45) : yarn(cell).color
@@ -91,7 +103,7 @@ struct ChartDrawing {
       for stitch in Stitch.allCases where !stitch.symbol.isEmpty {
         out[stitch] = ctx.resolve(
           Text(verbatim: stitch.symbol)
-            .font(.system(size: Self.cellSize * 0.6))
+            .font(.system(size: cellSize * 0.6))
             .foregroundStyle(ink)
         )
       }
@@ -161,13 +173,13 @@ struct ChartDrawing {
   }
   /// A fixed dark grey whatever the yarn, not .primary: on dark yarn the lines are faint but still read.
   private func drawGrid(_ ctx: inout GraphicsContext) {
-    let bottom = CGFloat(chart.height) * Self.cellSize
+    let bottom = CGFloat(chart.height) * cellSize
     let thin = GraphicsContext.Shading.color(.black.opacity(0.3))
     let thick = GraphicsContext.Shading.color(.black.opacity(0.7))
 
     // Vertical lines: i = 0 is the grid's left edge, i = width its right edge.
     for i in 0...chart.width {
-      let x = gridOrigin.x + CGFloat(i) * Self.cellSize
+      let x = gridOrigin.x + CGFloat(i) * cellSize
       // Counted from stitch 1 at the right edge: (width − i) stitches lie to the right of this line.
       let heavy = (chart.width - i) % Self.tenth == 0
       var line = Path()
@@ -178,7 +190,7 @@ struct ChartDrawing {
 
     // Horizontal lines: j = 0 is the top edge, j = height the bottom (closing) edge.
     for j in 0...chart.height {
-      let y = CGFloat(j) * Self.cellSize
+      let y = CGFloat(j) * cellSize
       // Counted from row 1 at the bottom: (height − j) rows lie below this line.
       let heavy = (chart.height - j) % Self.tenth == 0
       var line = Path()
@@ -200,7 +212,7 @@ struct ChartDrawing {
     }
 
     // Column numbers in the footer, right to left: stitch 1 starts an RS row at the right edge.
-    let footerY = CGFloat(chart.height) * Self.cellSize + Self.footer / 2
+    let footerY = CGFloat(chart.height) * cellSize + Self.footer / 2
     for c in 0..<chart.width {
       let x = rect(of: Cell(col: c, row: 0)).midX
       ctx.draw(label("\(chart.width - c)"), at: CGPoint(x: x, y: footerY), anchor: .center)

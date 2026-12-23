@@ -10,7 +10,7 @@ import PlyCore
 import SwiftUI
 
 /// The piece on the figure, in SwiftUI. Rebuilds the scene only when what it shows changes.
-public struct ModelView: NSViewRepresentable {
+public struct ModelView {
   public let fabric: Fabric
   public let plan: Plan
   public let palette: Palette
@@ -27,7 +27,10 @@ public struct ModelView: NSViewRepresentable {
     Coordinator()
   }
 
-  public func makeNSView(context: Context) -> ModelMTKView {
+  /// makeNSView's and makeUIView's shared body: the view and its renderer. On the main actor, as
+  /// the representable methods are: a conformance in an extension doesn't lend the struct its
+  /// isolation.
+  @MainActor func makeView(coordinator: Coordinator) -> ModelMTKView {
     let device = MTLCreateSystemDefaultDevice()!
     let view = ModelMTKView(frame: .zero, device: device)
     view.colorPixelFormat = .bgra8Unorm
@@ -35,7 +38,7 @@ public struct ModelView: NSViewRepresentable {
     view.sampleCount = 4  // 4× multisampling: smooth silhouettes
     view.isPaused = true
     view.enableSetNeedsDisplay = true  // only draw when told
-    view.viewDidChangeEffectiveAppearance()  // the first clear color gets set
+    view.clearToBackground()  // the first clear color
     view.preferredFramesPerSecond = 120
 
     do {
@@ -46,7 +49,7 @@ public struct ModelView: NSViewRepresentable {
         depthFormat: view.depthStencilPixelFormat,
         sampleCount: view.sampleCount,
       )
-      context.coordinator.renderer = r
+      coordinator.renderer = r
       view.delegate = r
       view.renderer = r
     } catch {
@@ -57,19 +60,21 @@ public struct ModelView: NSViewRepresentable {
     return view
   }
 
-  public func updateNSView(_ nsView: ModelMTKView, context: Context) {
-    guard let r = context.coordinator.renderer else { return }
-    // Building the scene drapes the meshes and draws the fabric's texture: only when something changed.
+  /// updateNSView's and updateUIView's shared body.
+  @MainActor func update(_ view: ModelMTKView, coordinator: Coordinator) {
+    guard let r = coordinator.renderer else { return }
+    // Building the scene drapes the meshes and draws the fabric's texture: only when something
+    // changed.
     let now = Shown(fabric: fabric, plan: plan, palette: palette, figure: figure)
-    if context.coordinator.shown != now {
+    if coordinator.shown != now {
       do {
         try r.show(ModelScene(fabric: fabric, plan: plan, palette: palette, figure: figure))
       } catch {
         Logger(subsystem: "PlyRender", category: "model").error("\(error)")
       }
-      context.coordinator.shown = now
+      coordinator.shown = now
     }
-    nsView.needsDisplay = true
+    view.setNeedsDisplay(view.bounds)
   }
 
   @MainActor public final class Coordinator {
@@ -84,3 +89,27 @@ public struct ModelView: NSViewRepresentable {
     let figure: Figure
   }
 }
+
+#if os(macOS)
+  extension ModelView: NSViewRepresentable {
+    public func makeNSView(context: Context) -> ModelMTKView {
+      makeView(coordinator: context.coordinator)
+    }
+
+    public func updateNSView(_ view: ModelMTKView, context: Context) {
+      update(view, coordinator: context.coordinator)
+    }
+  }
+#else
+  extension ModelView: UIViewRepresentable {
+    public func makeUIView(context: Context) -> ModelMTKView {
+      let view = makeView(coordinator: context.coordinator)
+      view.installGestures()
+      return view
+    }
+
+    public func updateUIView(_ view: ModelMTKView, context: Context) {
+      update(view, coordinator: context.coordinator)
+    }
+  }
+#endif

@@ -1,5 +1,5 @@
-// PatternView: the written pattern, one line per row, with a button that copies it all. The lines the
-// knitter is reading are highlighted, and the list follows them as she knits.
+// PatternView: the written pattern, one line per row, with buttons that copy or share it all. The
+// lines the knitter is reading are highlighted, and the list follows them as she knits.
 import SwiftUI
 
 struct PatternView: View {
@@ -23,13 +23,10 @@ struct PatternView: View {
         .onChange(of: current) { follow(proxy) }
         .onAppear { follow(proxy) }
       }
-      Button("Copy pattern") {
-        // A pasteboard must be cleared before writing, or setData is refused.
-        NSPasteboard.general.clearContents()
-        NSPasteboard.general.setData(
-          lines.joined(separator: "\n").data(using: .utf8),
-          forType: .string,
-        )
+      HStack {
+        Button("Copy pattern") { Pasteboard.copy(text) }
+        // Notes, Mail, Messages or AirDrop: how she'd send a pattern from the iPad.
+        ShareLink("Share", item: text)
       }
       .padding(.bottom, 12)  // off the window's bottom edge
     }
@@ -39,5 +36,20 @@ struct PatternView: View {
   private func follow(_ proxy: ScrollViewProxy) {
     guard let line = current.max() else { return }
     withAnimation { proxy.scrollTo(line, anchor: .center) }
+  }
+
+  private var text: String { lines.joined(separator: "\n") }
+}
+
+/// The system pasteboard on either platform. Serves only PatternView.
+fileprivate enum Pasteboard {
+  static func copy(_ text: String) {
+    #if os(macOS)
+      // A pasteboard must be cleared before writing, or setData is refused.
+      NSPasteboard.general.clearContents()
+      NSPasteboard.general.setString(text, forType: .string)
+    #else
+      UIPasteboard.general.string = text
+    #endif
   }
 }

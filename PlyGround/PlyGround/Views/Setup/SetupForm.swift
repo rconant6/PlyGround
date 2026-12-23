@@ -41,6 +41,16 @@ struct SetupForm: View {
       }
     }
     .formStyle(.grouped)
+    #if os(iOS)
+      // The decimal pad has no Return key, so onSubmit never fires there. Done clears the focus,
+      // and the onChange below commits the field, the same as leaving it.
+      .toolbar {
+        ToolbarItemGroup(placement: .keyboard) {
+          Spacer()
+          Button("Done") { focus = nil }
+        }
+      }
+    #endif
     // Leaving a field commits it, the same as Return.
     .onChange(of: focus) { left, _ in
       if let left { editor.commit(left, undo: undo) }

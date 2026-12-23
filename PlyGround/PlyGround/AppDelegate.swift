@@ -12,53 +12,56 @@
 // Services for the app's icon, which honors System Settings > Appearance > Icon & widget style,
 // draw it into a fixed bitmap, and hand that to the Dock.
 //
-import AppKit
+// The Dock is a Mac thing: on the iPad this file compiles to nothing.
+#if os(macOS)
+  import AppKit
 
-final class AppDelegate: NSObject, NSApplicationDelegate {
-  func applicationDidFinishLaunching(_ notification: Notification) {
-    Self.syncDockIcon()
-  }
-
-  func applicationDidBecomeActive(_ notification: Notification) {
-    Self.syncDockIcon()
-  }
-
-  private static func syncDockIcon() {
-    let styled = NSWorkspace.shared.icon(forFile: Bundle.main.bundlePath)
-    // Draw once into a bitmap: the Dock gets fixed pixels, not an image it re-resolves later.
-    let side = 1024
-    let image = NSImage(size: NSSize(width: side, height: side), flipped: false) { rect in
-      styled.draw(in: rect)
-      return true
+  final class AppDelegate: NSObject, NSApplicationDelegate {
+    func applicationDidFinishLaunching(_ notification: Notification) {
+      Self.syncDockIcon()
     }
-    guard let rep = image.bitmapRepresentation(side: side) else { return }
-    let flat = NSImage(size: NSSize(width: side, height: side))
-    flat.addRepresentation(rep)
-    NSApp.applicationIconImage = flat
-  }
-}
 
-extension NSImage {
-  /// Renders the image at `side` × `side` pixels.
-  fileprivate func bitmapRepresentation(side: Int) -> NSBitmapImageRep? {
-    guard
-      let rep = NSBitmapImageRep(
-        bitmapDataPlanes: nil,
-        pixelsWide: side,
-        pixelsHigh: side,
-        bitsPerSample: 8,
-        samplesPerPixel: 4,
-        hasAlpha: true,
-        isPlanar: false,
-        colorSpaceName: .deviceRGB,
-        bytesPerRow: 0,
-        bitsPerPixel: 0,
-      )
-    else { return nil }
-    NSGraphicsContext.saveGraphicsState()
-    NSGraphicsContext.current = NSGraphicsContext(bitmapImageRep: rep)
-    draw(in: NSRect(x: 0, y: 0, width: side, height: side))
-    NSGraphicsContext.restoreGraphicsState()
-    return rep
+    func applicationDidBecomeActive(_ notification: Notification) {
+      Self.syncDockIcon()
+    }
+
+    private static func syncDockIcon() {
+      let styled = NSWorkspace.shared.icon(forFile: Bundle.main.bundlePath)
+      // Draw once into a bitmap: the Dock gets fixed pixels, not an image it re-resolves later.
+      let side = 1024
+      let image = NSImage(size: NSSize(width: side, height: side), flipped: false) { rect in
+        styled.draw(in: rect)
+        return true
+      }
+      guard let rep = image.bitmapRepresentation(side: side) else { return }
+      let flat = NSImage(size: NSSize(width: side, height: side))
+      flat.addRepresentation(rep)
+      NSApp.applicationIconImage = flat
+    }
   }
-}
+
+  extension NSImage {
+    /// Renders the image at `side` × `side` pixels.
+    fileprivate func bitmapRepresentation(side: Int) -> NSBitmapImageRep? {
+      guard
+        let rep = NSBitmapImageRep(
+          bitmapDataPlanes: nil,
+          pixelsWide: side,
+          pixelsHigh: side,
+          bitsPerSample: 8,
+          samplesPerPixel: 4,
+          hasAlpha: true,
+          isPlanar: false,
+          colorSpaceName: .deviceRGB,
+          bytesPerRow: 0,
+          bitsPerPixel: 0,
+        )
+      else { return nil }
+      NSGraphicsContext.saveGraphicsState()
+      NSGraphicsContext.current = NSGraphicsContext(bitmapImageRep: rep)
+      draw(in: NSRect(x: 0, y: 0, width: side, height: side))
+      NSGraphicsContext.restoreGraphicsState()
+      return rep
+    }
+  }
+#endif

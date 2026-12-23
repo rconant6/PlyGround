@@ -200,6 +200,6 @@ extension ModelRenderer {
   }
 
   public func mtkView(_ view: MTKView, drawableSizeWillChange size: CGSize) {
-    view.needsDisplay = true
+    view.setNeedsDisplay(view.bounds)
   }
 }

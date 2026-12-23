@@ -1,13 +1,18 @@
-// ChartEditor: brush bar, Canvas grid, drag to paint. Issues and row numbers follow the template's construction.
+// ChartEditor: brush bar, Canvas grid, drag (or the Pencil) to paint, pinch to zoom, hover to preview.
+// Issues and row numbers follow the template's construction.
 import PlyCore
 import SwiftUI
 
 struct ChartEditor: View {
   @Bindable var document: KnitDocument
   @Environment(\.undoManager) private var undo
-  @State private var brush: ChartBrush = .stitch(.purl)
+  @State private var memory = BrushMemory(.stitch(.purl))  // the brush and the one before it
   @State private var draft: Chart<ColorStitch>?  // chart where the drag is painting or nil
   @State private var lastCell: Cell?  // where the drag was last frame to fill gap to next
+  @State private var hoverCell: Cell?  // under the Pencil's tip or the mouse; nil when away
+  @State private var zoom: CGFloat = 1  // the settled zoom
+  @GestureState private var pinch: CGFloat = 1  // the pinch in progress, on top of it
+  @AppStorage("paintWithFinger") private var paintWithFinger = false  // iPad only
   // The cells the drag's last cable covers (a row and its columns), so dragging across them doesn't
   // stamp a new cable on every cell, each one clearing the one before.
   @State private var lastPlaced: (row: Int, cols: Range<Int>)?
@@ -15,14 +20,29 @@ struct ChartEditor: View {
   var body: some View {
     VStack(alignment: .leading) {
       ScrollView([.horizontal, .vertical]) {
-        Canvas { ctx, _ in drawing.draw(&ctx, issues: issues) }
-          .frame(width: drawing.size.width, height: drawing.size.height)
-          .gesture(
-            DragGesture(minimumDistance: 0, coordinateSpace: .local)
-              .onChanged { paint(at: $0.location) }
-              .onEnded { _ in commitDraft() }
-          )
+        Canvas { ctx, _ in
+          drawing.draw(&ctx, issues: issues)
+          // The preview under the tip, but not while a stroke is painting.
+          if draft == nil, let hoverCell {
+            drawing.drawPreview(&ctx, at: hoverCell, brush: memory.current)
+          }
+        }
+        .frame(width: drawing.size.width, height: drawing.size.height)
+        .modifier(PaintInput(fingerPaints: paintWithFinger, paint: paint(at:), end: commitDraft))
+        .onContinuousHover(coordinateSpace: .local) { phase in
+          switch phase {
+          case .active(let p): hoverCell = drawing.cell(at: p)
+          case .ended: hoverCell = nil
+          }
+        }
+        .modifier(PencilBrushControls(memory: $memory, colors: colors))
       }
+      .scrollDisabled(paintWithFinger)  // a finger can't both paint and scroll
+      .simultaneousGesture(
+        MagnifyGesture()
+          .updating($pinch) { v, state, _ in state = v.magnification }
+          .onEnded { v in zoom = (zoom * v.magnification).clamped(to: Self.zoomRange) }
+      )
       // Only flat charts can have an odd height issue: in the round every row is RS.
       if issues.contains(where: { $0.kind == .oddHeight }) {
         Text("Charts for flat knitting need an even number of repeated rows.")
@@ -40,16 +60,13 @@ struct ChartEditor: View {
           .foregroundColor(.purple)
       }
       // Two tool rows, centered along the bottom: the brush, then the chart's size, its repeat box
-      // and the library, each under a small heading. In one row they're wider than the pane.
+      // and the library, each under a small heading. In one row they're wider than the pane. On a
+      // narrow center (the iPad with both side columns open) the groups stack.
       VStack(spacing: 10) {
-        BrushBar(brush: $brush, colors: colors)
-        HStack(alignment: .bottom, spacing: 28) {
-          ToolGroup("Chart size") {
-            Stepper("Width \(shown.width)", value: widthBinding, in: Chart<ColorStitch>.sides)
-            Stepper("Height \(shown.height)", value: heightBinding, in: Chart<ColorStitch>.sides)
-          }
-          ToolGroup("Repeat box") { RepeatBoxControls(document: document) }
-          ToolGroup("Start from") { LibraryMenu(document: document) }
+        BrushBar(brush: brush, colors: colors)
+        ViewThatFits(in: .horizontal) {
+          HStack(alignment: .bottom, spacing: 28) { toolGroups }
+          VStack(spacing: 10) { toolGroups }
         }
       }
       .frame(maxWidth: .infinity)  // centered in the pane, under the chart
@@ -57,14 +74,46 @@ struct ChartEditor: View {
     .padding()
     // A removed color can't stay the brush: fall back to A.
     .onChange(of: colors.count) {
-      if case .color(let i) = brush, i >= colors.count { brush = .color(0) }
+      if case .color(let i) = memory.current, i >= colors.count { memory.pick(.color(0)) }
     }
+  }
+
+  /// The chart's size (with the iPad's finger switch, an icon whose name shows on a long press), its
+  /// repeat box and the library, each under a small heading.
+  @ViewBuilder private var toolGroups: some View {
+    ToolGroup("Chart size") {
+      #if os(iOS)
+        Toggle("Paint with finger", systemImage: "hand.point.up", isOn: $paintWithFinger)
+          .toggleStyle(.button)
+          .labelStyle(.iconOnly)
+          .help("Paint with finger")
+      #endif
+      Stepper("Width \(shown.width)", value: widthBinding, in: Chart<ColorStitch>.sides)
+        .fixedSize()
+      Stepper("Height \(shown.height)", value: heightBinding, in: Chart<ColorStitch>.sides)
+        .fixedSize()
+    }
+    ToolGroup("Repeat box") { RepeatBoxControls(document: document) }
+    ToolGroup("Start from") { LibraryMenu(document: document) }
   }
 
   private var shown: Chart<ColorStitch> {
     draft ?? document.design.chart
   }
   private var colors: [YarnColor] { document.design.materials.colors }
+  /// 12 to 72 points a cell around the base 24 (a look, not a knitting fact).
+  private static let zoomRange: ClosedRange<CGFloat> = 0.5...3
+  /// The cell's size in points: the base size times the zoom and any pinch in progress, kept in range.
+  private var cellSize: CGFloat {
+    let base = ChartDrawing.baseCell
+    return (base * zoom * pinch).clamped(
+      to: base * Self.zoomRange.lowerBound...base * Self.zoomRange.upperBound
+    )
+  }
+  /// The brush bar's brush: reads the one in hand; a pick remembers the one before.
+  private var brush: Binding<ChartBrush> {
+    Binding(get: { memory.current }, set: { memory.pick($0) })
+  }
   /// The shown chart's issues. Growth comes from the template: only a shawl's rows must add whole repeats.
   private var issues: [ChartIssue] {
     shown.issues(for: construction, growth: document.design.template.growth)
@@ -75,14 +124,15 @@ struct ChartEditor: View {
   }
   /// The shown chart as drawn: geometry for hit-testing, marks for the canvas.
   private var drawing: ChartDrawing {
-    ChartDrawing(chart: shown, colors: colors, construction: construction)
+    ChartDrawing(chart: shown, colors: colors, construction: construction, cellSize: cellSize)
   }
 
   private func paint(at p: CGPoint) {
     if draft == nil { draft = document.design.chart }
 
     // Off the grid lifts the pen: coming back in starts a fresh line, not one across the gap.
-    let painting = ChartDrawing(chart: draft!, colors: colors, construction: construction)
+    let painting = ChartDrawing(
+      chart: draft!, colors: colors, construction: construction, cellSize: cellSize)
     guard let hit = painting.cell(at: p) else {
       lastCell = nil
       return
@@ -92,7 +142,7 @@ struct ChartEditor: View {
 
     for c in cells {
       // Safe: both ends are inside the grid, so every cell on the line between them is too.
-      switch brush {
+      switch memory.current {
       case .stitch(let s):
         // Through place, so a cable fills all its cells and painting over part of a cable turns
         // the whole cable back to knits. Keeps each cell's color.
@@ -103,7 +153,7 @@ struct ChartEditor: View {
       case .color:
         // Cell by cell: a color brush keeps the cell's stitch.
         var cell = draft![c.col, c.row]
-        brush.apply(to: &cell)
+        memory.current.apply(to: &cell)
         try? draft!.set(col: c.col, row: c.row, to: cell)
       }
     }
@@ -217,4 +267,11 @@ fileprivate struct ToolGroup<Content: View>: View {
 #Preview {
   ChartEditor(document: KnitDocument())
     .frame(width: 800, height: 800)
+}
+
+extension Comparable {
+  /// This value, held inside the range.
+  fileprivate func clamped(to r: ClosedRange<Self>) -> Self {
+    min(max(self, r.lowerBound), r.upperBound)
+  }
 }

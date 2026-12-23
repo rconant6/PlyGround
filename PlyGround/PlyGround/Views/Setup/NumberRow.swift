@@ -29,6 +29,9 @@ struct NumberRow: View {
             .frame(maxWidth: 90)
             .focused(focus, equals: field)
             .onSubmit { editor.commit(field, undo: undo) }
+            #if os(iOS)
+              .keyboardType(.decimalPad)  // digits and a decimal point, no letters
+            #endif
           Text(unit).foregroundStyle(.secondary)
         }
       }
