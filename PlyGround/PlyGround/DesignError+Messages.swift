@@ -23,7 +23,7 @@ extension DesignError: @retroactive LocalizedError {
     case .unsupportedVersion(let v):
       "This design was saved by a newer PlyGround (file version \(v))."
     case .invalidRepeat:
-      "The repeat box must sit inside the chart, and in the round it must span every column."
+      "The repeat box doesn't work here: it must lie inside the chart, span every column in the round, and, in a shawl, add whole repeats each time its rows are worked."
     }
   }
 }

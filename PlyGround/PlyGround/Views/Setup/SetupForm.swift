@@ -37,6 +37,7 @@ struct SetupForm: View {
       case .scarf(let s): SizeSection(spec: s, editor: editor, units: units, focus: $focus)
       case .cowl(let c): SizeSection(spec: c, editor: editor, units: units, focus: $focus)
       case .hat(let h): SizeSection(spec: h, editor: editor, units: units, focus: $focus)
+      case .shawl(let s): SizeSection(spec: s, editor: editor, units: units, focus: $focus)
       }
     }
     .formStyle(.grouped)

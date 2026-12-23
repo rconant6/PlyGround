@@ -24,7 +24,14 @@ struct ModelPane: View {
         description: Text(error.errorDescription ?? ""),
       )
     case .success(let plan):
-      if let fabric = derived.fabric {
+      // PieceMesh has no shawl drape yet (it traps on one), so this check must come first.
+      if case .shawl = plan {
+        ContentUnavailableView(
+          "No model for a shawl yet",
+          systemImage: "triangle",
+          description: Text("A shawl drapes over the shoulders; the figure can't wear one yet."),
+        )
+      } else if let fabric = derived.fabric {
         ModelView(fabric: fabric, plan: plan, palette: Palette(colors: colors), figure: figure)
           .overlay(alignment: .bottomLeading) {
             Text("Drag to turn · scroll or pinch to zoom · double-click to reset")

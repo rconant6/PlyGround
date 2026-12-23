@@ -16,6 +16,7 @@ enum PieceMesh {
       case .scarf: scarf(fabric, figure)
       case .cowl: cowl(fabric, figure)
       case .hat: hat(fabric, figure)
+      case .shawl: preconditionFailure("ModelPane never shows a shawl")
     }
   }
 }

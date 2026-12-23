@@ -28,6 +28,9 @@ struct SchematicView: View {
           Canvas { ctx, size in
             drawing.draw(&ctx, in: pen.fit(size, extentCm: drawing.extentCm), pen: pen)
           }
+          // Without a floor the numbers take the height and a shape that's limited by height
+          // (the shawl's triangle) shrinks to a sliver.
+          .frame(minHeight: 180)
         }
         numbers(castOn(plan) + (drawing?.lines(pen: pen) ?? []) + yarnLines())
           .fixedSize()
@@ -44,6 +47,7 @@ struct SchematicView: View {
     case (.scarf(let s), .scarf(let p)): ScarfSchematic(spec: s, plan: p)
     case (.cowl(let s), .cowl(let p)): CowlSchematic(spec: s, plan: p)
     case (.hat(let s), .hat(let p)): HatSchematic(spec: s, plan: p)
+    case (.shawl(let s), .shawl(let p)): ShawlSchematic(spec: s, plan: p)
     default: nil  // a template and a plan of different kinds can't come out of derive(): draw nothing
     }
   }

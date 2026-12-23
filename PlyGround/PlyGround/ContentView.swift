@@ -31,7 +31,9 @@ struct ContentView: View {
           yarn: document.derived.yarn,
           units: units,
         )
-        .frame(minHeight: 220, idealHeight: 300)
+        // Room for the drawing's 180-point floor, the numbers under it (up to ~8 lines with
+        // several colors) and the padding; less and the last lines are cut off.
+        .frame(minHeight: 340, idealHeight: 380)
         PatternView(lines: document.derived.pattern)
           .frame(minHeight: 200)
       }

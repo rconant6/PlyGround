@@ -14,7 +14,7 @@ let m5Steps: [String] = [
   "M5_S3",  // PatternWriter: runs over units
   "M5_R1",  // RepeatBox, Growth, Chart's box and checks, Chart+Layout, DesignError, Design v4
   "M5_R2",  // Fabric, PatternWriter's regions, chartRounds, the scarf, cowl and hat
-  // "M5_T1",  // the triangle shawl (needs R1 and R2)
+  "M5_T1",  // the triangle shawl (needs R1 and R2)
   // "M5_L1",  // StitchLibrary (and uncomment PlyCore's resources line below)
 ]
 

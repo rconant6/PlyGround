@@ -4,7 +4,7 @@
 //
 //  Created by Randy Conant on 12/13/26.
 //
-// Swift has no key paths into an enum's payload; these give the form one per case (\.scarf, \.cowl, \.hat).
+// Swift has no key paths into an enum's payload; these give the form one per case (\.scarf, \.cowl, \.hat, \.shawl).
 // Every size section binds through them, so they're their own file (Type+Purpose).
 import PlyCore
 
@@ -28,5 +28,10 @@ extension Template {
   nonisolated var hat: HatSpec? {
     get { if case .hat(let s) = self { s } else { nil } }
     set { if let newValue, case .hat = self { self = .hat(spec: newValue) } }
+  }
+
+  nonisolated var shawl: ShawlSpec? {
+    get { if case .shawl(let s) = self { s } else { nil } }
+    set { if let newValue, case .shawl = self { self = .shawl(spec: newValue) } }
   }
 }

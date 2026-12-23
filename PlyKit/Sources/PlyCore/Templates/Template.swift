@@ -10,17 +10,20 @@ public enum Template: Hashable, Codable, Sendable {
   case scarf(spec: ScarfSpec)
   case cowl(spec: CowlSpec)
   case hat(spec: HatSpec)
+  case shawl(spec: ShawlSpec)
 
   public enum Kind: String, CaseIterable, Sendable {
     case scarf
     case cowl
     case hat
+    case shawl
 
     public var name: String {
       switch self {
       case .scarf: "Scarf"
       case .cowl: "Cowl"
       case .hat: "Hat"
+      case .shawl: "Shawl"
       }
     }
   }
@@ -30,6 +33,7 @@ public enum Template: Hashable, Codable, Sendable {
     case .scarf: .scarf(spec: .standard)
     case .cowl: .cowl(spec: .standard)
     case .hat: .hat(spec: .standard)
+    case .shawl: .shawl(spec: .standard)
     }
   }
 
@@ -38,6 +42,7 @@ public enum Template: Hashable, Codable, Sendable {
     case .scarf: .scarf
     case .cowl: .cowl
     case .hat: .hat
+    case .shawl: .shawl
     }
   }
 
@@ -46,6 +51,14 @@ public enum Template: Hashable, Codable, Sendable {
     case .scarf(let s): s.construction
     case .cowl(let c): c.construction
     case .hat(let h): h.construction
+    case .shawl(let s): s.construction
+    }
+  }
+
+  public var growth: Growth {
+    switch self {
+    case .scarf, .cowl, .hat: .fixed
+    case .shawl: .growing
     }
   }
 
@@ -54,6 +67,7 @@ public enum Template: Hashable, Codable, Sendable {
     case .scarf(let s): try s.validate()
     case .cowl(let c): try c.validate()
     case .hat(let h): try h.validate()
+    case .shawl(let s): try s.validate()
     }
   }
 
@@ -80,6 +94,13 @@ public enum Template: Hashable, Codable, Sendable {
         materials: materials,
         wrap: Plan.hat,
       )
+    case .shawl(let s):
+      Self.derive(
+        s,
+        chart: chart,
+        materials: materials,
+        wrap: Plan.shawl,
+      )
     }
   }
 
@@ -105,7 +126,7 @@ public enum Template: Hashable, Codable, Sendable {
 
     return Derived(
       plan: planned.map(wrap),
-      issues: chart.issues(for: spec.construction),
+      issues: chart.issues(for: spec.construction, growth: spec.growth),
       pattern: pattern,
       fabric: fabric,
       yarn: yarn,
