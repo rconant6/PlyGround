@@ -24,9 +24,7 @@ import Testing
       case .scarf(let s): s.totalRows
       case .cowl(let c): c.totalRounds
       case .hat(let h): h.totalRounds
-      #if M5_T1
         case .shawl(let s): s.totalRows
-      #endif
       }
     #expect(f.rows.count == rows)
     #expect(!stitches(f.rows.joined()).contains(.noStitch))

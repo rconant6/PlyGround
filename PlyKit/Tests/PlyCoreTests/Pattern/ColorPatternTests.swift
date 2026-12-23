@@ -84,14 +84,10 @@ import Testing
   }
 
   @Test func runsMergeOnlyTheSameColor() {
-    #if M5_S3
       // M5: runs are built from units, each carrying its first cell's color.
       let cells = [0, 0, 1].enumerated().map {
         StitchUnit(cols: $0.offset..<$0.offset + 1, stitch: .knit, color: $0.element, broken: false)
       }
-    #else
-      let cells = [ColorStitch(.knit), ColorStitch(.knit), ColorStitch(.knit, color: 1)]
-    #endif
     #expect(
       PatternWriter.runs(of: cells, on: .rs, colored: true).map(\.text) == ["k2 A", "k1 B"]
     )

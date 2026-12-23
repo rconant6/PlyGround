@@ -44,11 +44,7 @@ import Testing
     #expect(p.castOn == 108)
     #expect(p.repeatsAround == 54)
     #expect(p.borderRounds == 6)
-    #if M5_R2
       #expect(p.bodyRounds == 48)  // M5: 24 passes of the 2-round box
-    #else
-      #expect(p.chartHeight == 2)
-    #endif
     #expect(p.repeatsUp == 24)
     #expect(p.totalRounds == 60)
     #expect(close(p.circumferenceCm, 60))

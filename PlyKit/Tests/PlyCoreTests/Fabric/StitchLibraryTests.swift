@@ -1,5 +1,4 @@
 // Step L1's tests (M5): the bundled stitch library. Every entry is to confirm with the knitter.
-#if M5_L1
 import Testing
 
 @testable import PlyCore
@@ -68,4 +67,3 @@ import Testing
     #expect(try d.plan.get().castOn == 9)
   }
 }
-#endif

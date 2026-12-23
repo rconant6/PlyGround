@@ -1,5 +1,4 @@
 // Step R1's tests (M5): the repeat box on the chart, its layout, its checks, and file v4.
-#if M5_R1
 import Foundation
 import Testing
 
@@ -270,4 +269,3 @@ import Testing
     #expect(c.issues(for: .round) == [ChartIssue(row: 0, kind: .brokenCable(cols: [0, 1, 2, 3]), delta: 4)])
   }
 }
-#endif

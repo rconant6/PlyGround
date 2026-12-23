@@ -28,11 +28,7 @@ import Testing
     // 28 rows/10 cm × 150 = 420; borders 6 + 6; (420 − 12) ÷ 4 = 102 repeats.
     let p = try testSpec().plan(body: body4x4, materials: testMaterials())
     #expect(p.borderRows == 6)
-    #if M5_R2
       #expect(p.bodyRows == 408)  // M5: the body's rows, 102 passes of the 4-row box
-    #else
-      #expect(p.chartHeight == 4)
-    #endif
     #expect(p.repeatsUp == 102)
     #expect(p.totalRows == 420)
   }
@@ -47,16 +43,10 @@ import Testing
     let p = try testSpec().plan(body: body4x4, materials: testMaterials())
     #expect(p.row(at: 0) == .border)
     #expect(p.row(at: 5) == .border)
-    #if M5_R2
       // M5: body rows count from the first body row; the chart's layout maps them to chart rows.
       #expect(p.row(at: 6) == .body(bodyRow: 0))
       #expect(p.row(at: 9) == .body(bodyRow: 3))
       #expect(p.row(at: 413) == .body(bodyRow: 407))
-    #else
-      #expect(p.row(at: 6) == .body(chartRow: 0))
-      #expect(p.row(at: 9) == .body(chartRow: 3))
-      #expect(p.row(at: 413) == .body(chartRow: 3))
-    #endif
     #expect(p.row(at: 414) == .border)
     #expect(p.row(at: 419) == .border)
   }
@@ -76,11 +66,7 @@ import Testing
     let p = try spec.plan(body: body4x4, materials: testMaterials())
     #expect(p.borderRows == 0)
     #expect(p.castOn == 40)  // 38 ÷ 4 = 9.5 rounds to 10 repeats, no edges
-    #if M5_R2
       #expect(p.row(at: 0) == .body(bodyRow: 0))
-    #else
-      #expect(p.row(at: 0) == .body(chartRow: 0))
-    #endif
   }
 
   @Test func oddChartHeightStillPlans() throws {

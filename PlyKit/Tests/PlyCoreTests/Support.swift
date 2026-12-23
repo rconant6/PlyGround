@@ -45,23 +45,16 @@ func mainRows(_ rows: [[Stitch]]) -> [[ColorStitch]] { rows.map(Fabric.inMain) }
 /// The chart each template's standard plans with: the seed, except the shawl (M5), whose chart has to
 /// grow, so it takes the library's wedge. The every-template loops use this.
 func sampleChart(for kind: Template.Kind) -> StitchChart {
-  #if M5_T1
     if kind == .shawl { return shawlWedge }
-  #endif
   return .seed
 }
 
 /// The templates whose repeat is fixed: every one but the shawl (M5), which needs a growing chart
 /// and has no model yet. Loops that size an arbitrary chart, or drape the piece, use this.
 var fixedKinds: [Template.Kind] {
-  #if M5_T1
     Template.Kind.allCases.filter { $0 != .shawl }
-  #else
-    Template.Kind.allCases
-  #endif
 }
 
-#if M5_T1
   /// One half of a top-down triangle shawl in stockinette (the library's wedge, to confirm): row 0
   /// "yo k k yo" adds a stitch at each end of the half, row 1 knits back. The box is the middle two
   /// columns, so each pass of the two rows adds one 2-stitch repeat.
@@ -70,4 +63,3 @@ var fixedKinds: [Template.Kind] {
     cells: [.yo, .knit, .knit, .yo] + times(4, [.knit]),
     box: RepeatBox(cols: 1..<3, rows: 0..<2),
   )
-#endif

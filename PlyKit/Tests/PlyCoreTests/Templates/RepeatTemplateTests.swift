@@ -1,7 +1,6 @@
 // Step R2's tests (M5): the scarf, cowl and hat follow the chart's repeat box.
 // A plain chart (the whole chart as its box) must size, knit and write as before: the existing
 // Scarf, Cowl, Hat, PatternWriter and TemplateFabric suites guard that, with chartHeight renamed.
-#if M5_R2
 import Testing
 
 @testable import PlyCore
@@ -183,4 +182,3 @@ import Testing
     }
   }
 }
-#endif

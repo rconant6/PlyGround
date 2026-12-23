@@ -1,7 +1,6 @@
 // Step T1's tests (M5): the top-down triangle shawl. The worked example is the stage page's
 // (ShawlSpec.plan): the wedge, worsted (18 sts and 24 rows per 10 cm), 60 cm deep, 2 edge stitches.
 // The geometry (a right triangle per row, a wingspan of twice the spine) is to confirm.
-#if M5_T1
 import Testing
 
 @testable import PlyCore
@@ -146,4 +145,3 @@ import Testing
     #expect(try Design(fileData: d.fileData()) == d)
   }
 }
-#endif

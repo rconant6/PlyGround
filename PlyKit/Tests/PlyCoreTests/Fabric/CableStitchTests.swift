@@ -1,6 +1,5 @@
 // Step S1's tests (M5): the new stitches, cell by cell.
 // Abbreviations and symbols are the stage page's (CYC-style), all to confirm with the knitter.
-#if M5_S1
 import Testing
 
 @testable import PlyCore
@@ -69,4 +68,3 @@ import Testing
     #expect(bare == .ktbl)
   }
 }
-#endif

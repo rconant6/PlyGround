@@ -1,5 +1,4 @@
 // Step S2's tests (M5): a row read as the stitches the knitter works, cables as runs of cells.
-#if M5_S2
 import Testing
 
 @testable import PlyCore
@@ -149,4 +148,3 @@ import Testing
     #expect(kinds.contains { if case .longFloat = $0 { true } else { false } })
   }
 }
-#endif

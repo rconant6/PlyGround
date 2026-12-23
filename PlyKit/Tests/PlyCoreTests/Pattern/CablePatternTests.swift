@@ -1,5 +1,4 @@
 // Step S3's tests (M5): rows with cables, written one cable at a time.
-#if M5_S3
 import Testing
 
 @testable import PlyCore
@@ -68,4 +67,3 @@ import Testing
     #expect(PatternWriter.runs(of: units, on: .rs, colored: false).map(\.text) == ["k2", "C4B", "k1"])
   }
 }
-#endif

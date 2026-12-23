@@ -96,11 +96,7 @@ import Testing
   @Test func fileIsTheCurrentVersion() throws {
     let object = try JSONSerialization.jsonObject(with: Design().fileData()) as? [String: Any]
     #expect(object?["version"] as? Int == Design.fileVersion)
-    #if M5_R1
       #expect(Design.fileVersion == 4)
-    #else
-      #expect(Design.fileVersion == 3)
-    #endif
   }
 
   @Test func templateSavesAsItsCaseAndLabel() throws {
