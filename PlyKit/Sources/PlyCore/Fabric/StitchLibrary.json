@@ -1,0 +1,111 @@
+[
+  {
+    "name": "1×1 rib",
+    "notes": "Stretchy edging; brims and cuffs.",
+    "growth": "fixed",
+    "chart": {
+      "width": 2, "height": 2,
+      "cells": [
+        "knit", "purl",
+        "knit", "purl"
+      ]
+    }
+  },
+  {
+    "name": "2×2 rib",
+    "notes": "The classic hat brim.",
+    "growth": "fixed",
+    "chart": {
+      "width": 4, "height": 2,
+      "cells": [
+        "knit", "knit", "purl", "purl",
+        "knit", "knit", "purl", "purl"
+      ]
+    }
+  },
+  {
+    "name": "Seed stitch",
+    "notes": "Bumpy and flat; doesn't curl.",
+    "growth": "fixed",
+    "chart": {
+      "width": 2, "height": 2,
+      "cells": [
+        "knit", "purl",
+        "purl", "knit"
+      ]
+    }
+  },
+  {
+    "name": "Moss stitch",
+    "notes": "Seed stitch stretched to two rows (the US name; UK moss is seed).",
+    "growth": "fixed",
+    "chart": {
+      "width": 2, "height": 4,
+      "cells": [
+        "knit", "purl",
+        "knit", "purl",
+        "purl", "knit",
+        "purl", "knit"
+      ]
+    }
+  },
+  {
+    "name": "Basketweave",
+    "notes": "Blocks of stockinette and reverse stockinette.",
+    "growth": "fixed",
+    "chart": {
+      "width": 8, "height": 8,
+      "cells": [
+        "knit", "knit", "knit", "knit", "purl", "purl", "purl", "purl",
+        "knit", "knit", "knit", "knit", "purl", "purl", "purl", "purl",
+        "knit", "knit", "knit", "knit", "purl", "purl", "purl", "purl",
+        "knit", "knit", "knit", "knit", "purl", "purl", "purl", "purl",
+        "purl", "purl", "purl", "purl", "knit", "knit", "knit", "knit",
+        "purl", "purl", "purl", "purl", "knit", "knit", "knit", "knit",
+        "purl", "purl", "purl", "purl", "knit", "knit", "knit", "knit",
+        "purl", "purl", "purl", "purl", "knit", "knit", "knit", "knit"
+      ]
+    }
+  },
+  {
+    "name": "Cable rib (C4F)",
+    "notes": "A 4-stitch cable every 4 rows, crossed on row 3 (an RS row, so it works flat too). The cabled cowl.",
+    "growth": "fixed",
+    "chart": {
+      "width": 8, "height": 4,
+      "cells": [
+        "purl", "purl", "knit", "knit", "knit", "knit", "purl", "purl",
+        "purl", "purl", "knit", "knit", "knit", "knit", "purl", "purl",
+        "purl", "purl", "c4f", "c4f", "c4f", "c4f", "purl", "purl",
+        "purl", "purl", "knit", "knit", "knit", "knit", "purl", "purl"
+      ]
+    }
+  },
+  {
+    "name": "Eyelets",
+    "notes": "A simple lace: an eyelet every 4 stitches and 4 rows.",
+    "growth": "fixed",
+    "chart": {
+      "width": 4, "height": 4,
+      "cells": [
+        "knit", "knit", "knit", "knit",
+        "knit", "knit", "knit", "knit",
+        "knit", "k2tog", "yo", "knit",
+        "knit", "knit", "knit", "knit"
+      ]
+    }
+  },
+  {
+    "name": "Triangle shawl wedge",
+    "notes": "One half of a top-down triangle shawl in stockinette: a yarn-over at each end of every RS row.",
+    "growth": "growing",
+    "chart": {
+      "width": 4, "height": 2,
+      "cells": [
+        "yo", "knit", "knit", "yo",
+        "knit", "knit", "knit", "knit"
+      ],
+      "box": { "cols": [1, 3], "rows": [0, 2] }
+    }
+  }
+]

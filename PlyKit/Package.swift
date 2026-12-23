@@ -15,7 +15,7 @@ let m5Steps: [String] = [
   "M5_R1",  // RepeatBox, Growth, Chart's box and checks, Chart+Layout, DesignError, Design v4
   "M5_R2",  // Fabric, PatternWriter's regions, chartRounds, the scarf, cowl and hat
   "M5_T1",  // the triangle shawl (needs R1 and R2)
-  // "M5_L1",  // StitchLibrary (and uncomment PlyCore's resources line below)
+  "M5_L1",  // StitchLibrary and its bundled JSON (its tests need T1: they use the shawl)
 ]
 
 let package = Package(
@@ -29,9 +29,8 @@ let package = Package(
   targets: [
     .target(
       name: "PlyCore",
-      // L1: the stitch library's charts, bundled as data. Uncomment with M5_L1, once the file exists:
-      // a resource that's missing fails the build.
-      // resources: [.process("Fabric/StitchLibrary.json")],
+      // L1: the stitch library's charts, bundled as data. Bundle.module finds them at runtime.
+      resources: [.process("Fabric/StitchLibrary.json")],
     ),
     .testTarget(
       name: "PlyCoreTests",
