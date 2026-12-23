@@ -21,6 +21,15 @@ public struct KnitGuide: Hashable, Sendable {
     rows.indices.contains(number - 1) ? rows[number - 1] : nil
   }
 
+  /// The lines the knitter is reading at `row` (the row to knit next), as indices into the lines: the
+  /// row's line and, on a later pass, the repeat line. At row 1, the notes before it too (the cast-on);
+  /// past the last row, the notes after it (the bind-off).
+  public func lines(atRow row: Int) -> [Int] {
+    guard let r = self.row(row) else { return row > count ? tail : lead }
+    let own = [r.line] + (r.repeatLine.map { [$0] } ?? [])
+    return row == 1 ? lead + own : own
+  }
+
   public init(lines: [PatternLine], fabric: Fabric, construction: Construction) {
     let counted = lines.indices.filter { lines[$0].rows != nil }
     guard let first = counted.first, let last = counted.last else {

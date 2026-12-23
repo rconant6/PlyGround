@@ -83,6 +83,16 @@ import Testing
     #expect(guide.row(guide.count)?.number == guide.count)
   }
 
+  @Test func theLinesBeingRead() throws {
+    let d = Self.derived(.scarf)
+    let guide = try #require(d.guide)
+    #expect(guide.lines(atRow: 1) == guide.lead + [guide.row(1)!.line])  // cast on, then row 1
+    #expect(guide.lines(atRow: 2) == [guide.row(2)!.line])
+    let later = try #require(guide.rows.first { $0.repeatLine != nil })
+    #expect(guide.lines(atRow: later.number) == [later.line, later.repeatLine!])
+    #expect(guide.lines(atRow: guide.count + 1) == guide.tail)  // bind off
+  }
+
   @Test func aFailingPlanHasNoGuide() {
     let d = Template.standard(.shawl).derive(chart: StitchChart.seed, materials: worsted)
     #expect(d.guide == nil)
