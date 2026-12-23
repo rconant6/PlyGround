@@ -28,7 +28,6 @@
           "target": "PlyGround",
           "exclusions": [
             "Info.plist",
-            "PlyGround.entitlements",
           ],
         },
       ],
