@@ -25,7 +25,7 @@ struct BrushBar: View {
           // The swatch looks exactly like a chart cell.
           ZStack {
             Rectangle().fill(s.swatchFill)
-            Text(s.symbol).foregroundStyle(.black)
+            Text(s.swatchText).font(s.swatchFont).foregroundStyle(.black)
           }
         }
       }
@@ -90,6 +90,16 @@ extension Stitch {
   /// A stitch swatch is white, like an empty cell; no stitch is grey, as in the chart.
   fileprivate var swatchFill: Color {
     self == .noStitch ? Color.gray.opacity(0.45) : Color.white
+  }
+
+  /// What the swatch shows: the chart symbol. A cable has no one-cell symbol (the chart draws its
+  /// crossing over every cell), so its tile shows the abbreviation ("C4F") in small type instead.
+  fileprivate var swatchText: String {
+    span > 1 ? abbreviation(on: .rs) : symbol
+  }
+  /// Small enough that "C4F" fits the 22-point swatch; nil keeps the symbol's usual size.
+  fileprivate var swatchFont: Font? {
+    span > 1 ? .system(size: 7, weight: .bold) : nil
   }
 
   /// The tile's short name: the stitch's right-side abbreviation, as a chart key lists it

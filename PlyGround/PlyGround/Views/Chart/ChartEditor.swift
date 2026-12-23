@@ -8,6 +8,9 @@ struct ChartEditor: View {
   @State private var brush: ChartBrush = .stitch(.purl)
   @State private var draft: Chart<ColorStitch>?  // chart where the drag is painting or nil
   @State private var lastCell: Cell?  // where the drag was last frame to fill gap to next
+  // The cells the drag's last cable covers (a row and its columns), so dragging across them doesn't
+  // stamp a new cable on every cell, each one clearing the one before.
+  @State private var lastPlaced: (row: Int, cols: Range<Int>)?
 
   // Layout in points. Left to right: badges | WS row number | grid | RS row numbers
   private static let cell: CGFloat = 24  // big enough for a symbol and a 2 digit number
@@ -19,7 +22,7 @@ struct ChartEditor: View {
   var body: some View {
     VStack(alignment: .leading) {
       ScrollView([.horizontal, .vertical]) {
-        Canvas { ctx, _ in draw(&ctx, chart: shown, issues: shown.issues(for: construction)) }
+        Canvas { ctx, _ in draw(&ctx, chart: shown, issues: issues) }
           .frame(width: canvasSize(shown).width, height: canvasSize(shown).height)
           .gesture(
             DragGesture(minimumDistance: 0, coordinateSpace: .local)
@@ -28,23 +31,35 @@ struct ChartEditor: View {
           )
       }
       // Only flat charts can have an odd height issue: in the round every row is RS.
-      if shown.issues(for: construction).contains(where: { $0.kind == .oddHeight }) {
-        Text("Charts for flat knitting need an even number of rows.")
+      if issues.contains(where: { $0.kind == .oddHeight }) {
+        Text("Charts for flat knitting need an even number of repeated rows.")
           .font(.caption)
           .foregroundColor(.red)
       }
-      if let floats = floatCaption(shown.issues(for: construction)) {
+      ForEach(cableAndGrowthCaptions(issues), id: \.self) { caption in
+        Text(caption)
+          .font(.caption)
+          .foregroundColor(.red)
+      }
+      if let floats = floatCaption(issues) {
         Text(floats)
           .font(.caption)
           .foregroundColor(.purple)
       }
-      // One tool bar along the bottom: the brush on the left, the chart's size on the right.
-      HStack {
+      // Two tool rows, centered along the bottom: the brush, then the chart's size, its repeat box
+      // and the library, each under a small heading. In one row they're wider than the pane.
+      VStack(spacing: 10) {
         BrushBar(brush: $brush, colors: colors)
-        Spacer()
-        Stepper("Width \(shown.width)", value: widthBinding, in: Chart<ColorStitch>.sides)
-        Stepper("Height \(shown.height)", value: heightBinding, in: Chart<ColorStitch>.sides)
+        HStack(alignment: .bottom, spacing: 28) {
+          ToolGroup("Chart size") {
+            Stepper("Width \(shown.width)", value: widthBinding, in: Chart<ColorStitch>.sides)
+            Stepper("Height \(shown.height)", value: heightBinding, in: Chart<ColorStitch>.sides)
+          }
+          ToolGroup("Repeat box") { RepeatBoxControls(document: document) }
+          ToolGroup("Start from") { LibraryMenu(document: document) }
+        }
       }
+      .frame(maxWidth: .infinity)  // centered in the pane, under the chart
     }
     .padding()
     // A removed color can't stay the brush: fall back to A.
@@ -57,6 +72,10 @@ struct ChartEditor: View {
     draft ?? document.design.chart
   }
   private var colors: [YarnColor] { document.design.materials.colors }
+  /// The shown chart's issues. Growth comes from the template: only a shawl's rows must add whole repeats.
+  private var issues: [ChartIssue] {
+    shown.issues(for: construction, growth: document.design.template.growth)
+  }
   /// Flat or round, from the template: decides which issues apply and where row numbers go.
   private var construction: Construction {
     document.design.template.construction
@@ -106,10 +125,20 @@ struct ChartEditor: View {
 
     for c in cells {
       // Safe: both ends are inside the grid, so every cell on the line between them is too.
-      // A stitch brush keeps the cell's color; a color brush keeps its stitch.
-      var cell = draft![c.col, c.row]
-      brush.apply(to: &cell)
-      try? draft!.set(col: c.col, row: c.row, to: cell)
+      switch brush {
+      case .stitch(let s):
+        // Through place, so a cable fills all its cells and painting over part of a cable turns
+        // the whole cable back to knits. Keeps each cell's color.
+        if let last = lastPlaced, last.row == c.row, last.cols.contains(c.col) { continue }
+        // A cable that doesn't fit at the right edge throws .outOfRange: skipped.
+        guard (try? draft!.place(s, col: c.col, row: c.row)) != nil else { continue }
+        lastPlaced = (c.row, c.col..<(c.col + s.span))
+      case .color:
+        // Cell by cell: a color brush keeps the cell's stitch.
+        var cell = draft![c.col, c.row]
+        brush.apply(to: &cell)
+        try? draft!.set(col: c.col, row: c.row, to: cell)
+      }
     }
 
     lastCell = hit
@@ -135,6 +164,7 @@ struct ChartEditor: View {
     defer {
       draft = nil
       lastCell = nil
+      lastPlaced = nil
     }
     guard let painted = draft else { return }
     try? document.edit("Paint", undo: undo) { design in
@@ -176,10 +206,12 @@ struct ChartEditor: View {
   }
   private func draw(_ ctx: inout GraphicsContext, chart: Chart<ColorStitch>, issues: [ChartIssue]) {
     drawCells(&ctx, chart: chart)
+    drawCables(&ctx, chart: chart)
     drawIssues(&ctx, chart: chart, issues: issues)
     drawFloats(&ctx, chart: chart, issues: issues)
     drawGrid(&ctx, chart: chart)
     drawNumber(&ctx, chart: chart)
+    drawBox(&ctx, chart: chart)
   }
   /// The fill for a cell: its yarn, or grey for no-stitch. A color outside the palette shows as A.
   private func fill(_ cell: ColorStitch) -> Color {
@@ -218,6 +250,53 @@ struct ChartEditor: View {
         }
       }
     }
+  }
+  /// Each whole cable as a crossing over all its cells: two diagonal strokes, the one in front drawn
+  /// whole and the one behind broken around the middle. A front cross (C4F) has the stroke from the
+  /// bottom-right to the top-left in front; a back cross the mirror (CYC convention, to confirm).
+  /// Broken cables get no crossing: their red issue marks them.
+  private func drawCables(_ ctx: inout GraphicsContext, chart: Chart<ColorStitch>) {
+    let gap: CGFloat = 6  // pt around the middle where the stroke behind passes under
+
+    for r in 0..<chart.height {
+      for unit in chart.units(inRow: r) where unit.stitch.span > 1 && !unit.broken {
+        let first = cellRect(Cell(col: unit.cols.lowerBound, row: r), in: chart)
+        let rect = first.union(cellRect(Cell(col: unit.cols.upperBound - 1, row: r), in: chart))
+          .insetBy(dx: 3, dy: 3)
+        // Ink that reads on the cable's yarn, as the symbols use.
+        let ink: Color = yarn(chart[unit.cols.lowerBound, r]).ink == .white ? .white : .black
+
+        let rising = (CGPoint(x: rect.minX, y: rect.maxY), CGPoint(x: rect.maxX, y: rect.minY))
+        let falling = (CGPoint(x: rect.maxX, y: rect.maxY), CGPoint(x: rect.minX, y: rect.minY))
+        let (front, back) = unit.stitch.cross == .front ? (falling, rising) : (rising, falling)
+
+        var whole = Path()
+        whole.move(to: front.0)
+        whole.addLine(to: front.1)
+        ctx.stroke(whole, with: .color(ink), lineWidth: 2)
+
+        // The stroke behind: from each end to `gap / 2` short of the middle.
+        let length = hypot(back.1.x - back.0.x, back.1.y - back.0.y)
+        let cut = (gap / 2) / max(length, 1)
+        var broken = Path()
+        broken.move(to: back.0)
+        broken.addLine(to: lerp(back.0, back.1, 0.5 - cut))
+        broken.move(to: lerp(back.0, back.1, 0.5 + cut))
+        broken.addLine(to: back.1)
+        ctx.stroke(broken, with: .color(ink), lineWidth: 2)
+      }
+    }
+  }
+  private func lerp(_ a: CGPoint, _ b: CGPoint, _ t: CGFloat) -> CGPoint {
+    CGPoint(x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t)
+  }
+  /// The repeat box, outlined in red. Not drawn when it's the whole chart, so a plain chart looks as before.
+  private func drawBox(_ ctx: inout GraphicsContext, chart: Chart<ColorStitch>) {
+    let box = chart.box
+    guard box != .whole(width: chart.width, height: chart.height) else { return }
+    let topLeft = cellRect(Cell(col: box.cols.lowerBound, row: box.rows.upperBound - 1), in: chart)
+    let bottomRight = cellRect(Cell(col: box.cols.upperBound - 1, row: box.rows.lowerBound), in: chart)
+    ctx.stroke(Path(topLeft.union(bottomRight)), with: .color(.red), lineWidth: 2.5)
   }
   /// A fixed dark grey whatever the yarn, not .primary: on dark yarn the lines are faint but still read.
   private func drawGrid(_ ctx: inout GraphicsContext, chart: Chart<ColorStitch>) {
@@ -300,6 +379,22 @@ struct ChartEditor: View {
       }
     }
   }
+  /// One caption per kind of cable or growth problem in the chart, in a fixed order.
+  private func cableAndGrowthCaptions(_ issues: [ChartIssue]) -> [String] {
+    var captions: [String] = []
+    if issues.contains(where: { if case .brokenCable = $0.kind { true } else { false } }) {
+      captions.append("A cable needs all its cells: this run doesn't make whole cables.")
+    }
+    if issues.contains(where: { if case .cableOnWS = $0.kind { true } else { false } }) {
+      captions.append("Cables are usually crossed on RS rows.")
+    }
+    if let growth = issues.first(where: { $0.kind == .growthNotWhole }) {
+      captions.append(
+        "These rows add \(growth.delta) stitches; the repeat is \(shown.repeatStitches). A shawl's rows must add whole repeats."
+      )
+    }
+    return captions
+  }
   /// "Long floats (over 5 sts) in rows 3, 7: catch them or change the chart." nil when there are none.
   private func floatCaption(_ issues: [ChartIssue]) -> String? {
     let rows = Set(
@@ -319,6 +414,26 @@ struct ChartEditor: View {
     var col: Int
     var row: Int
   }  // chart coords: row 0 bottom, col 0 left
+}
+
+/// A small heading over one group of the chart's controls ("Chart size"). Serves only ChartEditor.
+fileprivate struct ToolGroup<Content: View>: View {
+  let title: String
+  @ViewBuilder let content: Content
+
+  init(_ title: String, @ViewBuilder content: () -> Content) {
+    self.title = title
+    self.content = content()
+  }
+
+  var body: some View {
+    VStack(alignment: .leading, spacing: 4) {
+      Text(title)
+        .font(.caption)
+        .foregroundStyle(.secondary)
+      HStack(spacing: 12) { content }
+    }
+  }
 }
 
 #Preview {
