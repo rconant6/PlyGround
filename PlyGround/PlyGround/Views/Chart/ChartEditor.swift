@@ -12,18 +12,11 @@ struct ChartEditor: View {
   // stamp a new cable on every cell, each one clearing the one before.
   @State private var lastPlaced: (row: Int, cols: Range<Int>)?
 
-  // Layout in points. Left to right: badges | WS row number | grid | RS row numbers
-  private static let cell: CGFloat = 24  // big enough for a symbol and a 2 digit number
-  private static let badge: CGFloat = 30  // issue badtes ("+1", "-2"),  left of all
-  private static let numbers: CGFloat = 24  // one row-number collumn on each side
-  private static let footer: CGFloat = 18  // column numbers under the grid
-  private static let tenth = 10  // heavier line every 10 cells
-
   var body: some View {
     VStack(alignment: .leading) {
       ScrollView([.horizontal, .vertical]) {
-        Canvas { ctx, _ in draw(&ctx, chart: shown, issues: issues) }
-          .frame(width: canvasSize(shown).width, height: canvasSize(shown).height)
+        Canvas { ctx, _ in drawing.draw(&ctx, issues: issues) }
+          .frame(width: drawing.size.width, height: drawing.size.height)
           .gesture(
             DragGesture(minimumDistance: 0, coordinateSpace: .local)
               .onChanged { paint(at: $0.location) }
@@ -80,43 +73,17 @@ struct ChartEditor: View {
   private var construction: Construction {
     document.design.template.construction
   }
-  private var gridOrigin: CGPoint {
-    return CGPoint(x: Self.badge + Self.numbers, y: 0)
-  }
-  private func gridEnd(_ chart: Chart<ColorStitch>) -> CGFloat {
-    gridOrigin.x + CGFloat(chart.width) * Self.cell
-  }
-  private func canvasSize(_ chart: Chart<ColorStitch>) -> CGSize {
-    CGSize(
-      width: Self.badge + Self.numbers + CGFloat(chart.width) * Self.cell + Self.numbers,
-      height: CGFloat(chart.height) * Self.cell + Self.footer,
-    )
-  }
-  private func cellAt(_ p: CGPoint, in chart: Chart<ColorStitch>) -> Cell? {
-    let col: Int = Int(floor((p.x - gridOrigin.x) / Self.cell))
-    let fromTop: Int = Int(floor(p.y / Self.cell))
-    let row: Int = chart.height - 1 - fromTop
-
-    if (0..<chart.width).contains(col) && (0..<chart.height).contains(row) {
-      return Cell(col: col, row: row)
-    }
-
-    return nil
-  }
-  private func cellRect(_ cell: Cell, in chart: Chart<ColorStitch>) -> CGRect {
-    CGRect(
-      x: gridOrigin.x + CGFloat(cell.col) * Self.cell,
-      y: (CGFloat(chart.height) - 1.0 - CGFloat(cell.row)) * Self.cell,
-      width: Self.cell,
-      height: Self.cell,
-    )
+  /// The shown chart as drawn: geometry for hit-testing, marks for the canvas.
+  private var drawing: ChartDrawing {
+    ChartDrawing(chart: shown, colors: colors, construction: construction)
   }
 
   private func paint(at p: CGPoint) {
     if draft == nil { draft = document.design.chart }
 
     // Off the grid lifts the pen: coming back in starts a fresh line, not one across the gap.
-    guard let hit = cellAt(p, in: draft!) else {
+    let painting = ChartDrawing(chart: draft!, colors: colors, construction: construction)
+    guard let hit = painting.cell(at: p) else {
       lastCell = nil
       return
     }
@@ -193,192 +160,6 @@ struct ChartEditor: View {
     )
   }
 
-  // x: 0 ──── 30 ──── 54 ─────────────────────── gridEnd ──── gridEnd+24
-  //    │ badge │ WS #s │          grid            │   RS #s   │
-  // y: 0 ┬
-  //      │  (chart.height · cell)
-  // gridBottom ┴────────────── column numbers (footer, 18) ─────────
-  // gridEnd = gridOrigin.x + width·cell and gridBottom = height·cell
-  private func label(_ s: String) -> Text {
-    Text(verbatim: s)
-      .font(.caption2.monospaced())
-      .foregroundStyle(.secondary)
-  }
-  private func draw(_ ctx: inout GraphicsContext, chart: Chart<ColorStitch>, issues: [ChartIssue]) {
-    drawCells(&ctx, chart: chart)
-    drawCables(&ctx, chart: chart)
-    drawIssues(&ctx, chart: chart, issues: issues)
-    drawFloats(&ctx, chart: chart, issues: issues)
-    drawGrid(&ctx, chart: chart)
-    drawNumber(&ctx, chart: chart)
-    drawBox(&ctx, chart: chart)
-  }
-  /// The fill for a cell: its yarn, or grey for no-stitch. A color outside the palette shows as A.
-  private func fill(_ cell: ColorStitch) -> Color {
-    cell.stitch == .noStitch ? .gray.opacity(0.45) : yarn(cell).color
-  }
-  private func yarn(_ cell: ColorStitch) -> YarnColor {
-    colors[colors.indices.contains(cell.color) ? cell.color : 0]
-  }
-
-  /// Fill every cell in its yarn, then its symbol centred in ink that reads on that yarn.
-  /// Knit and no-stitch have an empty symbol: fill only.
-  private func drawCells(_ ctx: inout GraphicsContext, chart: Chart<ColorStitch>) {
-    // Lay out each symbol once per ink; drawing a resolved text per cell is cheap, laying it out isn't.
-    func symbols(in ink: Color) -> [Stitch: GraphicsContext.ResolvedText] {
-      var out: [Stitch: GraphicsContext.ResolvedText] = [:]
-      for stitch in Stitch.allCases where !stitch.symbol.isEmpty {
-        out[stitch] = ctx.resolve(
-          Text(verbatim: stitch.symbol)
-            .font(.system(size: Self.cell * 0.6))
-            .foregroundStyle(ink)
-        )
-      }
-      return out
-    }
-    let black = symbols(in: .black)
-    let white = symbols(in: .white)
-
-    for row in 0..<chart.height {
-      for col in 0..<chart.width {
-        let cell = chart[col, row]
-        let rect = cellRect(Cell(col: col, row: row), in: chart)
-        ctx.fill(Path(rect), with: .color(fill(cell)))
-        let inked = yarn(cell).ink == .white ? white : black
-        if let symbol = inked[cell.stitch] {
-          ctx.draw(symbol, at: CGPoint(x: rect.midX, y: rect.midY), anchor: .center)
-        }
-      }
-    }
-  }
-  /// Each whole cable as a crossing over all its cells: two diagonal strokes, the one in front drawn
-  /// whole and the one behind broken around the middle. A front cross (C4F) has the stroke from the
-  /// bottom-right to the top-left in front; a back cross the mirror (CYC convention, to confirm).
-  /// Broken cables get no crossing: their red issue marks them.
-  private func drawCables(_ ctx: inout GraphicsContext, chart: Chart<ColorStitch>) {
-    let gap: CGFloat = 6  // pt around the middle where the stroke behind passes under
-
-    for r in 0..<chart.height {
-      for unit in chart.units(inRow: r) where unit.stitch.span > 1 && !unit.broken {
-        let first = cellRect(Cell(col: unit.cols.lowerBound, row: r), in: chart)
-        let rect = first.union(cellRect(Cell(col: unit.cols.upperBound - 1, row: r), in: chart))
-          .insetBy(dx: 3, dy: 3)
-        // Ink that reads on the cable's yarn, as the symbols use.
-        let ink: Color = yarn(chart[unit.cols.lowerBound, r]).ink == .white ? .white : .black
-
-        let rising = (CGPoint(x: rect.minX, y: rect.maxY), CGPoint(x: rect.maxX, y: rect.minY))
-        let falling = (CGPoint(x: rect.maxX, y: rect.maxY), CGPoint(x: rect.minX, y: rect.minY))
-        let (front, back) = unit.stitch.cross == .front ? (falling, rising) : (rising, falling)
-
-        var whole = Path()
-        whole.move(to: front.0)
-        whole.addLine(to: front.1)
-        ctx.stroke(whole, with: .color(ink), lineWidth: 2)
-
-        // The stroke behind: from each end to `gap / 2` short of the middle.
-        let length = hypot(back.1.x - back.0.x, back.1.y - back.0.y)
-        let cut = (gap / 2) / max(length, 1)
-        var broken = Path()
-        broken.move(to: back.0)
-        broken.addLine(to: lerp(back.0, back.1, 0.5 - cut))
-        broken.move(to: lerp(back.0, back.1, 0.5 + cut))
-        broken.addLine(to: back.1)
-        ctx.stroke(broken, with: .color(ink), lineWidth: 2)
-      }
-    }
-  }
-  private func lerp(_ a: CGPoint, _ b: CGPoint, _ t: CGFloat) -> CGPoint {
-    CGPoint(x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t)
-  }
-  /// The repeat box, outlined in red. Not drawn when it's the whole chart, so a plain chart looks as before.
-  private func drawBox(_ ctx: inout GraphicsContext, chart: Chart<ColorStitch>) {
-    let box = chart.box
-    guard box != .whole(width: chart.width, height: chart.height) else { return }
-    let topLeft = cellRect(Cell(col: box.cols.lowerBound, row: box.rows.upperBound - 1), in: chart)
-    let bottomRight = cellRect(Cell(col: box.cols.upperBound - 1, row: box.rows.lowerBound), in: chart)
-    ctx.stroke(Path(topLeft.union(bottomRight)), with: .color(.red), lineWidth: 2.5)
-  }
-  /// A fixed dark grey whatever the yarn, not .primary: on dark yarn the lines are faint but still read.
-  private func drawGrid(_ ctx: inout GraphicsContext, chart: Chart<ColorStitch>) {
-    let bottom = CGFloat(chart.height) * Self.cell
-    let thin = GraphicsContext.Shading.color(.black.opacity(0.3))
-    let thick = GraphicsContext.Shading.color(.black.opacity(0.7))
-
-    // Vertical lines: i = 0 is the grid's left edge, i = width its right edge.
-    for i in 0...chart.width {
-      let x = gridOrigin.x + CGFloat(i) * Self.cell
-      // Counted from stitch 1 at the right edge: (width − i) stitches lie to the right of this line.
-      let heavy = (chart.width - i) % Self.tenth == 0
-      var line = Path()
-      line.move(to: CGPoint(x: x, y: 0))
-      line.addLine(to: CGPoint(x: x, y: bottom))
-      ctx.stroke(line, with: heavy ? thick : thin, lineWidth: heavy ? 1 : 0.5)
-    }
-
-    // Horizontal lines: j = 0 is the top edge, j = height the bottom (closing) edge.
-    for j in 0...chart.height {
-      let y = CGFloat(j) * Self.cell
-      // Counted from row 1 at the bottom: (height − j) rows lie below this line.
-      let heavy = (chart.height - j) % Self.tenth == 0
-      var line = Path()
-      line.move(to: CGPoint(x: gridOrigin.x, y: y))
-      line.addLine(to: CGPoint(x: gridEnd(chart), y: y))
-      ctx.stroke(line, with: heavy ? thick : thin, lineWidth: heavy ? 1 : 0.5)
-    }
-  }
-  /// Row numbers on the side the row starts: RS rows at the right, WS rows at the left.
-  /// In the round every row is RS, so every number is on the right, where every round starts.
-  private func drawNumber(_ ctx: inout GraphicsContext, chart: Chart<ColorStitch>) {
-    for r in 0..<chart.height {
-      let y = cellRect(Cell(col: 0, row: r), in: chart).midY
-      let x =
-        construction.side(ofRow: r) == .rs
-        ? gridEnd(chart) + Self.numbers / 2
-        : Self.badge + Self.numbers / 2
-      ctx.draw(label("\(r + 1)"), at: CGPoint(x: x, y: y), anchor: .center)
-    }
-
-    // Column numbers in the footer, right to left: stitch 1 starts an RS row at the right edge.
-    let footerY = CGFloat(chart.height) * Self.cell + Self.footer / 2
-    for c in 0..<chart.width {
-      let x = cellRect(Cell(col: c, row: 0), in: chart).midX
-      ctx.draw(label("\(chart.width - c)"), at: CGPoint(x: x, y: footerY), anchor: .center)
-    }
-  }
-  private func drawIssues(
-    _ ctx: inout GraphicsContext,
-    chart: Chart<ColorStitch>,
-    issues: [ChartIssue],
-  ) {
-    // Odd height has a caption, and long floats an outline: neither has a badge.
-    for issue in issues where issue.kind == .unbalanced || issue.kind == .mismatch {
-      let first = cellRect(Cell(col: 0, row: issue.row), in: chart)
-      let band = first.union(cellRect(Cell(col: chart.width - 1, row: issue.row), in: chart))
-      let tint: Color = issue.kind == .unbalanced ? .red : .orange
-      ctx.fill(Path(band), with: .color(tint.opacity(0.18)))
-      let delta = issue.delta
-      let badge = Text(verbatim: delta > 0 ? "+\(delta)" : "\u{2212}\(abs(delta))")
-      ctx.draw(
-        badge.font(.caption.bold().monospacedDigit()).foregroundStyle(tint),
-        at: CGPoint(x: Self.badge / 2, y: first.midY),
-        anchor: .center,
-      )
-    }
-  }
-  /// A purple outline around each cell a long float crosses.
-  private func drawFloats(
-    _ ctx: inout GraphicsContext,
-    chart: Chart<ColorStitch>,
-    issues: [ChartIssue],
-  ) {
-    for issue in issues {
-      guard case .longFloat(_, let cols) = issue.kind else { continue }
-      for col in cols {
-        let rect = cellRect(Cell(col: col, row: issue.row), in: chart).insetBy(dx: 2, dy: 2)
-        ctx.stroke(Path(rect), with: .color(.purple), lineWidth: 2)
-      }
-    }
-  }
   /// One caption per kind of cable or growth problem in the chart, in a fixed order.
   private func cableAndGrowthCaptions(_ issues: [ChartIssue]) -> [String] {
     var captions: [String] = []
@@ -410,10 +191,7 @@ struct ChartEditor: View {
       "Long floats (over \(ChartIssue.longestFloat) sts) in \(which) \(list): catch them or change the chart."
   }
 
-  private struct Cell: Equatable {
-    var col: Int
-    var row: Int
-  }  // chart coords: row 0 bottom, col 0 left
+  private typealias Cell = ChartDrawing.Cell
 }
 
 /// A small heading over one group of the chart's controls ("Chart size"). Serves only ChartEditor.
