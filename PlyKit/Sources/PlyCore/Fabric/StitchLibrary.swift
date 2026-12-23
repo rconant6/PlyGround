@@ -26,4 +26,13 @@ public enum StitchLibrary {
     // A chart that fails its checks is dropped rather than offered: decoding doesn't validate.
     return decoded.filter { (try? $0.chart.validate()) != nil }
   }()
+
+  /// The chart a design starts from: seed stitch, which lies flat and suits any fixed piece, or for a
+  /// growing one the first growing entry (the triangle shawl's wedge). Nil only if the library didn't load.
+  public static func starter(for growth: Growth) -> Chart<Stitch>? {
+    switch growth {
+    case .fixed: .seed
+    case .growing: entries.first { $0.growth == .growing }?.chart
+    }
+  }
 }

@@ -98,6 +98,18 @@ public struct Design: Hashable, Sendable {
     }
   }
 
+  /// Swaps the template. A shawl needs a chart that grows and the others one that doesn't, so when that
+  /// changes, a chart straight from the stitch library is swapped for one that works there. A chart the
+  /// knitter has drawn or colored is never replaced: only she can say it's done with.
+  public mutating func replaceTemplate(with new: Template) {
+    let growthChanged = new.growth != template.growth
+    template = new
+    guard growthChanged, StitchLibrary.entries.contains(where: { Chart($0.chart) == chart }),
+      let starter = StitchLibrary.starter(for: new.growth)
+    else { return }
+    chart = Chart(starter)
+  }
+
   public func validate() throws(DesignError) {
     try materials.validate()
     try template.validate()

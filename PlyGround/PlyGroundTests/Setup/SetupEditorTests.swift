@@ -85,6 +85,16 @@ import Testing
     #expect(doc.design.template == .scarf(spec: scarf))  // back with its sizes
   }
 
+  @Test func aNewDesignSwitchedToAShawlSizesAndUndoesWhole() {
+    let (doc, editor) = editing(.scarf)
+    let undo = TestUndo()
+    let before = doc.design
+    undo.action { editor.kind(undo: undo.manager).wrappedValue = .shawl }
+    #expect((try? doc.derived.plan.get()) != nil)
+    undo.manager.undo()
+    #expect(doc.design == before)  // the template and the chart, in one step
+  }
+
   @Test func pickingAWeightResetsTheGauge() {
     let (doc, editor) = editing()
     editor.weight(undo: nil).wrappedValue = .bulky

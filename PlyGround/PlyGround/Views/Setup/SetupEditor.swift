@@ -99,7 +99,7 @@ final class SetupEditor {
   }
 
   /// Switching template replaces it with that kind's standard: a scarf's width means nothing
-  /// to a hat. Materials stay. One undo step brings the old template back, sizes and all.
+  /// to a hat. Materials stay, and so does a chart she drew. One undo step brings it all back.
   func kind(undo: UndoManager?) -> Binding<Template.Kind> {
     Binding(
       get: { self.draft.template.kind },
@@ -126,7 +126,9 @@ final class SetupEditor {
         // Never the colors: ColorsSection edits them straight into the document, so the draft's copy may be stale.
         design.materials.gauge = draft.materials.gauge
         design.materials.yarn = draft.materials.yarn
-        design.template = draft.template  // never design.chart: the editor may have painted since the copy
+        // Never the draft's chart: the editor may have painted since the copy. Switching to or from the
+        // shawl may swap an untouched library chart for one that fits.
+        design.replaceTemplate(with: draft.template)
       }
       if rejected?.field == field { rejected = nil }
     } catch {
