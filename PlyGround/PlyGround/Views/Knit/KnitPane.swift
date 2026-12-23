@@ -7,6 +7,7 @@ import SwiftUI
 struct KnitPane: View {
   let document: KnitDocument
   @Environment(ProgressStore.self) private var store
+  @Environment(\.scenePhase) private var scenePhase
   @FocusState private var focused: Bool
   @State private var confirmRestart = false
 
@@ -42,7 +43,6 @@ struct KnitPane: View {
         } else {
           finished(guide, lines: lines)
         }
-        controls(progress, guide)
       }
       .padding(20)
       .frame(maxWidth: 720)
@@ -52,6 +52,14 @@ struct KnitPane: View {
     }
     .padding()
     .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+    // Pinned to the bottom: under the instruction they'd move with its length, and a quick second tap
+    // on Next Row would miss.
+    .safeAreaInset(edge: .bottom, spacing: 0) {
+      controls(progress, guide)
+        .padding(12)
+        .frame(maxWidth: .infinity)
+        .background(.bar)
+    }
     // The keys work wherever the pane has focus: → or space for the next row, ← to go back.
     .focusable()
     .focused($focused)
@@ -64,6 +72,11 @@ struct KnitPane: View {
       focused = true
       store.refresh(document.design.id)  // the other device may have counted rows since
     }
+    // Back in front, or the iPad awake again, with this tab already open.
+    .onChange(of: scenePhase) { _, phase in
+      if phase == .active { store.refresh(document.design.id) }
+    }
+    .keepsScreenAwake(!progress.isFinished(in: guide))
     .confirmationDialog("Start over from row 1?", isPresented: $confirmRestart) {
       Button("Start Over", role: .destructive) { store.save(progress.restarted(at: .now)) }
     } message: {
@@ -192,6 +205,6 @@ struct KnitPane: View {
   }
 
   private func step(_ delta: Int, from progress: KnitProgress, in guide: KnitGuide) {
-    store.save(progress.stepped(by: delta, in: guide, at: .now))
+    store.step(delta, from: progress, in: guide)
   }
 }
