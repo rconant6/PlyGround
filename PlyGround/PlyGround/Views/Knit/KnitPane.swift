@@ -60,7 +60,10 @@ struct KnitPane: View {
       step(press.key == .leftArrow ? -1 : 1, from: progress, in: guide)
       return .handled
     }
-    .onAppear { focused = true }
+    .onAppear {
+      focused = true
+      store.refresh(document.design.id)  // the other device may have counted rows since
+    }
     .confirmationDialog("Start over from row 1?", isPresented: $confirmRestart) {
       Button("Start Over", role: .destructive) { store.save(progress.restarted(at: .now)) }
     } message: {

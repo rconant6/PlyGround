@@ -20,6 +20,7 @@ struct PlyGroundApp: App {
     DocumentGroup { document in
       ContentView(document: document)
         .environment(progress)
+        .task { await progress.useICloud() }
     } makeDocument: { _, _ in
       KnitDocument()
     }
