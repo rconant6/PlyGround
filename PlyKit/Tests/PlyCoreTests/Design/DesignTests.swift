@@ -44,7 +44,7 @@ import Testing
     var after = before
     try after.chart.set(col: 0, row: 0, to: cell(.purl))
     after.template = .scarf(spec: ScarfSpec(widthCm: 30))
-    #expect(before == Design())
+    #expect(before == Design(id: before.id))
     #expect(after != before)
   }
 
@@ -96,7 +96,7 @@ import Testing
   @Test func fileIsTheCurrentVersion() throws {
     let object = try JSONSerialization.jsonObject(with: Design().fileData()) as? [String: Any]
     #expect(object?["version"] as? Int == Design.fileVersion)
-      #expect(Design.fileVersion == 4)
+      #expect(Design.fileVersion == 5)
   }
 
   @Test func templateSavesAsItsCaseAndLabel() throws {
@@ -134,7 +134,8 @@ import Testing
     """
 
   @Test func theDocumentedFormatOpens() throws {
-    #expect(try Design(fileData: Data(Self.handWritten.utf8)) == Design())
+    let d = try Design(fileData: Data(Self.handWritten.utf8))
+    #expect(d == Design(id: d.id))
   }
 
   func edit(_ json: String, _ change: (inout [String: Any]) -> Void) throws -> Data {
@@ -146,7 +147,8 @@ import Testing
   // MARK: migrating version 1
 
   @Test func aVersion1FileOpensAsAScarf() throws {
-    #expect(try Design(fileData: Data(Self.version1.utf8)) == Design())
+    let d = try Design(fileData: Data(Self.version1.utf8))
+    #expect(d == Design(id: d.id))
   }
 
   @Test func version1KeepsItsSizesGaugeAndYarn() throws {
@@ -208,7 +210,8 @@ import Testing
 
   @Test func unknownKeysAreIgnored() throws {
     let data = try edit(Self.handWritten) { $0["colour"] = 3 }
-    #expect(try Design(fileData: data) == Design())
+    let d = try Design(fileData: data)
+    #expect(d == Design(id: d.id))
   }
 
   @Test func anUnknownTemplateIsUnreadable() throws {

@@ -9,31 +9,41 @@ public struct Design: Hashable, Sendable {
   /// v2: materials and template split apart.
   /// v3: materials gain colors, and each chart cell is a stitch and a color.
   /// v4: the chart gains a repeat box, and stitches gain ktbl, slip and four cables.
-  public static let fileVersion = 4
+  /// v5: the design gains an id, so progress kept apart from the file can find it.
+  public static let fileVersion = 5
 
+  /// Which design this is, whatever the file is called or wherever it is. Never changes once made, so
+  /// knitting progress (kept outside the file) follows the design through renames, moves and devices.
+  public let id: UUID
   public var materials: Materials
   public var template: Template
   public var chart: Chart<ColorStitch>
 
   public init(
+    id: UUID = UUID(),
     materials: Materials = .standard,
     template: Template = .standard(.scarf),
     chart: Chart<ColorStitch> = .seed,
   ) {
+    self.id = id
     self.materials = materials
     self.template = template
     self.chart = chart
   }
 
   /// Reads the header first, then decodes the shape that version wrote. A v1 file migrates to v2 in memory.
+  /// A file from before v5 has no id: it gets one worked out from its bytes, so opening it again before
+  /// it's saved finds the same progress. Saving writes that id.
   public init(fileData: Data) throws(DesignError) {
     let version = try decode(FileHeader.self, from: fileData).version
     guard version <= Self.fileVersion else { throw .unsupportedVersion(version) }
+    let oldID = legacyID(of: fileData)
 
     switch version {
     case 1:
       let v1 = try decode(DesignFileV1.self, from: fileData)
       self.init(
+        id: oldID,
         materials: Materials(gauge: v1.spec.gauge, yarn: v1.spec.yarn),
         template: .scarf(
           spec: ScarfSpec(
@@ -48,13 +58,17 @@ public struct Design: Hashable, Sendable {
     case 2:
       let file = try decode(DesignFileV2.self, from: fileData)
       self.init(
+        id: oldID,
         materials: Materials(gauge: file.materials.gauge, yarn: file.materials.yarn),  // in Natural alone
         template: file.template,
         chart: Chart(file.chart),
       )
     case 3, 4:  // a v3 chart has no box, which decodes as the whole chart
+      let file = try decode(DesignFileV4.self, from: fileData)
+      self.init(id: oldID, materials: file.materials, template: file.template, chart: file.chart)
+    case 5:
       let file = try decode(DesignFile.self, from: fileData)
-      self.init(materials: file.materials, template: file.template, chart: file.chart)
+      self.init(id: file.id, materials: file.materials, template: file.template, chart: file.chart)
     default:  // 0 or negative: no PlyKit ever wrote it
       throw .unreadable
     }
@@ -73,6 +87,7 @@ public struct Design: Hashable, Sendable {
       return try encoder.encode(
         DesignFile(
           version: Self.fileVersion,
+          id: id,
           materials: materials,
           template: template,
           chart: chart,
@@ -106,9 +121,16 @@ fileprivate func decode<T: Decodable>(_ type: T.Type, from data: Data) throws(De
 }
 
 ///  The .plyknit JSON shape.
-// v4: what fileData() writes. v3 files decode through it too: no box means the whole chart.
+// v5: what fileData() writes.
 fileprivate struct DesignFile: Codable {
   var version: Int
+  var id: UUID
+  var materials: Materials
+  var template: Template
+  var chart: Chart<ColorStitch>
+}
+// v3 and v4: read only, never written. Frozen: no id. A v3 chart has no box, which means the whole chart.
+fileprivate struct DesignFileV4: Decodable {
   var materials: Materials
   var template: Template
   var chart: Chart<ColorStitch>
@@ -139,3 +161,33 @@ fileprivate struct ScarfSpecV1: Decodable {
 }
 
 fileprivate struct FileHeader: Decodable { var version: Int }
+
+/// A stable id for a file written before ids existed: the same bytes always give the same id.
+/// Two 64-bit FNV-1a hashes (Fowler–Noll–Vo, a simple non-cryptographic hash) side by side, marked as a
+/// version 8 ("custom") UUID. PlyCore imports Foundation only, so no CryptoKit; nothing here needs to be
+/// secret or collision-proof against an attacker, only stable.
+fileprivate func legacyID(of data: Data) -> UUID {
+  // FNV-1a's published 64-bit offset basis and prime.
+  let basis: UInt64 = 0xcbf2_9ce4_8422_2325
+  let prime: UInt64 = 0x0000_0100_0000_01b3
+  // The second hash starts elsewhere (the golden ratio's bits) so the two halves differ.
+  var a = basis
+  var b = basis ^ 0x9e37_79b9_7f4a_7c15
+  for byte in data {
+    a = (a ^ UInt64(byte)) &* prime  // &*: wrapping multiply (Zig's *%)
+    b = (b ^ UInt64(byte)) &* prime
+  }
+  var bytes = [UInt8](repeating: 0, count: 16)
+  for i in 0..<8 {
+    bytes[i] = UInt8(truncatingIfNeeded: a >> (56 - 8 * i))
+    bytes[8 + i] = UInt8(truncatingIfNeeded: b >> (56 - 8 * i))
+  }
+  bytes[6] = (bytes[6] & 0x0F) | 0x80  // version 8
+  bytes[8] = (bytes[8] & 0x3F) | 0x80  // RFC 4122 variant
+  return UUID(
+    uuid: (
+      bytes[0], bytes[1], bytes[2], bytes[3], bytes[4], bytes[5], bytes[6], bytes[7],
+      bytes[8], bytes[9], bytes[10], bytes[11], bytes[12], bytes[13], bytes[14], bytes[15]
+    )
+  )
+}
