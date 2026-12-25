@@ -143,17 +143,3 @@ fileprivate struct SidebarSplit<Top: View, Bottom: View>: View {
     #endif
   }
 }
-
-/// What fills the center: serves only ContentView.
-fileprivate enum Center: String, CaseIterable {
-  case chart, fabric, model, knit
-
-  var name: String {
-    switch self {
-    case .chart: "Chart"
-    case .fabric: "Fabric"
-    case .model: "Model"
-    case .knit: "Knit"
-    }
-  }
-}

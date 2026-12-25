@@ -30,14 +30,24 @@ struct BrushMemory: Equatable {
   mutating func doubleTap(_ action: PencilPreferredAction) -> Bool {
     switch action {
     case .switchPrevious:
-      swap(&current, &previous)
+      swapPrevious()
       return false
     case .switchEraser:
-      if current == .eraser { swap(&current, &previous) } else { pick(.eraser) }
+      toggleEraser()
       return false
     default:
       return Self.opensPalette(action)
     }
+  }
+
+  /// The last two brushes trade places.
+  mutating func swapPrevious() {
+    swap(&current, &previous)
+  }
+
+  /// The knit stitch, and again back to the brush before it.
+  mutating func toggleEraser() {
+    if current == .eraser { swapPrevious() } else { pick(.eraser) }
   }
 
   /// Whether a squeeze, by the user's setting, opens the brush palette.

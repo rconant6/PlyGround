@@ -112,6 +112,14 @@ import PlyCore
     save(seen.stepped(by: delta, in: guide, at: now))
   }
 
+  /// What a button, a key or a menu item calls: a step from the row on screen. Does nothing when the
+  /// design can't be sized.
+  func step(_ delta: Int, through document: KnitDocument) {
+    guard let guide = document.derived.guide else { return }
+    let seen = progress(for: document.design.id).clamped(to: guide)
+    step(delta, from: seen, in: guide)
+  }
+
   /// Keeps it for this run and writes its file. A failed write is dropped: losing a row count mustn't
   /// interrupt the knitting, and the count still holds until the app quits.
   func save(_ progress: KnitProgress) {
