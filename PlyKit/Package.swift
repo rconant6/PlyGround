@@ -6,6 +6,12 @@
 // PlyYarn renders yarn, on the CPU and with Metal. It imports PlyCore; nothing imports it but the app.
 import PackageDescription
 
+// M9.5's one test step in the package. Uncomment its flag when you start it: its suite turns on.
+// Retired, with the #if lines, when the stage closes.
+let m95Steps: [String] = [
+  // "M95_S1",  // Materials.standard(_:), Design.starting
+]
+
 let package = Package(
   name: "PlyKit",
   platforms: [.macOS("27.0"), .iOS("27.0")],
@@ -23,6 +29,7 @@ let package = Package(
     .testTarget(
       name: "PlyCoreTests",
       dependencies: ["PlyCore"],
+      swiftSettings: m95Steps.map { .define($0) },
     ),
 
     // PlyRender's shaders: the .metal files are copied as text and compiled at runtime with

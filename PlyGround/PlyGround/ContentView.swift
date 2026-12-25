@@ -18,7 +18,7 @@ struct ContentView: View {
   /// What fills the center, per window and restored with it.
   @SceneStorage("center") private var center: Center = .chart
 
-  @AppStorage("units") private var units: Units = .metric
+  @AppStorage(.units) private var units: Units
   /// Per window, and restored with it.
   @SceneStorage("showSetup") private var showSetup = true
   @State private var showSpread = false

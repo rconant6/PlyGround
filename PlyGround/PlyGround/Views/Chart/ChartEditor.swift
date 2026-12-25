@@ -12,7 +12,7 @@ struct ChartEditor: View {
   @State private var hoverCell: Cell?  // under the Pencil's tip or the mouse; nil when away
   @State private var zoom: CGFloat = 1  // the settled zoom
   @GestureState private var pinch: CGFloat = 1  // the pinch in progress, on top of it
-  @AppStorage("paintWithFinger") private var paintWithFinger = false  // iPad only
+  @AppStorage(.paintWithFinger) private var paintWithFinger  // iPad only
   // The cells the drag's last cable covers (a row and its columns), so dragging across them doesn't
   // stamp a new cable on every cell, each one clearing the one before.
   @State private var lastPlaced: (row: Int, cols: Range<Int>)?
