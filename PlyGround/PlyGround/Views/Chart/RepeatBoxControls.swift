@@ -28,9 +28,9 @@ struct RepeatBoxControls: View {
         Stepper("Last row", value: rowToBinding, in: rowFrom...chart.height).labelsHidden()
       }
       Button("Whole chart") {
-        setBox(.whole(width: chart.width, height: chart.height))
+        document.repeatWholeChart(undo: undo)
       }
-      .disabled(chart.box == .whole(width: chart.width, height: chart.height))
+      .disabled(document.repeatsWholeChart)
     }
     .fixedSize()  // the labels never squeeze: "Cols 2–3" must stay readable
     .help("The repeat box: the columns worked again across the piece, and the rows worked again up it.")
