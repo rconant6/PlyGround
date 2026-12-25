@@ -5,11 +5,15 @@ import PlyCore
 import SwiftUI
 
 struct KnitPane: View {
-  let document: KnitDocument
+  @Bindable var window: WindowModel
+  private var document: KnitDocument {
+    window.document
+  }
+
   @Environment(ProgressStore.self) private var store
   @Environment(\.scenePhase) private var scenePhase
+
   @FocusState private var focused: Bool
-  @State private var confirmRestart = false
 
   var body: some View {
     Group {
@@ -65,7 +69,7 @@ struct KnitPane: View {
     .focused($focused)
     .focusEffectDisabled()
     .onKeyPress(keys: [.rightArrow, .space, .leftArrow]) { press in
-      step(press.key == .leftArrow ? -1 : 1, from: progress, in: guide)
+      step(press.key == .leftArrow ? -1 : 1)
       return .handled
     }
     .onAppear {
@@ -77,7 +81,7 @@ struct KnitPane: View {
       if phase == .active { store.refresh(document.design.id) }
     }
     .keepsScreenAwake(!progress.isFinished(in: guide))
-    .confirmationDialog("Start over from row 1?", isPresented: $confirmRestart) {
+    .confirmationDialog("Start over from row 1?", isPresented: $window.confirmRestart) {
       Button("Start Over", role: .destructive) { store.save(progress.restarted(at: .now)) }
     } message: {
       Text("You're on row \(min(progress.row, guide.count)) of \(guide.count).")
@@ -98,7 +102,10 @@ struct KnitPane: View {
             .font(.headline)
             .padding(.horizontal, 8)
             .padding(.vertical, 2)
-            .background(row.side == .rs ? Color.accentColor.opacity(0.2) : .gray.opacity(0.25), in: .capsule)
+            .background(
+              row.side == .rs ? Color.accentColor.opacity(0.2) : .gray.opacity(0.25),
+              in: .capsule,
+            )
         }
       }
       if let pass = row.pass, let passes = row.passes, passes > 1 {
@@ -156,7 +163,7 @@ struct KnitPane: View {
   private func controls(_ progress: KnitProgress, _ guide: KnitGuide) -> some View {
     HStack(spacing: 12) {
       Button {
-        step(-1, from: progress, in: guide)
+        step(-1)
       } label: {
         Label("Back", systemImage: "chevron.left")
       }
@@ -164,7 +171,7 @@ struct KnitPane: View {
       .help("Back a row (←)")
 
       Button {
-        step(1, from: progress, in: guide)
+        step(1)
       } label: {
         Label("Next Row", systemImage: "chevron.right")
           .frame(minWidth: 140)
@@ -174,7 +181,7 @@ struct KnitPane: View {
       .disabled(progress.isFinished(in: guide))
       .help("Done with this row (→ or space)")
 
-      Button("Start Over…") { confirmRestart = true }
+      Button("Start Over…") { window.confirmRestart = true }
         .disabled(progress.row <= 1)
     }
   }
@@ -204,7 +211,7 @@ struct KnitPane: View {
     return "Not a chart row"
   }
 
-  private func step(_ delta: Int, from progress: KnitProgress, in guide: KnitGuide) {
-    store.step(delta, from: progress, in: guide)
+  private func step(_ delta: Int) {
+    store.step(delta, through: document)
   }
 }

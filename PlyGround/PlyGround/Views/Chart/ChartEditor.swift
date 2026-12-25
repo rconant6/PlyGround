@@ -4,14 +4,20 @@ import PlyCore
 import SwiftUI
 
 struct ChartEditor: View {
-  @Bindable var document: KnitDocument
+  @Bindable var window: WindowModel
+
+  private var document: KnitDocument {
+    window.document
+  }
+
   @Environment(\.undoManager) private var undo
-  @State private var memory = BrushMemory(.stitch(.purl))  // the brush and the one before it
+
   @State private var draft: Chart<ColorStitch>?  // chart where the drag is painting or nil
   @State private var lastCell: Cell?  // where the drag was last frame to fill gap to next
   @State private var hoverCell: Cell?  // under the Pencil's tip or the mouse; nil when away
-  @State private var zoom: CGFloat = 1  // the settled zoom
+
   @GestureState private var pinch: CGFloat = 1  // the pinch in progress, on top of it
+
   @AppStorage(.paintWithFinger) private var paintWithFinger  // iPad only
   // The cells the drag's last cable covers (a row and its columns), so dragging across them doesn't
   // stamp a new cable on every cell, each one clearing the one before.
@@ -24,7 +30,7 @@ struct ChartEditor: View {
           drawing.draw(&ctx, issues: issues)
           // The preview under the tip, but not while a stroke is painting.
           if draft == nil, let hoverCell {
-            drawing.drawPreview(&ctx, at: hoverCell, brush: memory.current)
+            drawing.drawPreview(&ctx, at: hoverCell, brush: window.brush.current)
           }
         }
         .frame(width: drawing.size.width, height: drawing.size.height)
@@ -35,13 +41,13 @@ struct ChartEditor: View {
           case .ended: hoverCell = nil
           }
         }
-        .modifier(PencilBrushControls(memory: $memory, colors: colors))
+        .modifier(PencilBrushControls(memory: $window.brush, colors: colors))
       }
       .scrollDisabled(paintWithFinger)  // a finger can't both paint and scroll
       .simultaneousGesture(
         MagnifyGesture()
           .updating($pinch) { v, state, _ in state = v.magnification }
-          .onEnded { v in zoom = (zoom * v.magnification).clamped(to: Self.zoomRange) }
+          .onEnded { v in window.setZoom(window.zoom * v.magnification) }
       )
       // Only flat charts can have an odd height issue: in the round every row is RS.
       if issues.contains(where: { $0.kind == .oddHeight }) {
@@ -74,7 +80,9 @@ struct ChartEditor: View {
     .padding()
     // A removed color can't stay the brush: fall back to A.
     .onChange(of: colors.count) {
-      if case .color(let i) = memory.current, i >= colors.count { memory.pick(.color(0)) }
+      if case .color(let i) = window.brush.current, i >= colors.count {
+        window.brush.pick(.color(0))
+      }
     }
   }
 
@@ -101,18 +109,13 @@ struct ChartEditor: View {
     draft ?? document.design.chart
   }
   private var colors: [YarnColor] { document.design.materials.colors }
-  /// 12 to 72 points a cell around the base 24 (a look, not a knitting fact).
-  private static let zoomRange: ClosedRange<CGFloat> = 0.5...3
   /// The cell's size in points: the base size times the zoom and any pinch in progress, kept in range.
   private var cellSize: CGFloat {
-    let base = ChartDrawing.baseCell
-    return (base * zoom * pinch).clamped(
-      to: base * Self.zoomRange.lowerBound...base * Self.zoomRange.upperBound
-    )
+    ChartDrawing.baseCell * WindowModel.held(window.zoom * pinch)
   }
   /// The brush bar's brush: reads the one in hand; a pick remembers the one before.
   private var brush: Binding<ChartBrush> {
-    Binding(get: { memory.current }, set: { memory.pick($0) })
+    Binding(get: { window.brush.current }, set: { window.brush.pick($0) })
   }
   /// The shown chart's issues. Growth comes from the template: only a shawl's rows must add whole repeats.
   private var issues: [ChartIssue] {
@@ -132,7 +135,11 @@ struct ChartEditor: View {
 
     // Off the grid lifts the pen: coming back in starts a fresh line, not one across the gap.
     let painting = ChartDrawing(
-      chart: draft!, colors: colors, construction: construction, cellSize: cellSize)
+      chart: draft!,
+      colors: colors,
+      construction: construction,
+      cellSize: cellSize,
+    )
     guard let hit = painting.cell(at: p) else {
       lastCell = nil
       return
@@ -142,7 +149,7 @@ struct ChartEditor: View {
 
     for c in cells {
       // Safe: both ends are inside the grid, so every cell on the line between them is too.
-      switch memory.current {
+      switch window.brush.current {
       case .stitch(let s):
         // Through place, so a cable fills all its cells and painting over part of a cable turns
         // the whole cable back to knits. Keeps each cell's color.
@@ -153,7 +160,7 @@ struct ChartEditor: View {
       case .color:
         // Cell by cell: a color brush keeps the cell's stitch.
         var cell = draft![c.col, c.row]
-        memory.current.apply(to: &cell)
+        window.brush.current.apply(to: &cell)
         try? draft!.set(col: c.col, row: c.row, to: cell)
       }
     }
@@ -265,13 +272,9 @@ fileprivate struct ToolGroup<Content: View>: View {
 }
 
 #Preview {
-  ChartEditor(document: KnitDocument())
-    .frame(width: 800, height: 800)
-}
+  let document = KnitDocument()
+  let window = WindowModel(document: document)
 
-extension Comparable {
-  /// This value, held inside the range.
-  fileprivate func clamped(to r: ClosedRange<Self>) -> Self {
-    min(max(self, r.lowerBound), r.upperBound)
-  }
+  ChartEditor(window: window)
+    .frame(width: 800, height: 800)
 }

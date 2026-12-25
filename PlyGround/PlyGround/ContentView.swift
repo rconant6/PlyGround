@@ -13,15 +13,27 @@ import SwiftUI
 /// The window: the chart, the fabric, the piece on the model or knitting mode fills the center. On the left, a collapsible sidebar with the piece's
 /// shape over the written pattern; on the right, the setup form as a collapsible inspector.
 struct ContentView: View {
-  @Bindable var document: KnitDocument
+  let document: KnitDocument
+  @State private var window: WindowModel
+
   @Environment(ProgressStore.self) private var progress
+  @Environment(\.undoManager) private var undo
+
   /// What fills the center, per window and restored with it.
-  @SceneStorage("center") private var center: Center = .chart
+  @SceneStorage("center") private var storedCenter: Center = .chart
+  /// Per window, and restored with it.
+  @SceneStorage("showSetup") private var storedSetup = true
 
   @AppStorage(.units) private var units: Units
-  /// Per window, and restored with it.
-  @SceneStorage("showSetup") private var showSetup = true
+
   @State private var showSpread = false
+
+  init(document: KnitDocument) {
+    self.document = document
+    self._window = State(
+      initialValue: WindowModel(document: document, zoom: Setting.chartZoom.value())
+    )
+  }
 
   var body: some View {
     NavigationSplitView {
@@ -42,9 +54,9 @@ struct ContentView: View {
       .navigationSplitViewColumnWidth(min: 300, ideal: 380, max: 560)
     } detail: {
       Group {
-        switch center {
-        case .chart: ChartEditor(document: document)
-        case .knit: KnitPane(document: document)
+        switch window.center {
+        case .chart: ChartEditor(window: window)
+        case .knit: KnitPane(window: window)
         case .fabric:
           FabricPane(derived: document.derived, colors: document.design.materials.colors)
         case .model:
@@ -55,14 +67,14 @@ struct ContentView: View {
           )
         }
       }
-      .inspector(isPresented: $showSetup) {
+      .inspector(isPresented: $window.showSetup) {
         SetupForm(document: document, units: units)
           .inspectorColumnWidth(min: 260, ideal: 300, max: 400)
       }
     }
     .toolbar {
       ToolbarItem(placement: Self.centerPlacement) {
-        Picker("View", selection: $center) {
+        Picker("View", selection: $window.center) {
           ForEach(Center.allCases, id: \.self) { Text($0.name) }
         }
         .pickerStyle(.segmented)
@@ -86,13 +98,23 @@ struct ContentView: View {
       }
       ToolbarItem {
         Button {
-          showSetup.toggle()
+          window.showSetup.toggle()
         } label: {
           Label("Setup", systemImage: "sidebar.trailing")
         }
-        .help(showSetup ? "Hide setup" : "Show setup")
+        .help(window.showSetup ? "Hide setup" : "Show setup")
       }
     }
+    // The menus find the front window's model through this.
+    .focusedSceneValue(\.window, window)
+    .onChange(of: undo, initial: true) { window.undo = undo }
+    // @SceneStorage only works inside a view, so the view copies it into the model and back.
+    .onAppear {
+      window.center = storedCenter
+      window.showSetup = storedSetup
+    }
+    .onChange(of: window.center) { storedCenter = window.center }
+    .onChange(of: window.showSetup) { storedSetup = window.showSetup }
   }
 
   /// The pattern lines to highlight: the ones being read at the knitter's row. None on a fresh start
@@ -100,7 +122,7 @@ struct ContentView: View {
   private var currentLines: Set<Int> {
     guard let guide = document.derived.guide else { return [] }
     let row = progress.progress(for: document.design.id).clamped(to: guide).row
-    guard row > 1 || center == .knit else { return [] }
+    guard row > 1 || window.center == .knit else { return [] }
     return Set(guide.lines(atRow: row))
   }
 }
