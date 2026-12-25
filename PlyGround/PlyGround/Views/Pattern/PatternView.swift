@@ -7,6 +7,10 @@ struct PatternView: View {
   /// Indices of the lines to highlight: empty for none.
   var current: Set<Int> = []
 
+  private var text: String {
+    PatternText(lines: lines).text
+  }
+
   var body: some View {
     VStack {
       ScrollViewReader { proxy in
@@ -36,20 +40,5 @@ struct PatternView: View {
   private func follow(_ proxy: ScrollViewProxy) {
     guard let line = current.max() else { return }
     withAnimation { proxy.scrollTo(line, anchor: .center) }
-  }
-
-  private var text: String { lines.joined(separator: "\n") }
-}
-
-/// The system pasteboard on either platform. Serves only PatternView.
-fileprivate enum Pasteboard {
-  static func copy(_ text: String) {
-    #if os(macOS)
-      // A pasteboard must be cleared before writing, or setData is refused.
-      NSPasteboard.general.clearContents()
-      NSPasteboard.general.setString(text, forType: .string)
-    #else
-      UIPasteboard.general.string = text
-    #endif
   }
 }

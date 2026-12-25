@@ -7,6 +7,7 @@
 
 import PlyCore
 import SwiftUI
+import UniformTypeIdentifiers
 
 // MARK: View
 
@@ -18,6 +19,8 @@ struct ContentView: View {
 
   @Environment(ProgressStore.self) private var progress
   @Environment(\.undoManager) private var undo
+  /// The document's file. Its fileURL is nil until the first save.
+  @Environment(\.documentConfiguration) private var file
 
   /// What fills the center, per window and restored with it.
   @SceneStorage("center") private var storedCenter: Center = .chart
@@ -27,6 +30,8 @@ struct ContentView: View {
   @AppStorage(.units) private var units: Units
 
   @State private var showSpread = false
+  /// Why the last export failed: nil when there's nothing to report.
+  @State private var exportError: String?
 
   init(document: KnitDocument) {
     self.document = document
@@ -105,6 +110,23 @@ struct ContentView: View {
         .help(window.showSetup ? "Hide setup" : "Show setup")
       }
     }
+    .fileExporter(
+      isPresented: $window.exporting,
+      item: PatternText(lines: document.derived.pattern),
+      contentTypes: [.plainText],
+      defaultFilename: exportName
+    ) { result in
+      if case .failure(let error) = result { exportError = error.localizedDescription }
+    }
+    .alert(
+      "Couldn't export the pattern",
+      isPresented: Binding(get: { exportError != nil }, set: { if !$0 { exportError = nil } }),
+      presenting: exportError
+    ) { _ in
+      Button("OK") {}
+    } message: {
+      Text($0)
+    }
     // The menus find the front window's model through this.
     .focusedSceneValue(\.window, window)
     .onChange(of: undo, initial: true) { window.undo = undo }
@@ -115,6 +137,11 @@ struct ContentView: View {
     }
     .onChange(of: window.center) { storedCenter = window.center }
     .onChange(of: window.showSetup) { storedSetup = window.showSetup }
+  }
+
+  /// The exported pattern's suggested name: the design's own file name, once it has one.
+  private var exportName: String {
+    file?.fileURL?.deletingPathExtension().lastPathComponent ?? "Pattern"
   }
 
   /// The pattern lines to highlight: the ones being read at the knitter's row. None on a fresh start
