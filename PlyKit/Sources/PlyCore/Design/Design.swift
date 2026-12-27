@@ -98,6 +98,15 @@ public struct Design: Hashable, Sendable {
     }
   }
 
+  /// A new design for a template and a yarn weight, with a chart that suits the template: the wedge for
+  /// a shawl, seed stitch for the rest.
+  public static func starting(_ kind: Template.Kind, weight: YarnWeight) -> Design {
+    var des = Design(materials: .standard(weight))
+    des.replaceTemplate(with: .standard(kind))
+
+    return des
+  }
+
   /// Swaps the template. A shawl needs a chart that grows and the others one that doesn't, so when that
   /// changes, a chart straight from the stitch library is swapped for one that works there. A chart the
   /// knitter has drawn or colored is never replaced: only she can say it's done with.
@@ -199,7 +208,7 @@ fileprivate func legacyID(of data: Data) -> UUID {
   return UUID(
     uuid: (
       bytes[0], bytes[1], bytes[2], bytes[3], bytes[4], bytes[5], bytes[6], bytes[7],
-      bytes[8], bytes[9], bytes[10], bytes[11], bytes[12], bytes[13], bytes[14], bytes[15]
+      bytes[8], bytes[9], bytes[10], bytes[11], bytes[12], bytes[13], bytes[14], bytes[15],
     )
   )
 }

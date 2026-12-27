@@ -9,7 +9,7 @@ import PackageDescription
 // M9.5's one test step in the package. Uncomment its flag when you start it: its suite turns on.
 // Retired, with the #if lines, when the stage closes.
 let m95Steps: [String] = [
-  // "M95_S1",  // Materials.standard(_:), Design.starting
+  "M95_S1",  // Materials.standard(_:), Design.starting
 ]
 
 let package = Package(

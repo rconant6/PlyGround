@@ -15,12 +15,16 @@ public struct Materials: Hashable, Codable, Sendable {
   /// PlyRender's Palette.capacity is this upper bound.
   public static let okColors = 1...8
 
-  public static let standard: Materials = {
-    let weight: YarnWeight = .worsted
+  public static let standard: Materials = standard(.worsted)
+
+  /// What a new design in this weight starts with: the weight's typical gauge and one natural yarn.
+  public static func standard(_ weight: YarnWeight) -> Materials {
+    // 200 m a skein is a common length for worsted, used here for every weight. Real skeins differ:
+    // bulky ones are usually shorter (to confirm).
     let yarn = Yarn(weight: weight, metersPerSkein: 200.0)
 
     return .init(gauge: weight.typicalGauge, yarn: yarn)
-  }()
+  }
 
   public func validate() throws(DesignError) {
     try gauge.validate()

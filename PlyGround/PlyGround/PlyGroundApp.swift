@@ -6,6 +6,7 @@
 //
 
 import SwiftUI
+import PlyCore
 
 @main
 struct PlyGroundApp: App {
@@ -22,7 +23,10 @@ struct PlyGroundApp: App {
         .environment(progress)
         .task { await progress.useICloud() }
     } makeDocument: { _, _ in
-      KnitDocument()
+      KnitDocument(
+        design: .starting(Setting.newTemplate.value(),
+        weight: Setting.newWeight.value(),
+      ))
     }
     .commands { AppCommands(progress: progress) }
     #if os(macOS)
