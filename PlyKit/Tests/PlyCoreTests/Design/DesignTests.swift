@@ -4,7 +4,7 @@ import Testing
 
 @testable import PlyCore
 
-// M2 (G4): file version 2 (materials + template + chart), and v1 files migrated on read.
+/// A design's defaults, what it derives, its checks, and its .plyknit file, older versions included.
 @Suite("Design") struct DesignTests {
   // MARK: a new design
 
@@ -57,7 +57,7 @@ import Testing
     #expect(throws: DesignError.invalidSize) { try d.validate() }
   }
 
-  // MARK: the .plyknit file, version 2
+  // MARK: the .plyknit file
 
   func edited() throws -> Design {
     var d = Design()

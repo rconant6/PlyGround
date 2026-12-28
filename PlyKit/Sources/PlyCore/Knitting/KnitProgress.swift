@@ -16,6 +16,7 @@ public struct KnitProgress: Hashable, Codable, Sendable {
   public let designID: UUID
   /// The row to knit next, from 1. One past the last row means every row is done.
   public var row: Int
+  /// When the row last changed. The newer of two devices' files wins.
   public var updated: Date
 
   public init(designID: UUID, row: Int = 1, updated: Date = .now) {
@@ -43,14 +44,17 @@ public struct KnitProgress: Hashable, Codable, Sendable {
     return p
   }
 
+  /// Whether every row is done.
   public func isFinished(in guide: KnitGuide) -> Bool { row > guide.count }
 
+  /// `row` held between 1 and one past the last row.
   private static func within(_ row: Int, _ guide: KnitGuide) -> Int {
     min(max(row, 1), guide.count + 1)
   }
 
   // MARK: the file
 
+  /// Reads a progress file. Throws .unreadable, or .unsupportedVersion for one from a newer PlyKit.
   public init(fileData: Data) throws(DesignError) {
     let file: ProgressFile
     do {
@@ -63,6 +67,7 @@ public struct KnitProgress: Hashable, Codable, Sendable {
     self.init(designID: file.designID, row: file.row, updated: file.updated)
   }
 
+  /// The progress as JSON, in the current version. Dates are ISO 8601, which keeps whole seconds.
   public func fileData() throws(DesignError) -> Data {
     let file = ProgressFile(version: Self.fileVersion, designID: designID, row: row, updated: updated)
     do {

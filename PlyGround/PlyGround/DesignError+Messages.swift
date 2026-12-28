@@ -2,12 +2,11 @@
 //  DesignError+Messages.swift
 //  PlyGround
 //
-// What PlyCore's errors say to the knitter: the open/save alerts, and the form's field errors.
-// The messages belong to the app (wording, later localization), so this lives here, not in PlyCore.
-//
 import Foundation
 import PlyCore
 
+/// What PlyCore's errors say to the knitter: the open/save alerts, and the form's field errors.
+/// The messages belong to the app (wording, later localization), so this lives here, not in PlyCore.
 /// Wording to confirm with the knitter.
 extension DesignError: @retroactive LocalizedError {
   public var errorDescription: String? {

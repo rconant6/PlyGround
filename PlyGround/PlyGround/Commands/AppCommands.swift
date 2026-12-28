@@ -14,7 +14,7 @@ struct AppCommands: Commands {
   var body: some Commands {
     SidebarCommands()
     CommandGroup(replacing: .importExport) { ExportPatternItem() }  // File: ExportPatternItem
-    CommandGroup(after: .pasteboard) { CopyPatternItem() }  //Edit: CopyPatternItem, under SelectAll
+    CommandGroup(after: .pasteboard) { CopyPatternItem() }  // Edit: CopyPatternItem, under Select All
     CommandGroup(before: .toolbar) { ViewMenuItems() }  // View: ViewMenuItems
     CommandMenu("Chart") { ChartMenuItems() }
     CommandMenu("Knit") { KnitMenuItems(progress: progress) }

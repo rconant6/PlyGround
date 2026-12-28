@@ -29,6 +29,7 @@ struct StrandAccelerator {
     }
   }
 
+  /// Builds the structure on the GPU, and returns once it's done.
   init(segments: [FiberSegment], device: MTLDevice, queue: MTLCommandQueue) async throws(TraceError) {
     // 1. The boxes, in a buffer the build reads. 24 bytes each: two packed float3s.
     let list = Self.boxes(segments)

@@ -20,7 +20,8 @@ public struct OrbitCamera: Hashable, Sendable {
   public static let closest: Float = 12  // cm: about a hand's width from the yarn
   // never straight up or down, where lookAt's "up" fails
   public static let pitchLimit: Float = 80 * .pi / 180
-  // Where the camera is
+
+  /// Where the camera is, in model space.
   public var eye: SIMD3<Float> {
     target + distance * [cos(pitch) * sin(yaw), sin(pitch), cos(pitch) * cos(yaw)]
   }
@@ -51,12 +52,12 @@ public struct OrbitCamera: Hashable, Sendable {
     pitch = simd_clamp(pitch - d.y * 0.01, -Self.pitchLimit, Self.pitchLimit)
   }
 
-  /// factor > 1 is closer; distance stays within closest…farthest.
+  /// Zoom: factor > 1 is closer; distance stays within closest…farthest.
   public mutating func zoom(by factor: Float, farthest: Float) {
     distance = simd_clamp(distance / factor, Self.closest, max(Self.closest, farthest))
   }
 
-  /// world → camera: the camera at the origin, looking down −z
+  /// World → camera: the camera at the origin, looking down −z.
   public func view() -> simd_float4x4 {
     let f = normalize(target - eye)
     let s = normalize(cross(f, [0, 1, 0]))
@@ -72,7 +73,7 @@ public struct OrbitCamera: Hashable, Sendable {
     )
   }
 
-  /// camera → clip, Metal's depth 0…1
+  /// Camera → clip, with Metal's depth 0…1.
   public func projection(aspect: Float) -> simd_float4x4 {
     let ys = 1 / tan(Self.fovY / 2)
     let xs = ys / aspect
@@ -88,7 +89,7 @@ public struct OrbitCamera: Hashable, Sendable {
     )
   }
 
-  /// projection · view
+  /// World → clip, for the vertex shader: projection · view.
   public func viewProjection(aspect: Float) -> simd_float4x4 {
     return projection(aspect: aspect) * view()
   }

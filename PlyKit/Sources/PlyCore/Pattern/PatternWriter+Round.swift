@@ -5,7 +5,7 @@
 //  Created by Randy Conant on 12/12/26.
 //
 
-// Wording every round template uses (the cowl and the hat), so it lives with the writer, not in one template.
+/// Wording every round template uses (the cowl and the hat), so it lives with the writer, not in one template.
 extension PatternWriter {
   /// The yarn tail left when cutting: long enough to thread through the last stitches and weave in.
   /// 15 cm is about 6 in, the length beanie patterns commonly give (to confirm).

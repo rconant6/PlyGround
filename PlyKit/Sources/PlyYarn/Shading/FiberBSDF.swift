@@ -60,6 +60,7 @@ struct FiberBSDF {
     return cosine > 0 ? sum / cosine : sum
   }
 
+  /// How likely `sample` is to pick wi: the same lobes as f, each by its share of the light instead of its color.
   func pdf(_ wo: SIMD3<Float>, _ wi: SIMD3<Float>) -> Float {
     let o = Outgoing(self, wo)
     let sinThetaI = wi.x
@@ -316,11 +317,13 @@ fileprivate func logI0(_ x: Float) -> Float {
   x > 12 ? x + 0.5 * (-log(2 * .pi) + log(1 / x) + 1 / (8 * x)) : log(i0(x))
 }
 
+/// The logistic distribution's density at x, with scale s: a bell with longer tails than a Gaussian.
 fileprivate func logistic(_ x: Float, _ s: Float) -> Float {
   let e = exp(-abs(x) / s)
   return e / (s * sqr(1 + e))
 }
 
+/// Its cumulative distribution: the share below x.
 fileprivate func logisticCDF(_ x: Float, _ s: Float) -> Float {
   1 / (1 + exp(-x / s))
 }
@@ -337,6 +340,7 @@ fileprivate func sampleTrimmedLogistic(_ u: Float, _ s: Float, _ a: Float, _ b: 
   return simd_clamp(x, a, b)
 }
 
+/// √x, with rounding errors just below 0 counted as 0.
 fileprivate func safeSqrt(_ x: Float) -> Float { max(0, x).squareRoot() }
 
 fileprivate func sqr(_ x: Float) -> Float { x * x }

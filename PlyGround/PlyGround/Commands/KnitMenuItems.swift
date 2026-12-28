@@ -8,8 +8,9 @@
 import PlyCore
 import SwiftUI
 
+/// The Knit menu: count rows and start over, for the front window. Greyed out unless its Knit tab is showing.
 struct KnitMenuItems: View {
-  let progress: ProgressStore  // passed in: a menu has now window env
+  let progress: ProgressStore  // passed in: a menu has no window's environment
   @FocusedValue(\.window) private var window  // WindowModel?
 
   var body: some View {
@@ -30,10 +31,12 @@ struct KnitMenuItems: View {
     }
   }
 
+  /// The front window's guide, or nil unless its Knit tab is showing a design that can be knit.
   private var guide: KnitGuide? {
     if window?.center != .knit { return nil }
     return window?.document.derived.guide
   }
+  /// Where the knitter is in it.
   private var at: KnitProgress? {
     guard let window, let guide else { return nil }
     return progress.progress(for: window.document.design.id).clamped(to: guide)

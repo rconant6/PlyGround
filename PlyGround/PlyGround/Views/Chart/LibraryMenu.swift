@@ -4,7 +4,6 @@
 //
 //  Created by Randy Conant on 12/22/26.
 //
-// The stitch library's menu: start the chart from a named pattern.
 import PlyCore
 import SwiftUI
 

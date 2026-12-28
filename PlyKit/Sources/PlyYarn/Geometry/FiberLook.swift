@@ -7,7 +7,8 @@
 
 import PlyCore
 
-/// How a fiber lies and shines for drawing. TODO: update values based on eyeballing it
+/// How a fiber lies and shines for drawing. First guesses, not measured.
+/// TODO: update values based on eyeballing it
 struct FiberLook: Sendable {
   var fibersPerPly: Int  // ~300: far fewer than real, each fatter
   var fill: Float  // the share of a ply's cross-section its fibers cover
@@ -23,6 +24,7 @@ struct FiberLook: Sendable {
   // fiber's index of refraction (1.55 for keratin; close for the others)
   var betaM: Float, betaN: Float, alphaDegrees: Float, eta: Float
 
+  /// The fiber's look: only its fuzz and shine differ from the others'.
   static func standard(_ fiber: Fiber) -> FiberLook {
     let tuners: TuneVal =
       switch fiber {
@@ -52,6 +54,7 @@ struct FiberLook: Sendable {
     )
   }
 
+  /// What differs by fiber: flyaways per mm and their lengths, then betaM, betaN and alphaDegrees.
   private struct TuneVal {
     let flyap: Float
     let flyal: ClosedRange<Float>
@@ -62,6 +65,7 @@ struct FiberLook: Sendable {
 }
 
 extension Fiber {
+  /// How the fiber looks, in a few words: what its numbers in FiberLook aim for.
   public var desc: String {
 
     switch self {

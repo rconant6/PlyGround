@@ -1,6 +1,6 @@
-// Chart: the stitch grid and its row checks. Step P5.
+// Chart: the stitch grid and its row checks.
 
-/// A stitch-pattern repeat.
+/// A stitch pattern as a grid of cells, as seen from the right side, with the box that repeats.
 /// Codable as { "box", "cells", "height", "width" }; a missing box decodes as the whole chart. Decoding
 /// doesn't validate.
 public struct Chart<Cell: ChartCell>: Hashable, Codable, Sendable {
@@ -9,11 +9,14 @@ public struct Chart<Cell: ChartCell>: Hashable, Codable, Sendable {
   public private(set) var cells: [Cell]  // cells[row * width + col]; row 0 bottom, col 0 left
   public private(set) var box: RepeatBox
 
+  /// The widths and heights a chart can have.
   public static var sides: ClosedRange<Int> { 1...64 }
+  /// Seed stitch: knits and purls alternating both ways, 2 × 2. What a new design starts from.
   public static var seed: Chart<Cell> {
     try! Chart(rows: [[Cell(.knit), Cell(.purl)], [Cell(.purl), Cell(.knit)]])
   }
 
+  /// Every cell `fill`, and the whole chart as its box. Throws .invalidSize for a side outside `sides`.
   public init(width: Int, height: Int, fill: Cell = Cell(.knit)) throws(DesignError) {
     self.width = width
     self.height = height
@@ -25,6 +28,7 @@ public struct Chart<Cell: ChartCell>: Hashable, Codable, Sendable {
     try validate()
   }
 
+  /// From cells in storage order (bottom row first), with the whole chart as its box.
   public init(width: Int, height: Int, cells: [Cell]) throws(DesignError) {
     self.width = width
     self.height = height
@@ -33,7 +37,7 @@ public struct Chart<Cell: ChartCell>: Hashable, Codable, Sendable {
     try validate()
   }
 
-  /// Bottom row first, each row left → right.
+  /// Bottom row first, each row left → right. Throws .invalidSize when the rows differ in length.
   public init(rows: [[Cell]]) throws(DesignError) {
     guard let first = rows.first, !first.isEmpty,
       rows.allSatisfy({ $0.count == first.count })
@@ -41,6 +45,7 @@ public struct Chart<Cell: ChartCell>: Hashable, Codable, Sendable {
     try self.init(width: first.count, height: rows.count, cells: rows.flatMap { $0 })
   }
 
+  /// As above, with a box of its own. Throws .invalidRepeat when it doesn't fit.
   public init(width: Int, height: Int, cells: [Cell], box: RepeatBox) throws(DesignError) {
     self.width = width
     self.height = height
@@ -69,17 +74,20 @@ public struct Chart<Cell: ChartCell>: Hashable, Codable, Sendable {
     self.box = box
   }
 
-  /// Precondition: inside the grid.
+  /// The cell at (col, row), from the bottom left. Precondition: inside the grid.
   public subscript(col: Int, row: Int) -> Cell {
     precondition((0..<width).contains(col) && (0..<height).contains(row), "cell outside the chart")
     return cells[row * width + col]
   }
 
+  /// Row r's cells, left → right. Precondition: r is a row of the chart.
   public func row(_ r: Int) -> ArraySlice<Cell> {
     cells[r * width..<(r + 1) * width]
   }
 
-  /// The row's stitches as the knitter works them, left → right, over `cols` only.
+  /// The row's stitches as units, each a cell or a whole cable, left → right over `cols` (the whole row
+  /// when nil). A run of one cable stitch splits into whole cables from its left end; the cells left over
+  /// come out one by one as broken.
   public func units(inRow r: Int, cols: Range<Int>? = nil) -> [StitchUnit] {
     // 1. Validate row bounds and grid width
     guard r >= 0, r < height, width > 0 else { return [] }
@@ -138,12 +146,13 @@ public struct Chart<Cell: ChartCell>: Hashable, Codable, Sendable {
     return units
   }
 
+  /// Moves the repeat box. Throws .invalidRepeat, changing nothing, when it doesn't fit the chart.
   public mutating func setBox(_ box: RepeatBox) throws(DesignError) {
     guard box.fits(width: width, height: height) else { throw .invalidRepeat }
     self.box = box
   }
 
-  /// Sets stitch's cells from (col, row) rightward, keeping each cell's color. A cable already there,
+  /// Sets `stitch`'s cells from (col, row) rightward, keeping each cell's color. A cable already there,
   /// even in part, turns back to knits first. Throws .outOfRange when it doesn't fit.
   public mutating func place(_ stitch: Stitch, col: Int, row: Int) throws(DesignError) {
     guard (0..<height).contains(row), col >= 0, col + stitch.span <= width else {
@@ -172,12 +181,15 @@ public struct Chart<Cell: ChartCell>: Hashable, Codable, Sendable {
     }
   }
 
+  /// Replaces one cell, color included. Unlike `place`, it leaves a cable's other cells as they are.
+  /// Throws .outOfRange off the grid.
   public mutating func set(col: Int, row: Int, to stitch: Cell) throws(DesignError) {
     guard (0..<width).contains(col), (0..<height).contains(row) else { throw .outOfRange }
     cells[row * width + col] = stitch
   }
 
-  /// Keeps the bottom-left overlap; new cells take `fill`. A bad size changes nothing.
+  /// Keeps the bottom-left overlap; new cells take `fill`. The box is cut to the new size, or
+  /// becomes the whole chart when nothing of it is left. A bad size throws and changes nothing.
   public mutating func resize(width: Int, height: Int, fill: Cell = Cell(.knit)) throws(DesignError)
   {
     var next = try Chart(width: width, height: height, fill: fill)
@@ -198,26 +210,29 @@ public struct Chart<Cell: ChartCell>: Hashable, Codable, Sendable {
     self = next
   }
 
-  /// The same grid with every cell transformed: Chart<Stitch> -> Chart<ColorStitch>, or recoloring
+  /// The same grid with every cell transformed: Chart<Stitch> -> Chart<ColorStitch>, or recoloring.
   public func map<T: ChartCell>(_ transform: (Cell) -> T) -> Chart<T> {
     Chart<T>(unchecked: width, height: height, cells: cells.map(transform), box: box)
   }
-  /// The colors the chart's stitches use, ascending. No-sttich cells aren't worked, so they dont' count.
+  /// The colors the chart's stitches use, ascending. No-stitch cells aren't worked, so they don't count.
   public var colorsUsed: [Int] {
     Set(cells.lazy.filter { $0.stitch != .noStitch }.map(\.color)).sorted()
   }
 
+  /// The stitches row r takes off the left needle, over the whole row.
   public func consumed(inRow r: Int) -> Int {
     row(r).reduce(0) { $0 + $1.stitch.consumes }
   }
 
+  /// The stitches row r puts on the right needle, over the whole row.
   public func produced(inRow r: Int) -> Int {
     row(r).reduce(0) { $0 + $1.stitch.produces }
   }
 
-  /// Odd box height (flat only), then unbalanced rows, then mismatches and growth, then cables, then
-  /// floats, each bottom to top. `growth` .growing lets the edges gain stitches and asks the box rows to
-  /// add whole repeats (the shawl); .fixed, the default, is every other template.
+  /// Everything wrong with the chart as knitting. Odd box height (flat only), then unbalanced rows, then
+  /// mismatches and growth, then cables, then floats, each bottom to top. `growth` .growing lets the edges
+  /// gain stitches and asks the box rows to add whole repeats (the shawl); .fixed, the default, is every
+  /// other template.
   public func issues(for construction: Construction, growth: Growth = .fixed) -> [ChartIssue] {
     var found: [ChartIssue] = []
     let bottom = box.rows.lowerBound
@@ -289,6 +304,8 @@ public struct Chart<Cell: ChartCell>: Hashable, Codable, Sendable {
     return found
   }
 
+  /// One issue for each color in row r carried behind more than ChartIssue.longestFloat stitches, in color
+  /// order. The row is read as a loop, since its end meets the next repeat's start.
   private func floats(inRow r: Int) -> [ChartIssue] {
     let worked = row(r).enumerated()
       .filter { $0.element.stitch != .noStitch }  // a no-stitch cell has no yarn and takes no room
@@ -325,6 +342,8 @@ public struct Chart<Cell: ChartCell>: Hashable, Codable, Sendable {
     return out
   }
 
+  /// The size in range, a cell for every place, and the box inside. Says nothing about the knitting: that's
+  /// issues(for:growth:).
   public func validate() throws(DesignError) {
     guard Self.sides.contains(width), Self.sides.contains(height),
       cells.count == width * height

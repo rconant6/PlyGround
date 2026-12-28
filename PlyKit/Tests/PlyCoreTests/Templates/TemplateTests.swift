@@ -11,7 +11,6 @@ import Testing
     #expect(Template.standard(kind).kind == kind)
   }
 
-  // G3 has only the scarf; R2 adds .cowl and R3 adds .hat, each with its own checks here.
   @Test func scarfIsTheFirstKind() {
     #expect(Template.Kind.allCases.first == .scarf)
     #expect(Template.Kind.scarf.name == "Scarf")
@@ -59,7 +58,7 @@ import Testing
   @Test(arguments: Template.Kind.allCases)
   func everyStandardPlans(kind: Template.Kind) throws {
     // Each standard, at worsted with the seed chart, must give a knittable plan and a pattern.
-    // This grows by itself as R2 and R3 add kinds.
+    // A new kind is covered as soon as it's added.
     let derived = Template.standard(kind).derive(chart: sampleChart(for: kind), materials: .standard)
     let plan = try derived.plan.get()
     #expect(plan.castOn > 0)

@@ -15,6 +15,7 @@ public struct Film: Sendable {
   public private(set) var passes: Int = 0
   var sum: [SIMD3<Float>]  // width x height, row-major from the top
 
+  /// A black film: no passes yet.
   public init(width: Int, height: Int) {
     self.width = width
     self.height = height

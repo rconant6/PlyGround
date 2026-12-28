@@ -1,10 +1,9 @@
-// SetupForm: the template, yarn, gauge and the template's sizes. M1's form, generalized in M2.
-//
-// The form owns the editor and the focus, nothing else. Every edit goes through the editor's one
-// commit path, so each finished edit is one undo step and a bad value never lands.
 import PlyCore
 import SwiftUI
 
+/// The setup form: the template, yarn, gauge, colors and the template's sizes. It owns the editor and the focus,
+/// nothing else. Typed values and steppers go through the editor's one commit path, so each finished edit is one
+/// undo step and a bad value never lands.
 struct SetupForm: View {
   let document: KnitDocument  // ColorsSection edits it directly
   @State private var editor: SetupEditor

@@ -7,13 +7,13 @@
 
 import Foundation
 
-/// One color of yarn ina  design's palette. The color is plain sRGB numbers, so PlyCore stays Foundation-only;
+/// One color of yarn in a design's palette. The color is plain sRGB numbers, so PlyCore stays Foundation-only;
 /// the app and PlyRender turn it into their own color types.
 public struct YarnColor: Hashable, Codable, Sendable {
   public var name: String  // "Natural", "Navy"; may be empty (the letter stands in)
   public var red, green, blue: Double  // sRGB, 0...1
 
-  /// Each component clamped to 0...1; NaN becomes 0. A color picker can hand back wide-gamut values
+  /// Each component clamped to 0...1; NaN becomes 0. A color picker can hand back wide-gamut values.
   public init(name: String, red: Double, green: Double, blue: Double) {
     self.name = name
     self.red = red.isFinite ? min(max(red, 0), 1) : 0
@@ -24,7 +24,6 @@ public struct YarnColor: Hashable, Codable, Sendable {
   /// Undyed wool, the first color of every new design.
   public static let natural: YarnColor = .init(name: "Natural", red: 0.92, green: 0.88, blue: 0.80)
   /// What "Add Color" offers, in order: classic Fair Isle shades, approximate. Not a yarn database (to confirm).
-  /// natural, Navy, Red, Gold, Moss, Charcoal, Sky, Rose
   public static let suggested: [YarnColor] = [
     Self.natural,
     .init(name: "Navy", red: 0.15, green: 0.20, blue: 0.38),
@@ -36,7 +35,7 @@ public struct YarnColor: Hashable, Codable, Sendable {
     .init(name: "Rose", red: 0.85, green: 0.55, blue: 0.60),
   ]
 
-  /// Every component in 0...1: a decoded file isn't clamped by the init
+  /// Every component in 0...1: a decoded file isn't clamped by the init.
   public func validate() throws(DesignError) {
     let ok = 0.0...1.0
     try ok.require(red, or: .invalidColor)

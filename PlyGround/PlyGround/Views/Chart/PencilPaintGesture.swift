@@ -16,6 +16,7 @@
     let paint: (CGPoint) -> Void
     let end: () -> Void
 
+    /// What paints: the Pencil and a pointer, and a finger when it's allowed.
     private var touchTypes: [NSNumber] {
       let types: [UITouch.TouchType] =
         [.pencil, .indirectPointer] + (fingerPaints ? [.direct] : [])

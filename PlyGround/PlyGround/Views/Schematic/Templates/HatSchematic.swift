@@ -4,12 +4,12 @@
 //
 //  Created by Randy Conant on 12/13/26.
 //
-// The hat, drawn flattened: a rectangle for the brim and body, a trapezoid for the crown.
-// A straight-sided trapezoid is how hat schematics are usually drawn; the real crown is rounder,
-// but the drawing only needs to show the proportions.
 import PlyCore
 import SwiftUI
 
+/// The hat, drawn flattened: a rectangle for the brim and body, a trapezoid for the crown.
+/// A straight-sided trapezoid is how hat schematics are usually drawn; the real crown is rounder,
+/// but the drawing only needs to show the proportions.
 struct HatSchematic: TemplateSchematic {
   let spec: HatSpec
   let plan: HatPlan

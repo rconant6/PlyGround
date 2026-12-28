@@ -11,8 +11,9 @@ import UniformTypeIdentifiers
 
 // MARK: View
 
-/// The window: the chart, the fabric, the piece on the model or knitting mode fills the center. On the left, a collapsible sidebar with the piece's
-/// shape over the written pattern; on the right, the setup form as a collapsible inspector.
+/// The window: the chart, the fabric, the piece on the model or knitting mode fills the center. On the left, a
+/// collapsible sidebar with the piece's shape over the written pattern; on the right, the setup form as a
+/// collapsible inspector.
 struct ContentView: View {
   let document: KnitDocument
   @State private var window: WindowModel
@@ -24,7 +25,7 @@ struct ContentView: View {
 
   /// What fills the center, per window and restored with it.
   @SceneStorage("center") private var storedCenter: Center = .chart
-  /// Per window, and restored with it.
+  /// Whether the setup inspector is open: per window, and restored with it.
   @SceneStorage("showSetup") private var storedSetup = true
 
   @AppStorage(.units) private var units: Units
@@ -182,7 +183,7 @@ struct ContentView: View {
 }
 
 extension ContentView {
-  /// Where the Chart / Fabric / Model switch sits. The Mac's title bar centers it. On the iPad the
+  /// Where the Chart / Fabric / Model / Knit switch sits. The Mac's title bar centers it. On the iPad the
   /// principal spot is the document's title, whose tap opens rename: there it goes leading instead.
   fileprivate static var centerPlacement: ToolbarItemPlacement {
     #if os(macOS)

@@ -4,9 +4,9 @@
 //
 //  Created by Randy Conant on 12/13/26.
 //
-// The scarf's setup form, as data: M1's Size and Border sections. SizeSection draws it.
 import PlyCore
 
+/// The scarf's setup form, as data. SizeSection draws it.
 extension ScarfSpec: SpecForm {
   static var caseKey: WritableKeyPath<Template, ScarfSpec?> & Sendable { \.scarf }
 

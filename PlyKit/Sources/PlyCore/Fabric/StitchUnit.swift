@@ -5,8 +5,8 @@
 //  Created by Randy Conant on 12/20/26.
 //
 
-/// One stitch as the knitter works it: one cell, or a whole cable. Used by Chart, PatternWriter and the
-/// chart editor, so it has its own file.
+/// One stitch as the knitter works it: one cell, or a whole cable. Made by
+/// Chart.units(inRow:cols:).
 public struct StitchUnit: Hashable, Sendable {
   public let cols: Range<Int>  // the chart columns it covers: span cells, or 1
   public let stitch: Stitch

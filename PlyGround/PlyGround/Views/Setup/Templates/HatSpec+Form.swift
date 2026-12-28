@@ -4,9 +4,9 @@
 //
 //  Created by Randy Conant on 12/13/26.
 //
-// The hat's setup form, as data. SizeSection draws it.
 import PlyCore
 
+/// The hat's setup form, as data. SizeSection draws it.
 extension HatSpec: SpecForm {
   static var caseKey: WritableKeyPath<Template, HatSpec?> & Sendable { \.hat }
 

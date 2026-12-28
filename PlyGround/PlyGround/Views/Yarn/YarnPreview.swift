@@ -13,6 +13,7 @@ import SwiftUI
 
 /// The Yarn window's state, and its render loop. Not part of any design: nothing here is saved.
 @Observable final class YarnPreview {
+  // A new weight or fiber starts from its standard build, dropping changes to the plies and twist.
   var weight: YarnWeight = .worsted { didSet { yarn = .standard(weight, fiber: fiber) } }
   var fiber: Fiber = .wool { didSet { yarn = .standard(weight, fiber: fiber) } }
   var yarn: YarnStructure = .standard(.worsted) { didSet { restart() } }
@@ -20,15 +21,16 @@ import SwiftUI
   /// What renders the swatch. Defaults to what this Mac's GPU does fastest; changing it starts over.
   var engine: SwatchEngine = .preferred(for: MTLCreateSystemDefaultDevice()) { didSet { restart() } }
 
+  /// The swatch so far; nil before the first pass.
   private(set) var image: CGImage?
-  private(set) var passes = 0
+  private(set) var passes = 0  // how many passes `image` averages
   /// Why the render fell back to the CPU, or stopped; nil when nothing went wrong.
   private(set) var engineNote: String?
   /// The latest pass's time, in milliseconds.
   private(set) var msPerPass: Double?
 
-  static let targetPasses = 64
-  static let width = 800, height = 400
+  static let targetPasses = 64  // samples per pixel when it's done
+  static let width = 800, height = 400  // pixels
 
   @ObservationIgnored private var task: Task<Void, Never>?
 
@@ -80,6 +82,7 @@ import SwiftUI
     }
   }
 
+  /// Cancels the render, keeping the image it has.
   func stop() {
     task?.cancel()
   }

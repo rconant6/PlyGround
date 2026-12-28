@@ -17,6 +17,7 @@ struct YarnScene: Sendable {
   let studio: Studio
   let lobes: FiberBSDF.Lobes
 
+  /// What was hit. `h` is where across the fiber, −1…1.
   enum Surface {
     case card
     case fiber(
@@ -25,12 +26,14 @@ struct YarnScene: Sendable {
     )
   }
 
+  /// Where a ray landed: `t` along it, and that point.
   struct Hit {
     let t: Float
     let point: SIMD3<Float>
     let surface: Surface
   }
 
+  /// Builds the fibers and the BVH: slow. The same seed gives the same strand.
   init(
     yarn: YarnStructure,
     color: YarnColor,
@@ -47,6 +50,7 @@ struct YarnScene: Sendable {
     self.lobes = FiberBSDF.Lobes(look: look)
   }
 
+  /// The nearest thing the ray meets: a fiber, else the card (the plane z = 0), else nil.
   func intersect(_ ray: Ray) -> Hit? {
     let tCard = ray.direction.z < 0 ? -ray.origin.z / ray.direction.z : .infinity
 

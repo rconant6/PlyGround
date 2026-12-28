@@ -7,7 +7,7 @@
 
 import simd
 
-/// One straight piece of one fiber.
+/// One straight piece of one fiber. Copied to the GPU as is: 48 bytes, YarnGeometry.metal's Segment.
 struct FiberSegment: Sendable {
   var a, b: SIMD3<Float>
   var radius: Float

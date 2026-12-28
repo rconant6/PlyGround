@@ -9,6 +9,7 @@ import Foundation
 
 /// Named charts to start a design from. Bundled as JSON (StitchLibrary.json), decoded once.
 public enum StitchLibrary {
+  /// One named chart, stitches only: the design's main color is used for all of it.
   public struct Entry: Hashable, Codable, Sendable, Identifiable {
     public let name: String
     public let notes: String  // one line for the menu's help: what it is, where it's used

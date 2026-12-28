@@ -26,10 +26,12 @@ struct AABB: Sendable {
     hi = pointwiseMax(a, b)
   }
 
+  /// The box around both.
   func union(_ other: AABB) -> AABB {
     AABB(lo: pointwiseMin(lo, other.lo), hi: pointwiseMax(hi, other.hi))
   }
 
+  /// Grown by r on every side.
   func padded(by r: Float) -> AABB {
     AABB(lo: lo - r, hi: hi + r)
   }

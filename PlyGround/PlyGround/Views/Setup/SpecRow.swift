@@ -9,7 +9,7 @@
 /// One row of a spec's form. `S` is the spec (HatSpec, …); the key paths are rooted at it,
 /// so a row for a field the spec doesn't have won't compile.
 ///
-/// Two kinds cover every M2 field: every typed number is a length, every stepper is a count.
+/// Two kinds cover every field: every typed number is a length, every stepper is a count.
 /// A new kind is a new case, and SizeSection's switch makes it a compile error until it's drawn.
 enum SpecRow<S> {
   /// A typed box in cm or in. Commits on Return or when focus leaves, named by the field.

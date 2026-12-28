@@ -13,9 +13,10 @@
 
 /// The system pasteboard on either platform.
 enum Pasteboard {
+  /// Replaces what's on the pasteboard with this text.
   static func copy(_ text: String) {
     #if os(macOS)
-      // A pasteboard must be cleared before writing, or setData is refused.
+      // A pasteboard must be cleared before writing, or setString is refused.
       NSPasteboard.general.clearContents()
       NSPasteboard.general.setString(text, forType: .string)
     #else

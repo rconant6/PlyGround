@@ -7,12 +7,14 @@
 
 import PlyCore
 
-/// A Fabric placed in space: one instance per stitch, and the piece's size
+/// A Fabric placed in space: one instance per stitch, and the piece's size.
 public struct FabricGeometry: Sendable {
   public let instances: [StitchInstance]  // bottom row first, each row left->right
   public let size: SIMD2<Float>  // cm: widest row's width * all rows' height
   public let stitchSize: SIMD2<Float>  // cm: one cell, (stitchCm, rowCm)
 
+  /// Each row is centered on the widest one, so a crown's shorter rows narrow evenly from both sides. A color
+  /// past Palette.capacity takes the last one.
   public init(fabric: Fabric) {
     let w = Float(fabric.stitchCm)
     let h = Float(fabric.rowCm)

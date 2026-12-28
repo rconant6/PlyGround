@@ -7,6 +7,8 @@
 
 import SwiftUI
 
+/// The Chart menu: the brush, the library and the repeat box, for the front window. Greyed out unless its Chart
+/// tab is showing.
 struct ChartMenuItems: View {
   @FocusedValue(\.window) private var window  // WindowModel?
 

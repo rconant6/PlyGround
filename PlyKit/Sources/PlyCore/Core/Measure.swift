@@ -1,4 +1,4 @@
-// Measure: the measurement facts PlyCore relies on (the inch, the yard, the gauge spans). Step P9.
+// Measure: the measurement facts PlyCore relies on (the inch, the yard, the gauge spans).
 
 /// Measurement facts. A namespace with no cases: it can't be created, it only holds constants.
 public enum Measure {

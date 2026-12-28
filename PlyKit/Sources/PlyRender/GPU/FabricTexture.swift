@@ -7,7 +7,7 @@
 
 import Metal
 
-/// The fabric drawn by M3's renderer into a texture the size of the piece, for wrapping on the model.
+/// The fabric drawn by FabricRenderer into a texture the size of the piece, for wrapping on the model.
 enum FabricTexture {
   // a 0.5 cm stitch is 12 px: crisp at a normal distance (look)
   static let pixelsPerCm: Float = 24
@@ -28,6 +28,8 @@ enum FabricTexture {
     )
   }
 
+  /// Draws the piece into a new mipmapped texture, and waits for the GPU to finish. Changes what `renderer`
+  /// shows, so it must be one kept for this.
   @MainActor static func make(
     _ geometry: FabricGeometry,
     palette: Palette,

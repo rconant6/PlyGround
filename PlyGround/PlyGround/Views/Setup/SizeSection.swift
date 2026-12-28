@@ -4,15 +4,15 @@
 //
 //  Created by Randy Conant on 12/13/26.
 //
-// Every template's size section: draws a spec's form() as Form sections.
-//
-// Two sources, two jobs. The labels and `enabled` rules read `spec`, the value the form's switch
-// passed in: the switch only builds this view for a matching case, so it's never optional. The
-// bindings go through the editor and S.caseKey: they're read and written later than this body
-// runs, so they check the live draft each time.
 import PlyCore
 import SwiftUI
 
+/// Every template's size section: draws a spec's form() as Form sections.
+///
+/// Two sources, two jobs. The labels and `enabled` rules read `spec`, the value the form's switch
+/// passed in: the switch only builds this view for a matching case, so it's never optional. The
+/// bindings go through the editor and S.caseKey: they're read and written later than this body
+/// runs, so they check the live draft each time.
 struct SizeSection<S: SpecForm>: View {
   /// Known: the form's switch matched the case. For the labels and the enabled rules.
   let spec: S

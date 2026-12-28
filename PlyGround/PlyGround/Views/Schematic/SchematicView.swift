@@ -1,10 +1,10 @@
-// SchematicView: the piece's shape, dimensions and numbers, for the left sidebar.
-//
-// Picks the template's drawing, fits it, and shows the numbers under it. Each template's drawing
-// lives in Templates/; the marks they share are the SchematicPen.
 import PlyCore
 import SwiftUI
 
+/// The piece's shape, dimensions and numbers, for the left sidebar.
+///
+/// Picks the template's drawing, fits it, and shows the numbers under it. Each template's drawing
+/// lives in Templates/; the marks they share are the SchematicPen.
 struct SchematicView: View {
   /// The asked sizes live in the template; the plan has the knitted ones.
   let design: Design
@@ -80,6 +80,7 @@ struct SchematicView: View {
     }
   }
 
+  /// The lines as two columns, label and value.
   private func numbers(_ lines: [SummaryLine]) -> some View {
     Grid(alignment: .leading, horizontalSpacing: 16, verticalSpacing: 4) {
       ForEach(lines, id: \.label) { line in

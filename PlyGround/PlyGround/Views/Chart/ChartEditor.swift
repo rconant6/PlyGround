@@ -1,8 +1,8 @@
-// ChartEditor: brush bar, Canvas grid, drag (or the Pencil) to paint, pinch to zoom, hover to preview.
-// Issues and row numbers follow the template's construction.
 import PlyCore
 import SwiftUI
 
+/// Brush bar, Canvas grid, drag (or the Pencil) to paint, pinch to zoom, hover to preview.
+/// Issues and row numbers follow the template's construction.
 struct ChartEditor: View {
   @Bindable var window: WindowModel
 
@@ -12,11 +12,11 @@ struct ChartEditor: View {
 
   @Environment(\.undoManager) private var undo
 
-  @State private var draft: Chart<ColorStitch>?  // chart where the drag is painting or nil
-  @State private var lastCell: Cell?  // where the drag was last frame to fill gap to next
+  @State private var draft: Chart<ColorStitch>?  // the chart the drag is painting; nil between strokes
+  @State private var lastCell: Cell?  // the stroke's last cell, to fill the gap to the next
   @State private var hoverCell: Cell?  // under the Pencil's tip or the mouse; nil when away
 
-  @GestureState private var pinch: CGFloat = 1  // the pinch in progress, on top of it
+  @GestureState private var pinch: CGFloat = 1  // the pinch in progress, on top of window.zoom
 
   @AppStorage(.paintWithFinger) private var paintWithFinger  // iPad only
   // The cells the drag's last cable covers (a row and its columns), so dragging across them doesn't
@@ -105,6 +105,7 @@ struct ChartEditor: View {
     ToolGroup("Start from") { LibraryMenu(document: document) }
   }
 
+  /// The chart on screen: the stroke's draft while one is painting, else the design's.
   private var shown: Chart<ColorStitch> {
     draft ?? document.design.chart
   }
@@ -130,6 +131,7 @@ struct ChartEditor: View {
     ChartDrawing(chart: shown, colors: colors, construction: construction, cellSize: cellSize)
   }
 
+  /// One point of a stroke: paints the draft, not the design, so the whole stroke is one edit.
   private func paint(at p: CGPoint) {
     if draft == nil { draft = document.design.chart }
 
@@ -184,6 +186,7 @@ struct ChartEditor: View {
     }
   }
 
+  /// The stroke is over: the draft becomes the design's chart, as one undo step.
   private func commitDraft() {
     defer {
       draft = nil

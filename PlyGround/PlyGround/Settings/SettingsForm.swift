@@ -18,7 +18,8 @@ struct SettingsForm: View {
   @AppStorage(.keepAwake) private var keepAwake: Bool
   @AppStorage(.instructionSize) private var instSize: InstructionSize
 
-  static let zooms: [Double] = [0.75, 1, 1.5, 2]  // 18 to 48 points a cell (a look)
+  /// The default chart sizes on offer: 18 to 48 points a cell (a look).
+  static let zooms: [Double] = [0.75, 1, 1.5, 2]
 
   var body: some View {
     Form {

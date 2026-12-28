@@ -4,11 +4,11 @@
 //
 //  Created by Randy Conant on 12/13/26.
 //
-// The cowl, drawn flattened the way a tube lies on a table: half its circumference across,
-// its height up, cast-on at the bottom, with the garter borders shaded.
 import PlyCore
 import SwiftUI
 
+/// The cowl, drawn flattened the way a tube lies on a table: half its circumference across,
+/// its height up, cast-on at the bottom, with the garter borders shaded.
 struct CowlSchematic: TemplateSchematic {
   let spec: CowlSpec
   let plan: CowlPlan

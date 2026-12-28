@@ -4,14 +4,14 @@
 //
 //  Created by Randy Conant on 12/13/26.
 //
-// The setup form's draft and its one commit path. The form owns it (@State); every section shares it.
-//
-// Typing changes only `draft`. A commit validates the draft inside the document's edit, so a bad
-// value is refused before anything changes, and each commit is one undo step. Numbers are shown and
-// typed in the chosen Units; PlyCore converts them back to cm, per-10 cm gauge and meters.
 import PlyCore
 import SwiftUI
 
+/// The setup form's draft and its one commit path. The form owns it (@State); every section shares it.
+///
+/// Typing changes only `draft`. A commit validates the draft inside the document's edit, so a bad
+/// value is refused before anything changes, and each commit is one undo step. Numbers are shown and
+/// typed in the chosen Units; PlyCore converts them back to cm, per-10 cm gauge and meters.
 @Observable @MainActor
 final class SetupEditor {
   /// A working copy of the design. The chart rides along but is never edited or committed from here.
@@ -113,6 +113,7 @@ final class SetupEditor {
 
   // MARK: commit
 
+  /// Commits the draft for a typed field, under that field's undo name.
   func commit(_ field: SetupField, undo: UndoManager?) {
     commit(field.actionName, from: field, undo: undo)
   }

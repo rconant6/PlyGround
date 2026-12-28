@@ -61,9 +61,10 @@ public struct FabricView {
     view.setNeedsDisplay(view.bounds)
   }
 
+  /// What outlives each FabricView value: SwiftUI makes a new one on every update.
   @MainActor public final class Coordinator {
     var renderer: FabricRenderer?
-    var shown: Fabric?
+    var shown: Fabric?  // what the renderer has: compared before rebuilding
   }
 }
 

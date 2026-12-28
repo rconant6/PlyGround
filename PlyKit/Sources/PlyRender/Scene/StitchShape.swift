@@ -8,7 +8,7 @@
 import PlyCore
 
 /// The shapes the fragment shader can draw. The raw values are the shader's constants:
-/// Keep in step with FabricShaders.metal
+/// keep them in step with FabricShaders.metal.
 public enum StitchShape: UInt32, CaseIterable, Sendable {
   case knit = 0  // a V
   case purl = 1  // horizontal bump
@@ -16,7 +16,8 @@ public enum StitchShape: UInt32, CaseIterable, Sendable {
   case leanRight = 3  // a V tipped right, right leg on top (k2tog)
   case leanLeft = 4  // the mirror (ssk)
 
-  /// What shape a stitch shows. nil for noStitch, which a Fabric cannot hold
+  /// The shape a stitch shows. Twisted and slipped stitches and cables have no shape of their own yet: they
+  /// show as knits. Nil for noStitch, which a Fabric can't hold.
   public init?(_ stitch: Stitch) {
     switch (stitch.lean, stitch) {
     case (.right, _): self = .leanRight

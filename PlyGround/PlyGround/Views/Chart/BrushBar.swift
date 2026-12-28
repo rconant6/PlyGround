@@ -5,10 +5,10 @@
 //  Created by Randy Conant on 12/14/26.
 //
 
-// BrushBar: the strip under the chart. Stitch tiles, then a tile per palette color; the brush is highlighted.
 import PlyCore
 import SwiftUI
 
+/// The strip under the chart. Stitch tiles, then a tile per palette color; the brush is highlighted.
 struct BrushBar: View {
   @Binding var brush: ChartBrush
   let colors: [YarnColor]

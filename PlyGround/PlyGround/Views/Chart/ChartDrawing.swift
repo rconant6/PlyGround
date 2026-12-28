@@ -1,8 +1,8 @@
-// ChartDrawing: the chart as drawn, its geometry and every mark on it. The chart editor paints
-// through it, and the Knit tab shows it read-only with the current row outlined.
 import PlyCore
 import SwiftUI
 
+/// The chart as drawn, its geometry and every mark on it. The chart editor paints through it, the Knit tab shows
+/// it read-only with the current row outlined, and the symbol key draws its samples with it.
 struct ChartDrawing {
   /// A cell in chart coordinates: row 0 at the bottom, col 0 at the left.
   struct Cell: Equatable {
@@ -31,6 +31,7 @@ struct ChartDrawing {
       height: CGFloat(chart.height) * cellSize + Self.footer,
     )
   }
+  /// The cells alone, without the numbers and badges.
   var gridSize: CGSize {
     CGSize(
       width: CGFloat(chart.width) * cellSize,
@@ -47,6 +48,7 @@ struct ChartDrawing {
     return Cell(col: col, row: row)
   }
 
+  /// A cell's square in the drawing, where y runs down: the bottom row has the largest y.
   func rect(of cell: Cell) -> CGRect {
     CGRect(
       x: gridOrigin.x + CGFloat(cell.col) * cellSize,
@@ -56,15 +58,16 @@ struct ChartDrawing {
     )
   }
 
-  private var gridOrigin: CGPoint { CGPoint(x: Self.badge + Self.numbers, y: 0) }
-  private var gridEnd: CGFloat { gridOrigin.x + CGFloat(chart.width) * cellSize }
-
   // x: 0 ──── 30 ──── 54 ─────────────────────── gridEnd ──── gridEnd+24
   //    │ badge │ WS #s │          grid            │   RS #s   │
   // y: 0 ┬
   //      │  (chart.height · cell)
   // gridBottom ┴────────────── column numbers (footer, 18) ─────────
   // gridEnd = gridOrigin.x + width·cell and gridBottom = height·cell
+  private var gridOrigin: CGPoint { CGPoint(x: Self.badge + Self.numbers, y: 0) }
+  private var gridEnd: CGFloat { gridOrigin.x + CGFloat(chart.width) * cellSize }
+
+  /// A row or column number.
   private func label(_ s: String) -> Text {
     Text(verbatim: s)
       .font(.caption2.monospaced())
@@ -102,10 +105,11 @@ struct ChartDrawing {
     ctx.fill(Path(square), with: .color(fill(preview).opacity(0.6)))
     ctx.stroke(Path(square.insetBy(dx: 1, dy: 1)), with: .color(.accentColor), lineWidth: 2)
   }
-  /// The fill for a cell: its yarn, or grey for no-stitch. A color outside the palette shows as A.
+  /// The fill for a cell: its yarn, or grey for no-stitch.
   private func fill(_ cell: ColorStitch) -> Color {
     cell.stitch == .noStitch ? .gray.opacity(0.45) : yarn(cell).color
   }
+  /// The cell's yarn. A color outside the palette is A.
   private func yarn(_ cell: ColorStitch) -> YarnColor {
     colors[colors.indices.contains(cell.color) ? cell.color : 0]
   }
@@ -176,6 +180,7 @@ struct ChartDrawing {
       }
     }
   }
+  /// The point t of the way from a to b.
   private func lerp(_ a: CGPoint, _ b: CGPoint, _ t: CGFloat) -> CGPoint {
     CGPoint(x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t)
   }
@@ -187,7 +192,8 @@ struct ChartDrawing {
     let bottomRight = rect(of: Cell(col: box.cols.upperBound - 1, row: box.rows.lowerBound))
     ctx.stroke(Path(topLeft.union(bottomRight)), with: .color(.red), lineWidth: 2.5)
   }
-  /// A fixed dark grey whatever the yarn, not .primary: on dark yarn the lines are faint but still read.
+  /// The grid's lines, heavier every tenth. A fixed dark grey whatever the yarn, not .primary: on dark yarn
+  /// the lines are faint but still read.
   private func drawGrid(_ ctx: inout GraphicsContext) {
     let bottom = CGFloat(chart.height) * cellSize
     let thin = GraphicsContext.Shading.color(.black.opacity(0.3))
@@ -234,6 +240,7 @@ struct ChartDrawing {
       ctx.draw(label("\(chart.width - c)"), at: CGPoint(x: x, y: footerY), anchor: .center)
     }
   }
+  /// A tinted band over each unbalanced (red) or mismatched (orange) row, and its stitch difference at the left.
   private func drawIssues(
     _ ctx: inout GraphicsContext,
     issues: [ChartIssue],

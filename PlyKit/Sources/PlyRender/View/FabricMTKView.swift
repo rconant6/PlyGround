@@ -12,12 +12,14 @@ import MetalKit
   import UIKit
 #endif
 
-/// The Metal view that takes the gestures. It owns nothing; the renderer it points at does the work.
+/// The fabric's view: drag or scroll to move, pinch or ⌘-scroll (or a plain mouse wheel) to zoom, double-click
+/// (double-tap) to fit. It owns nothing; the renderer it points at does the work.
 public final class FabricMTKView: MTKView {
   weak var renderer: FabricRenderer?
   private var viewSize: SIMD2<Float> { SIMD2(Float(bounds.width), Float(bounds.height)) }
 
   #if os(macOS)
+    /// The pointer in view points. A Mac view's y is already up, FabricCamera's way.
     private func point(_ e: NSEvent) -> SIMD2<Float> {
       let p = convert(e.locationInWindow, from: nil)
       return SIMD2(Float(p.x), Float(p.y))

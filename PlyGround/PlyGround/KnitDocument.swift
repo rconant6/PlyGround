@@ -35,6 +35,7 @@ extension UTType {
 
   // MARK: files (background: bytes ↔ Design, never touches self)
 
+  /// Opening: the file's bytes to a Design. A file that isn't one throws, and the alert says why.
   nonisolated func reader(
     configuration: sending ReadConfiguration
   ) -> sending FileWrapperDocumentReader<Design> {
@@ -46,6 +47,7 @@ extension UTType {
     }
   }
 
+  /// Saving: the snapshot's Design to bytes, always in the current file version.
   nonisolated func writer(
     configuration: sending WriteConfiguration
   ) -> sending FileWrapperDocumentWriter<Design> {
@@ -71,7 +73,8 @@ extension UTType {
 
   // MARK: editing
 
-  /// The one edit door. `change` works on a copy; a throw or a no-op changes nothing.
+  /// The one edit door. `change` works on a copy; a throw or a no-op changes nothing. Each edit is one undo step,
+  /// except that a `coalescing` one joins a coalescing edit of the same name made less than coalesceWindow ago.
   func edit(
     _ actionName: String,
     undo: UndoManager?,

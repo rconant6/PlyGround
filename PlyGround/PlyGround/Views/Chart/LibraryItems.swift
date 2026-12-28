@@ -26,7 +26,7 @@ struct LibraryItems: View {
     }
   }
 
-  /// The note after a disabled entry's name: which side of the shawl it belongs on.
+  /// The note after a disabled entry's name: which templates it's for.
   private func whereItFits(_ entry: StitchLibrary.Entry) -> String {
     entry.growth == .growing ? "(for the shawl)" : "(not for the shawl)"
   }

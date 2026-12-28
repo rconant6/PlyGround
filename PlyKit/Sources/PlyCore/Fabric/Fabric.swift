@@ -12,16 +12,19 @@ public struct Fabric: Hashable, Sendable {
   public let stitchCm: Double  // one stitch's width: 10 / stitchesPer10cm
   public let rowCm: Double  // one row's height: 10 / rowsPer10cm
 
-  /// the most stitches in any row (the piece's width in stitches)
+  /// The most stitches in any row (the piece's width in stitches).
   public var widest: Int {
     rows.lazy.map(\.count).max() ?? 0
   }
-  /// the number of stitches in the piece
+  /// The number of stitches in the piece.
   public var stitchCount: Int { rows.reduce(0) { $0 + $1.count } }
 
+  /// The widest row's width.
   public var widthCm: Double { Double(widest) * stitchCm }
+  /// Every row's height, cast-on to top.
   public var heightCm: Double { Double(rows.count) * rowCm }
 
+  /// Rows as they show from the RS (see `rows`), at the size the gauge gives a stitch.
   public init(rows: [[ColorStitch]], gauge: Gauge) {
     self.rows = rows
     self.rowCm = gauge.heightCm(ofRows: 1)
@@ -34,7 +37,8 @@ public struct Fabric: Hashable, Sendable {
   }
 
   /// One chart row as it shows in the fabric: the left edge once,
-  /// the box repeats times, the right edge once."
+  /// the box repeats times, the right edge once.
+  /// No-stitch cells are left out: nothing is knit there.
   public static func chartRow(
     _ r: Int,
     of chart: Chart<some ChartCell>,

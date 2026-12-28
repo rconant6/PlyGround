@@ -1,9 +1,9 @@
-// KnitPane: knitting mode. The row to knit next, its side, its instruction and the stitches after it,
-// which time through the repeat it is, and the chart with that row outlined. Next and back by button
-// or key. Progress goes to the ProgressStore, never into the design.
 import PlyCore
 import SwiftUI
 
+/// Knitting mode. The row to knit next, its side, its instruction and the stitches after it,
+/// which time through the repeat it is, and the chart with that row outlined. Next and back by button
+/// or key. Progress goes to the ProgressStore, never into the design.
 struct KnitPane: View {
   @Bindable var window: WindowModel
   private var document: KnitDocument {
@@ -32,11 +32,13 @@ struct KnitPane: View {
     }
   }
 
+  /// Why the design can't be sized, or nil when it can.
   private var failure: String? {
     if case .failure(let error) = document.derived.plan { return error.errorDescription }
     return nil
   }
 
+  /// The pane for a design that can be knit: the row's card, the chart, and the buttons along the bottom.
   private func knitting(_ guide: KnitGuide) -> some View {
     let progress = store.progress(for: document.design.id).clamped(to: guide)
     let lines = document.derived.lines
@@ -140,6 +142,7 @@ struct KnitPane: View {
     }
   }
 
+  /// Every row done: what's left to do, from the lines after the last row.
   private func finished(_ guide: KnitGuide, lines: [PatternLine]) -> some View {
     VStack(spacing: 8) {
       Label("All \(guide.count) rows done", systemImage: "checkmark.seal")
@@ -163,6 +166,7 @@ struct KnitPane: View {
     }
   }
 
+  /// Back, Next Row and Start Over.
   private func controls(_ progress: KnitProgress, _ guide: KnitGuide) -> some View {
     HStack(spacing: 12) {
       Button {

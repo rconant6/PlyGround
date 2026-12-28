@@ -1,12 +1,15 @@
-// Gauge: stitches and rows per 10 cm, swatch math, yardage. Step P2.
+// Gauge: stitches and rows per 10 cm, swatch math, yardage.
 
 /// Stitches and rows in 10 cm of fabric: everything sizes from this.
 public struct Gauge: Hashable, Codable, Sendable {
   public var stitchesPer10cm: Double
   public var rowsPer10cm: Double
 
-  public static let loopFactor = 6.0  // loop length ÷ stitch width: TODO: calibrate
-  public static let yardageBuffer = 1.10  // +10% so a project doesn't run short
+  /// Yarn in one stitch's loop ÷ the stitch's width: a stitch takes about six times its own width in yarn.
+  /// An estimate. TODO: calibrate
+  public static let loopFactor = 6.0
+  /// 10% more yarn than the stitches need, so a project doesn't run short (to confirm).
+  public static let yardageBuffer = 1.10
 
   /// Memberwise, unchecked: call `validate()` before trusting it.
   /// (Writing any init yourself removes the free memberwise one, and it
@@ -16,7 +19,8 @@ public struct Gauge: Hashable, Codable, Sendable {
     self.rowsPer10cm = rowsPer10cm
   }
 
-  /// From a measured swatch: counts over a width and height in cm.
+  /// From a measured swatch: counts over a width and height in cm. Throws .invalidGauge for a
+  /// count or size that isn't above 0, or a gauge out of range.
   public init(
     swatchStitches: Double,
     swatchRows: Double,
@@ -33,7 +37,7 @@ public struct Gauge: Hashable, Codable, Sendable {
     try validate()
   }
 
-  /// Both values finite and in (0, 100].
+  /// Both values finite and in (0, 100]: 100 is far finer than lace, about 36 stitches per 10 cm.
   public func validate() throws(DesignError) {
     let ok = 0.0...100.0
     guard ok.contains(stitchesPer10cm), stitchesPer10cm > 0,
@@ -41,17 +45,20 @@ public struct Gauge: Hashable, Codable, Sendable {
     else { throw .invalidGauge }
   }
 
-  /// Unrounded; the templates decide how to round.
+  /// Stitches across `cm`. Unrounded; the templates decide how to round.
   public func stitches(forCm cm: Double) -> Double { cm * stitchesPer10cm / 10 }
+  /// Rows up `cm`, unrounded.
   public func rows(forCm cm: Double) -> Double { cm * rowsPer10cm / 10 }
 
+  /// The width of n stitches side by side.
   public func widthCm(ofStitches n: Int) -> Double { Double(n) * 10 / stitchesPer10cm }
+  /// The height of n rows.
   public func heightCm(ofRows n: Int) -> Double { Double(n) * 10 / rowsPer10cm }
 
   /// Centimeters per stitch.
   public var stitchWidthCm: Double { 10 / stitchesPer10cm }
 
-  /// Yarn for 'n' stitches, in meters, with the buffer.
+  /// Yarn for `n` stitches, in meters, with the buffer.
   public func meters(forStitches n: Int) -> Double {
     Double(n) * stitchWidthCm * Self.loopFactor / 100 * Self.yardageBuffer
   }

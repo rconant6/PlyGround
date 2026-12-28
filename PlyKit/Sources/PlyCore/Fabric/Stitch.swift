@@ -1,16 +1,19 @@
-/// Stitch: what each stitch consumes and produces, how it is worked on each side, its chart symbol. Step P4.
+/// A stitch, as its chart cell shows it from the right side: what it consumes and produces, how it is worked
+/// on each side, its chart symbol. Saved by name, so a case is never renamed.
 public enum Stitch: String, CaseIterable, Codable, Sendable {
   case knit, purl, yo, k2tog, ssk, noStitch
   case ktbl, slip, c2f, c2b, c4f, c4b
 
+  /// The way a decrease tilts, seen from the right side.
   public enum Lean: Hashable, Sendable {
     case left, right
   }
+  /// Where a cable holds its first stitches while the next are worked: in front of the work or behind it.
   public enum Cross: Hashable, Sendable {
     case front, back
   }
 
-  /// Which way a decrease tilts. The stitch on top decides it
+  /// Which way a decrease tilts. The stitch on top decides it. Nil when it isn't a decrease.
   public var lean: Lean? {
     switch self {
     case .k2tog: .right
@@ -18,6 +21,7 @@ public enum Stitch: String, CaseIterable, Codable, Sendable {
     case .knit, .purl, .yo, .noStitch, .ktbl, .slip, .c2f, .c2b, .c4f, .c4b: nil
     }
   }
+  /// Which way a cable crosses. Nil when it isn't a cable.
   public var cross: Cross? {
     switch self {
     case .c2f, .c4f: .front
@@ -26,7 +30,7 @@ public enum Stitch: String, CaseIterable, Codable, Sendable {
     }
   }
 
-  // Cells one stitch of this kind covers
+  /// Chart cells one stitch of this kind covers: a cable's 2 or 4, else 1.
   public var span: Int {
     switch self {
     case .c2f, .c2b: 2
@@ -35,7 +39,7 @@ public enum Stitch: String, CaseIterable, Codable, Sendable {
     }
   }
 
-  /// stitches taken off the left needle
+  /// Stitches one cell takes off the left needle. A cable counts 1 in each of its cells.
   public var consumes: Int {
     switch self {
     case .knit, .purl, .ktbl, .slip, .c2f, .c2b, .c4f, .c4b: 1
@@ -43,12 +47,12 @@ public enum Stitch: String, CaseIterable, Codable, Sendable {
     case .yo, .noStitch: 0
     }
   }
-  /// stitches put on the right needle
+  /// Stitches one cell puts on the right needle.
   public var produces: Int {
     self == .noStitch ? 0 : 1
   }
 
-  /// How it is worked on that side
+  /// How it is written when worked on that side, so that it shows as its chart cell from the RS.
   public func abbreviation(on side: Side) -> String {
     switch (self, side) {
     case (.knit, .rs), (.purl, .ws): "k"
@@ -70,7 +74,8 @@ public enum Stitch: String, CaseIterable, Codable, Sendable {
     }
   }
 
-  /// The CYC chart symbol
+  /// The Craft Yarn Council (CYC) chart symbol. Empty for a knit (a blank cell), a no-stitch (a grey one) and
+  /// a cable (the chart draws its crossing over all its cells).
   public var symbol: String {
     switch self {
     case .knit, .noStitch: ""
@@ -103,7 +108,7 @@ public enum Stitch: String, CaseIterable, Codable, Sendable {
 }
 
 /// A stitch on its own is the cell of a stitch-only chart: a one-color chart, all in A. v1 and v2 files,
-/// the tests' charts, and stitch library are Chart<Stitch>
+/// the tests' charts, and the stitch library are Chart<Stitch>.
 extension Stitch: ChartCell {
   public init(_ stitch: Stitch) {
     self = stitch

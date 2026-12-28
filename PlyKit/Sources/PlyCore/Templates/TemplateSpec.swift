@@ -5,21 +5,28 @@
 //  Created by Randy Conant on 12/9/26.
 //
 
-/// What every templat's spec can do. Template.derive gets written once per generically
+/// What every template's spec can do, so Template.derive is written once, generically. A spec holds what the
+/// knitter asks for; its plan holds what really gets knitted.
 public protocol TemplateSpec: Hashable, Codable, Sendable {
-  associatedtype Planned: Hashable & Sendable  // ScarfPlan, CowlPlan, HatPlan
+  associatedtype Planned: Hashable & Sendable  // ScarfPlan, CowlPlan, HatPlan, ShawlPlan
 
+  /// The sizes a new design starts with.
   static var standard: Self { get }
 
   var construction: Construction { get }
   var growth: Growth { get }
 
+  /// Each size in its range, else .invalidSize.
   func validate() throws(DesignError)
+  /// The counts and real size for this chart and gauge. Throws when they can't be knit.
   func plan(body: Chart<some ChartCell>, materials: Materials) throws(DesignError) -> Planned
-  func pattern(plan: Planned, chart: Chart<some ChartCell>) -> [PatternLine]  // each spec hands off to PatternWriter
+  /// The written pattern. Each spec hands off to PatternWriter.
+  func pattern(plan: Planned, chart: Chart<some ChartCell>) -> [PatternLine]
+  /// Every stitch of the piece. Each spec hands off to Fabric.
   func fabric(plan: Planned, chart: Chart<some ChartCell>, gauge: Gauge) -> Fabric
 }
 
 extension TemplateSpec {
-  public var growth: Growth { .fixed } // default: scarf, cowl, hat don't change
+  /// The default: the scarf, cowl and hat keep their repeats across the same on every row.
+  public var growth: Growth { .fixed }
 }

@@ -5,7 +5,7 @@
 //  Created by Randy Conant on 12/15/26.
 //
 
-/// One vertex of a model mesh. Same layout as 'ModelVertex' in ModelShaders.metal: 48 bytes
+/// One vertex of a model mesh. Same layout as `ModelVertex` in ModelShaders.metal: 48 bytes
 /// (each SIMD3 takes 16, as a Metal float3 does; the struct pads to 16).
 public struct ModelVertex: Hashable, Sendable {
   public var position: SIMD3<Float>  // cm, model space

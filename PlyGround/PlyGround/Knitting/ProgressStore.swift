@@ -1,10 +1,10 @@
-// ProgressStore: where the knitter is in each design, one small JSON file per design id. Kept apart
-// from the design files, so counting rows never marks a window edited and never lands in undo.
-// The files live in the app's iCloud container when there is one, so the Mac and the iPad share them.
 import Foundation
 import Observation
 import PlyCore
 
+/// Where the knitter is in each design, one small JSON file per design id. Kept apart
+/// from the design files, so counting rows never marks a window edited and never lands in undo.
+/// The files live in the app's iCloud container when there is one, so the Mac and the iPad share them.
 @Observable final class ProgressStore {
   /// Where the files are: the local folder until iCloud answers, then the iCloud one.
   @ObservationIgnored private var folder: URL
@@ -85,6 +85,7 @@ import PlyCore
     self.query = query
   }
 
+  /// Reads every shown design's file again.
   private func refreshShown() {
     for id in shown { refresh(id) }
   }
@@ -133,6 +134,7 @@ import PlyCore
     }
   }
 
+  /// The design's progress from its file. Nil when there's no file, it can't be read, or it's still in iCloud.
   private func read(_ id: UUID) -> KnitProgress? {
     let url = file(for: id)
     // Not downloaded yet from the other device: ask for it; it's read on a later refresh. Reading it
@@ -153,10 +155,12 @@ import PlyCore
     return data.flatMap { try? KnitProgress(fileData: $0) }
   }
 
+  /// The design's file in the current folder.
   private func file(for id: UUID) -> URL {
     folder.appending(path: "\(id.uuidString).json", directoryHint: .notDirectory)
   }
 
+  /// `folder`, created if it's missing.
   private static func made(_ folder: URL) -> URL {
     try? FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
     return folder

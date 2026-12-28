@@ -58,5 +58,6 @@ public enum SwatchEngine: String, CaseIterable, Sendable, Identifiable {
 public protocol SwatchRendering: Sendable {
   var width: Int { get }
   var height: Int { get }
+  /// Adds pass n (from 0) to the film and gives it back: one more sample for every pixel.
   func render(pass n: Int, onto film: consuming Film) async throws(TraceError) -> Film
 }

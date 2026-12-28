@@ -11,14 +11,16 @@ extension Chart {
   public var regions: (left: Range<Int>, box: Range<Int>, right: Range<Int>) {
     (0..<box.cols.lowerBound, box.cols, box.cols.upperBound..<width)
   }
+  /// Rows below the box, worked once before the repeat.
   public var setupRows: Int {
     box.rows.lowerBound
-  }  // rows below the box
+  }
+  /// Rows above the box, worked once after the last repeat.
   public var finishingRows: Int {
     height - box.rows.upperBound
-  }  // rows above the box
+  }
 
-  /// Stitches taken (consumed) or made (produced) by the cells of row r in `cols`.
+  /// The stitches the cells of row r in `cols` take off the left needle.
   public func consumed(inRow r: Int, cols: Range<Int>) -> Int {
     var sum = 0
     for c in cols {
@@ -26,6 +28,7 @@ extension Chart {
     }
     return sum
   }
+  /// The stitches the cells of row r in `cols` put on the right needle.
   public func produced(inRow r: Int, cols: Range<Int>) -> Int {
     var sum = 0
     for c in cols {
@@ -53,7 +56,7 @@ extension Chart {
     setupRows + passes * box.rows.count + finishingRows
   }
   /// Which chart row body row i is, and in which pass of the box (0-based). Set-up rows are pass 0,
-  /// finishing rows the last pass.
+  /// finishing rows the last pass. Precondition: i is a row of the body.
   public func chartRow(forBodyRow i: Int, passes: Int) -> (row: Int, pass: Int) {
     precondition(0 <= i && i < bodyRowCount(passes: passes))
 

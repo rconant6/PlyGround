@@ -14,6 +14,7 @@ public struct KnitGuide: Hashable, Sendable {
   /// Notes after the last row (the bind-off, the crown's finish), as indices into the lines.
   public let tail: [Int]
 
+  /// How many rows the piece has.
   public var count: Int { rows.count }
 
   /// The row numbered `number`, or nil outside 1...count.
@@ -30,6 +31,7 @@ public struct KnitGuide: Hashable, Sendable {
     return row == 1 ? lead + own : own
   }
 
+  /// `lines` and `fabric` are one plan's: the lines give each row its words, the fabric its stitch count.
   public init(lines: [PatternLine], fabric: Fabric, construction: Construction) {
     let counted = lines.indices.filter { lines[$0].rows != nil }
     guard let first = counted.first, let last = counted.last else {

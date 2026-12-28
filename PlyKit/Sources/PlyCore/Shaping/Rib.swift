@@ -15,8 +15,10 @@ public struct Rib: Hashable, Codable, Sendable {
   /// Each count, knit and purl alike. Wider ribs stop pulling in, so they stop behaving like rib (to confirm).
   public static let okCount = 1...4
 
-  public var repeatWidth: Int { knit + purl }  // castOn must be multiple of this
+  /// One repeat's stitches. A ribbed cast-on must be a multiple of this.
+  public var repeatWidth: Int { knit + purl }
 
+  /// Both counts in okCount.
   public func validate() throws(DesignError) {
     // Each count on its own: the sum would pass k0 p2 (no knit column) and refuse k2 p4.
     try Self.okCount.require(knit, or: .invalidSize)

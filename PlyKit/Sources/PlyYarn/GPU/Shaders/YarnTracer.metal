@@ -72,7 +72,7 @@ struct BVHScene {
 };
 
 constant int maxDepth = 32;      // light yarn needs many bounces inside the strand
-constant int rouletteAfter = 4;
+constant int rouletteAfter = 4;  // bounces before a path may be stopped at random
 
 /// PathTracer.radiance: the light arriving back along `ray`, by one random path. Written once for any
 /// scene with `Hit intersect(Ray) const`, so the ray-tracing API's scene can use it too.

@@ -18,7 +18,7 @@ public struct ShawlSpec: TemplateSpec {
   // 60 cm deep: a mid-sized shawl; 2 garter stitches: the common edge on top-down patterns (to confirm)
   public static let standard = ShawlSpec(depthCm: 60, edgeStitches: 2)
 
-  // Public, because Swift's memberwise init is internal, and the app builds specs from its form.
+  /// Public, because Swift's memberwise init is internal, and the app builds specs from its form.
   public init(depthCm: Double, edgeStitches: Int) {
     self.depthCm = depthCm
     self.edgeStitches = edgeStitches

@@ -1,10 +1,10 @@
-// YarnWeight: the standard yarn weights, each with a typical gauge, needle range and name. Step P3.
+// YarnWeight: the standard yarn weights, each with a typical gauge, needle range and name.
 
 /// The Craft Yarn Council's standard weights, ordered. Saved by name.
 public enum YarnWeight: String, CaseIterable, Codable, Sendable {
   case lace, fingering, sport, dk, worsted, bulky, superBulky, jumbo
 
-  /// Translate name to Int 0..7
+  /// The council's number for the weight, 0 to 7, as printed on yarn labels.
   public var cycNumber: Int {
     switch self {
     case .lace: 0
@@ -18,6 +18,9 @@ public enum YarnWeight: String, CaseIterable, Codable, Sendable {
     }
   }
 
+  /// The gauge a label in this weight usually gives. Stitches are the middles of the Craft Yarn Council's
+  /// ranges in stockinette (worsted 16–20 → 18); it counts them over 4 in, taken here as 10 cm. Rows are 4 for
+  /// every 3 stitches, a usual stockinette proportion (to confirm).
   public var typicalGauge: Gauge {
 
     let stitches: Double =
@@ -35,6 +38,8 @@ public enum YarnWeight: String, CaseIterable, Codable, Sendable {
 
     return .init(stitchesPer10cm: stitches, rowsPer10cm: rows)
   }
+  /// The needle sizes usually used with the weight, in mm: the Craft Yarn Council's ranges. Its jumbo range
+  /// is open-ended; 25 mm (US 50) closes it here (to confirm).
   public var needlesMm: ClosedRange<Double> {
     switch self {
     case .lace: 1.5...2.25

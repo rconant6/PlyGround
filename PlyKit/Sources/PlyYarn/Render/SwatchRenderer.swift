@@ -8,7 +8,7 @@
 import Foundation
 import PlyCore
 
-/// The public entry point: a yarn's swatch card, built once, then rendered a pass at a time.
+/// The CPU engine: a yarn's swatch card, built once, then rendered a pass at a time.
 public struct SwatchRenderer: SwatchRendering {
   public let width: Int
   public let height: Int

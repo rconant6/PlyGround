@@ -1,13 +1,15 @@
-// Side: which face of the fabric a row is worked on (RS or WS). Step P4.
-
+/// Which face of the fabric a row is worked on: the right side (RS), which shows when the piece is worn, or
+/// the wrong side (WS).
 public enum Side: Hashable, Sendable {
   case rs, ws
 
-  // flat: row 0 from the cast-on is RS, then they alternate
+  /// Flat knitting: row 0 from the cast-on is RS, then they alternate. In the round, ask
+  /// Construction.side(ofRow:) instead.
   public init(row: Int) {
     self = row.isMultiple(of: 2) ? .rs : .ws
   }
 
+  /// The short form patterns use.
   public var label: String {
     switch self {
     case .rs: "RS"

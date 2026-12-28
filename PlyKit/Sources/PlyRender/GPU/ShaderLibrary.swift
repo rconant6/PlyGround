@@ -11,6 +11,8 @@ import Metal
 /// Loads a .metal file copied into the bundle as text, and compiles it: `swift build` doesn't compile .metal
 /// files, so both renderers compile theirs at runtime, and `swift test` covers them.
 enum ShaderLibrary {
+  /// `name` without its extension. Throws .noShaderSource when it isn't in the bundle, or .compile with the
+  /// compiler's message.
   static func make(device: MTLDevice, named name: String) throws(RenderError) -> MTLLibrary {
     // The file is plain text: read it, then compile it. makeLibrary(URL:) would expect an
     // already-compiled .metallib, and reject the text as an invalid library.

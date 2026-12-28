@@ -30,6 +30,7 @@ extension KnitDocument {
     }
   }
 
+  /// The box over every cell of the chart as it is now.
   private var wholeBox: RepeatBox {
     .whole(width: design.chart.width, height: design.chart.height)
   }

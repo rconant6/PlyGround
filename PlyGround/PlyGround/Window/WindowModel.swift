@@ -37,6 +37,7 @@ import SwiftUI
     self.zoom = Self.held(zoom)
   }
 
+  /// `zoom` held inside zoomRange.
   static func held(_ zoom: Double) -> Double {
     guard zoom < Self.zoomRange.upperBound else { return Self.zoomRange.upperBound }
     guard zoom > Self.zoomRange.lowerBound else { return Self.zoomRange.lowerBound }

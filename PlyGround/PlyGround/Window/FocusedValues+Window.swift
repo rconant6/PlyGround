@@ -8,5 +8,6 @@
 import SwiftUI
 
 extension FocusedValues {
-  @Entry var window: WindowModel?  // the front design window's, or nil
+  /// The front design window's model, for the menus. Nil when no design window is in front.
+  @Entry var window: WindowModel?
 }

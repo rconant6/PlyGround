@@ -1,5 +1,5 @@
 // Units: display units (metric or imperial). Converts what's stored (cm, gauge per 10 cm,
-// meters) for showing, and back for storing. Built on Measure. Step P9.
+// meters) for showing, and back for storing. Built on Measure.
 //
 // PlyCore stores cm and owns every conversion. The app only chooses which Units to show
 // and calls these functions; an app that converts by itself is outside PlyCore's guarantees.
@@ -30,6 +30,7 @@ public enum Units: String, CaseIterable, Sendable {
     }
   }
 
+  /// The unit's name after a length.
   public var lengthLabel: String {
     switch self {
     case .metric: "cm"
@@ -82,6 +83,7 @@ public enum Units: String, CaseIterable, Sendable {
     }
   }
 
+  /// The unit's name after a yarn length.
   public var yarnLabel: String {
     switch self {
     case .metric: "m"

@@ -1,13 +1,23 @@
-// DesignError: the one error every PlyCore operation throws.
-
+/// The one error every PlyCore operation throws. The app words them (DesignError+Messages).
 public enum DesignError: Error, Hashable, Sendable {
-  case invalidGauge  // stitches or rows per 10 cm not in (0, 100], or bad swatch
-  case invalidYarn  // meters per skein not in (0, 5000], or a YarnStructure's plies, twist or diameter out of range
-  case invalidSize  // a measurement, border or chart size out of range
-  case outOfRange  // a chart cell outside the grid
-  case unreadable  // a file that isn't a design
-  case unsupportedVersion(Int)  // a file from a newer PlyKit
-  case invalidShaping  // a crown or spread that can't be knit: too short for crown or more changes than the stitches allow
-  case invalidColor  // a color that is outside of sRGB values of 0...1
-  case invalidRepeat  // a box outside the chart or empty, a round chart with edge columns, // or a growing chart whose rows don't add whole repeats
+  /// Stitches or rows per 10 cm not in (0, 100], or a bad swatch.
+  case invalidGauge
+  /// Meters per skein not in 0.1...5000, or a YarnStructure's plies, twist or diameter out of range.
+  case invalidYarn
+  /// A measurement, border, rib or chart size out of range.
+  case invalidSize
+  /// A chart cell outside the grid.
+  case outOfRange
+  /// A file that isn't a design or progress, or a value that won't encode.
+  case unreadable
+  /// A file from a newer PlyKit.
+  case unsupportedVersion(Int)
+  /// A crown or spread that can't be knit: too short for its crown, or more changes than the stitches
+  /// allow.
+  case invalidShaping
+  /// A color component outside 0...1, a palette without 1 to 8 colors, or a cell whose color isn't in it.
+  case invalidColor
+  /// A box outside the chart, empty or all no-stitch, a round chart with edge columns, or a growing
+  /// chart whose rows don't add whole repeats.
+  case invalidRepeat
 }

@@ -15,6 +15,7 @@ struct SkipPayload {
   uint fiber, lo, hi;
 };
 
+/// The intersection function's answer to Metal: whether the ribbon is hit, and how far along the ray.
 struct RibbonResult {
   bool accept [[accept_intersection]];
   float distance [[distance]];

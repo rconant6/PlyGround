@@ -1,6 +1,6 @@
 // Step R1's tests (M6): the model's shaders compile from the terminal, the fabric's texture is the
 // piece at 24 px per cm with its mipmaps, and a model frame rendered offscreen shows the piece.
-// M3's RendererTests are unchanged: they check FabricRenderer's frames after its encode is split.
+// RendererTests checks FabricRenderer's own frames.
 // Uses the Mac's own GPU.
 import Metal
 import PlyCore

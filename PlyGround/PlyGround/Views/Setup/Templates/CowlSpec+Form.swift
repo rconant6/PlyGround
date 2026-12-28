@@ -4,9 +4,9 @@
 //
 //  Created by Randy Conant on 12/13/26.
 //
-// The cowl's setup form, as data. SizeSection draws it.
 import PlyCore
 
+/// The cowl's setup form, as data. SizeSection draws it.
 extension CowlSpec: SpecForm {
   static var caseKey: WritableKeyPath<Template, CowlSpec?> & Sendable { \.cowl }
 

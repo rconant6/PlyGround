@@ -4,9 +4,9 @@
 //
 //  Created by Randy Conant on 12/22/26.
 //
-// The shawl's setup form, as data. SizeSection draws it.
 import PlyCore
 
+/// The shawl's setup form, as data. SizeSection draws it.
 extension ShawlSpec: SpecForm {
   static var caseKey: WritableKeyPath<Template, ShawlSpec?> & Sendable { \.shawl }
 

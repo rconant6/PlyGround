@@ -5,6 +5,8 @@
 //  Created by Randy Conant on 12/21/26.
 //
 
+/// What to knit for a shawl: counts, and the blocked size (washed and pinned out to dry, which opens the
+/// lace) after rounding to whole passes.
 public struct ShawlPlan: Hashable, Sendable {
   public let castOn: Int
   public let edgeStitches: Int

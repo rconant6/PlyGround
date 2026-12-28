@@ -7,6 +7,8 @@
 
 import SwiftUI
 
+/// The View menu's items, for the front window: the four tabs (⌘1 to ⌘4), the setup inspector and the chart's
+/// zoom.
 struct ViewMenuItems: View {
   @FocusedValue(\.window) private var window  // WindowModel?
   @AppStorage(.chartZoom) private var defaultZoom

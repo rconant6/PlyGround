@@ -4,11 +4,11 @@
 //
 //  Created by Randy Conant on 12/13/26.
 //
-// "Decrease 100 to 93 evenly": a tool on its own, not part of the design. Recomputed live,
-// since nothing here is undoable or saved. PlyCore does the spreading and the wording.
 import PlyCore
 import SwiftUI
 
+/// "Decrease 100 to 93 evenly": a tool on its own, not part of the design. Recomputed live,
+/// since nothing here is undoable or saved. PlyCore does the spreading and the wording.
 struct SpreadCalculator: View {
   @State private var from = 100
   @State private var to = 90
@@ -51,6 +51,7 @@ struct SpreadCalculator: View {
     .frame(width: 360)
   }
 
+  /// The spread in words, or why it can't be worked.
   private var result: Result<String, DesignError> {
     Result { () throws(DesignError) in
       try EvenSpread(from: from, to: to, construction: construction)

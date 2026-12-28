@@ -4,10 +4,10 @@
 //
 //  Created by Randy Conant on 12/13/26.
 //
-// Yarn and gauge: the same for every template, so hand-written, not a spec form. From M1's form.
 import PlyCore
 import SwiftUI
 
+/// Yarn and gauge: the same for every template, so hand-written, not a spec form.
 struct MaterialsSection: View {
   let editor: SetupEditor
   let units: Units

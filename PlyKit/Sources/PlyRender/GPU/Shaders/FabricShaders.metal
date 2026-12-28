@@ -5,7 +5,7 @@
 //  Created by Randy Conant on 12/14/26.
 //
 //  Copied into the bundle as text and compiled at runtime
-//  (FabricRenderer.makeLibrary), so `swift build` and `swift test` cover it.
+//  (ShaderLibrary), so `swift build` and `swift test` cover it.
 //  One instanced draw: four vertices per stitch, a triangle strip over its
 //  cell, and the fragment shader draws the stitch's shape as a signed distance
 //  field (negative inside the yarn, positive outside).
@@ -134,6 +134,7 @@ half4 stitchLook(uint shape, float2 uv, half4 yarn) {
 
 // MARK: - Fragment
 
+/// The stitch's look at this pixel, in its palette color.
 fragment half4 stitchFragment(Varyings in [[stage_in]],
                               constant float4 *palette
                               [[buffer(0)]] // Palette.padded: always 8 colors

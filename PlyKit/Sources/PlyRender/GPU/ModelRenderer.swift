@@ -7,9 +7,11 @@
 
 import MetalKit
 
+/// Draws a ModelScene: the figure, and the piece wearing its fabric as a texture. Owns the GPU objects and the
+/// camera; the view owns the renderer.
 @MainActor
 public final class ModelRenderer: NSObject, MTKViewDelegate {
-  /// The fragment shader's per-draw values. Same layout as 'DrawParams' in ModelShaders.metal: 32 bytes.
+  /// The fragment shader's per-draw values. Same layout as `DrawParams` in ModelShaders.metal: 32 bytes.
   struct DrawParams {
     var tint: SIMD4<Float>
     var textured: UInt32
@@ -28,7 +30,7 @@ public final class ModelRenderer: NSObject, MTKViewDelegate {
   private let pipeline: MTLRenderPipelineState
   private let depth: MTLDepthStencilState
   private let sampler: MTLSamplerState
-  private let fabricRenderer: FabricRenderer  // M3's, drawing offscreen
+  private let fabricRenderer: FabricRenderer  // its own, drawing the texture offscreen
   private var parts: [Part] = []  // the figure, then the piece; empty until show
   private var texture: MTLTexture?
   private var lo = SIMD3<Float>.zero, hi = SIMD3<Float>.zero
@@ -38,6 +40,7 @@ public final class ModelRenderer: NSObject, MTKViewDelegate {
 
   static let light = normalize(SIMD3<Float>(-0.4, 0.8, 0.6))  // upper front left (look)
 
+  /// The formats and sample count must be those of every pass it draws into, or Metal rejects the draw.
   public init(
     device: MTLDevice,
     pixelFormat: MTLPixelFormat,
@@ -91,6 +94,7 @@ public final class ModelRenderer: NSObject, MTKViewDelegate {
 
   }
 
+  /// A new scene: uploads both meshes and draws the fabric's texture. The camera stays where it is.
   public func show(_ scene: ModelScene) throws(RenderError) {
     let figure = try self.upload(
       scene.figure,
@@ -110,16 +114,19 @@ public final class ModelRenderer: NSObject, MTKViewDelegate {
     (lo, hi) = (scene.lo, scene.hi)
   }
 
+  /// Turns the model by a drag in points, y up. The camera stops following the framing.
   public func orbit(byPoints d: SIMD2<Float>) {
     followsFraming = false
     camera.orbit(byPoints: d)
   }
+  /// Zooms in by `factor` (> 1 is closer). The camera stops following the framing.
   public func zoom(by factor: Float) {
     followsFraming = false
     // Out to four times the framed distance: far enough to see the piece small, not lose it.
     let far = 4 * OrbitCamera.framing(lo: lo, hi: hi, aspect: aspect).distance
     camera.zoom(by: factor, farthest: far)
   }
+  /// Back to the framed view, and following the view's shape, from the next draw.
   public func reset() {
     followsFraming = true
   }
@@ -167,6 +174,7 @@ public final class ModelRenderer: NSObject, MTKViewDelegate {
     enc.endEncoding()  // always: the pass's clear runs even with nothing to draw
   }
 
+  /// The mesh in GPU buffers, with its draw's values. Throws .noBuffer, for an empty mesh too.
   private func upload(_ mesh: Mesh, params: DrawParams) throws(RenderError) -> Part {
     // Copied once into shared memory the GPU reads directly (Apple silicon: one memory for both).
     guard !mesh.vertices.isEmpty, !mesh.indices.isEmpty,
@@ -185,6 +193,7 @@ public final class ModelRenderer: NSObject, MTKViewDelegate {
   }
 }
 
+/// MTKViewDelegate: a draw when the view asks for one, and another when its size changes.
 extension ModelRenderer {
   public func draw(in view: MTKView) {
     guard let pass = view.currentRenderPassDescriptor, let drawable = view.currentDrawable,

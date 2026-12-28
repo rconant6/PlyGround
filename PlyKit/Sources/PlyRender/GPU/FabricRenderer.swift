@@ -19,10 +19,11 @@ public final class FabricRenderer: NSObject, MTKViewDelegate {
   public private(set) var pieceSize: SIMD2<Float>
   public private(set) var camera: FabricCamera
   public private(set) var followsFit: Bool  // true until a pan or zoom; fit and a new size set it again
-  public var palette: Palette
+  public var palette: Palette  // read at each draw, so changing it only needs a redraw
 
-  static let cream = SIMD4<Float>(0.92, 0.88, 0.80, 1)  // undyed wool, until the app sets the yarn
+  static let cream = SIMD4<Float>(0.92, 0.88, 0.80, 1)  // undyed wool, until the app sets the palette
 
+  /// `pixelFormat` must be the format of every target it draws into.
   public init(device: MTLDevice, pixelFormat: MTLPixelFormat) throws(RenderError) {
     let library = try Self.makeLibrary(device: device)
     guard let v = library.makeFunction(name: "stitchVertex"),
@@ -49,6 +50,7 @@ public final class FabricRenderer: NSObject, MTKViewDelegate {
     self.instanceCount = 0
   }
 
+  /// The compiled fabric shaders. Apart from init so the tests can compile them alone.
   static func makeLibrary(device: MTLDevice) throws(RenderError) -> MTLLibrary {
     try ShaderLibrary.make(device: device, named: "FabricShaders")
   }
@@ -67,10 +69,13 @@ public final class FabricRenderer: NSObject, MTKViewDelegate {
       }
   }
 
+  /// Moves the piece with the pointer, y up. The camera stops following the fit.
   public func pan(byPoints d: SIMD2<Float>) {
     followsFit = false
     camera.pan(byPoints: d)
   }
+  /// Zooms in by `factor` (> 1 is closer) around a view point, and out to at most twice the fitted view. The
+  /// camera stops following the fit.
   public func zoom(
     by factor: Float,
     around point: SIMD2<Float>,
@@ -80,6 +85,7 @@ public final class FabricRenderer: NSObject, MTKViewDelegate {
     let farthest = 2 * FabricCamera.fit(pieceSize, in: viewSize).cmPerPoint
     camera.zoom(by: factor, around: point, viewSize: viewSize, farthest: farthest)
   }
+  /// Back to the whole piece in view, and following the view's size, from the next draw.
   public func fit() {
     followsFit = true
   }
@@ -121,7 +127,7 @@ public final class FabricRenderer: NSObject, MTKViewDelegate {
   }
 }
 
-// MTKViewDelegate
+/// MTKViewDelegate: a draw when the view asks for one, and another when its size changes.
 extension FabricRenderer {
   public func draw(in view: MTKView) {
     guard let pass = view.currentRenderPassDescriptor, let drawable = view.currentDrawable,

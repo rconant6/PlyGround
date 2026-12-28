@@ -4,10 +4,10 @@
 //
 //  Created by Randy Conant on 12/13/26.
 //
-// Swift has no key paths into an enum's payload; these give the form one per case (\.scarf, \.cowl, \.hat, \.shawl).
-// Every size section binds through them, so they're their own file (Type+Purpose).
 import PlyCore
 
+/// Swift has no key paths into an enum's payload; these give the form one per case (\.scarf,
+/// \.cowl, \.hat, \.shawl). Every size section binds through them, so they're their own file (Type+Purpose).
 extension Template {
   // The getter gives the payload, or nil for another case. The setter puts it back only if the
   // case still matches: it never changes which template this is, so a binding left over from

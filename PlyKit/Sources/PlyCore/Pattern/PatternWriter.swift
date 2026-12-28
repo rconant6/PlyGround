@@ -1,14 +1,15 @@
-// PatternWriter: chart rows as written instructions, shared by every template. Step P7.
+// PatternWriter: chart rows as written instructions, shared by every template.
 // Each template's whole pattern is an extension in its own folder: Templates/<Name>/PatternWriter+<Name>.swift.
 
-///  Charts and plans as written instructions
-///  TODO: update working for knitter preference
+/// Charts and plans as written instructions.
+/// TODO: update wording for knitter preference
 public enum PatternWriter {
+  /// Neighbouring stitches written as one: the same abbreviation in the same color, `count` times.
   struct Run: Hashable {
     let abbreviation: String
     let color: Int?  // nil when the row isn't written in colors
     var count: Int
-    // "k3", "p1", "yo", "[k2tog] 2 times"
+    /// "k3", "p1", "yo", "[k2tog] 2 times", with the color's letter when there is one: "k3 B".
     var text: String {
       let tag = color.map { " " + PatternWriter.letter($0) } ?? ""
 
@@ -20,8 +21,8 @@ public enum PatternWriter {
     }
   }
 
-  /// One chart row as written. A row that's all A reads as before; any other color tags every run, and the
-  /// flat edges, with its letter.
+  /// One chart row as written, numbered `label` (from 1), which also decides its side. A row that's all A
+  /// reads as before; any other color tags every run, and the flat edges, with its letter.
   public static func row(
     _ r: Int,
     of chart: Chart<some ChartCell>,
@@ -90,6 +91,8 @@ extension PatternWriter {
     let afterStitches: Int
   }
 
+  /// Row r's words on `side`. `lead` and `trail` are the template's own edges, already worded, and
+  /// `trailStitches` is how many stitches `trail` takes.
   static func rowParts(
     _ r: Int,
     of chart: Chart<some ChartCell>,
@@ -122,7 +125,8 @@ extension PatternWriter {
       afterStitches: chart.consumed(inRow: r, cols: side == .rs ? left : right) + trailStitches,
     )
   }
-  /// Every chart row once, in body order, then the repeat line, with the finishing rows after it. Each line
+  /// The set-up and box rows once each, then the repeat line when there's more than one pass, then the
+  /// finishing rows. `line` words one row from its chart row and its label. Each line
   /// carries the row it covers and the chart row it writes; the repeat line carries the rows it adds and
   /// the box rows it repeats.
   static func chartLines(

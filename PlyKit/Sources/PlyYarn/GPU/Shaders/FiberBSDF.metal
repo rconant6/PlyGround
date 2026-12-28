@@ -34,6 +34,7 @@ struct Attenuation {
 // MARK: the scalar helpers
 
 inline float sqr(float x) { return x * x; }
+/// sqrt(x), with rounding errors just below 0 counted as 0.
 inline float safeSqrt(float x) { return sqrt(max(0.0f, x)); }
 
 /// I0, the modified Bessel function of the first kind, by its first ten series terms:
@@ -66,11 +67,13 @@ float mp(float cosThetaI, float cosThetaO, float sinThetaI, float sinThetaO, flo
     : exp(-b) * i0(a) / (sinh(1 / v) * 2 * v);
 }
 
+/// The logistic distribution's density at x, with scale s.
 float logistic(float x, float s) {
   float e = exp(-abs(x) / s);
   return e / (s * sqr(1 + e));
 }
 
+/// Its cumulative distribution: the share below x.
 float logisticCDF(float x, float s) { return 1 / (1 + exp(-x / s)); }
 
 /// The logistic, cut to a...b and rescaled to integrate to 1 there.
@@ -184,6 +187,7 @@ struct Outgoing {
 
 // MARK: FiberBSDF
 
+/// FiberBSDF.swift's struct: one fiber hit's scattering, for directions in the fiber frame.
 struct FiberBSDF {
   float h;       // where across the fiber the ray landed, -1...1
   float gammaO;  // asin(h): the angle inside the fiber's cross-section where the ray landed
@@ -213,6 +217,7 @@ struct FiberBSDF {
     return cosine > 0 ? sum / cosine : sum;
   }
 
+  /// How likely `sample` is to pick wi: the same lobes as f, each by its share of the light.
   float pdf(float3 wo, float3 wi) const {
     Outgoing o(h, sigmaA, lobes, wo);
     float sinThetaI = wi.x;

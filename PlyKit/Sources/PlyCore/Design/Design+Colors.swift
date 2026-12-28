@@ -6,7 +6,8 @@
 //
 
 extension Design {
-  /// Appends the first suggested color the palette doesn't have yet. Throws .invalidColor at 8
+  /// Appends the first suggested color the palette doesn't have yet, or the second one (Navy) when it
+  /// has them all. Throws .invalidColor when the palette is full (Materials.okColors).
   public mutating func addColor() throws(DesignError) {
     guard materials.colors.count < Materials.okColors.upperBound else { throw .invalidColor }
     materials.colors.append(

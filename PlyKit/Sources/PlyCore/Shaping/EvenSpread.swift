@@ -7,6 +7,7 @@
 
 /// Spread a change from `from` to `to` stitches across one row or round, as evenly as possible.
 public struct EvenSpread: Hashable, Sendable {
+  /// One instruction of the spread, in worked order.
   public enum Step: Hashable, Sendable {
     case knit(Int)  // plain stitches
     case decrease  // k2tog: 2 stitches become 1
@@ -19,7 +20,7 @@ public struct EvenSpread: Hashable, Sendable {
   public let steps: [Step]
 
   /// The stitches this spread makes, in worked order. A decrease makes one k2tog. An increase (m1)
-  /// makes one new stitch, drawn as a plain knit until M5 brings twisted stitches (to confirm).
+  /// makes one new stitch, drawn as a plain knit though a real m1 is twisted (to confirm).
   public var worked: [Stitch] {
     steps.flatMap { s -> [Stitch] in
       switch s {
@@ -30,6 +31,8 @@ public struct EvenSpread: Hashable, Sendable {
     }
   }
 
+  /// Throws .invalidShaping for a count of 0 or less, or for more changes than one row can hold: a decrease
+  /// needs 2 stitches of its own, an increase one to follow.
   public init(from: Int, to: Int, construction: Construction) throws(DesignError) {
     guard from > 0, to > 0 else { throw .invalidShaping }
 

@@ -4,11 +4,11 @@
 //
 //  Created by Randy Conant on 12/22/26.
 //
-// The repeat box's controls: which columns repeat across and which rows repeat up.
 import PlyCore
 import SwiftUI
 
-/// Four steppers: the box's first and last column and row, 1-based as the chart's numbers show them.
+/// The repeat box's controls: four steppers for the first and last column and row, 1-based as the chart's
+/// numbers show them.
 struct RepeatBoxControls: View {
   @Bindable var document: KnitDocument
   @Environment(\.undoManager) private var undo
@@ -76,6 +76,7 @@ struct RepeatBoxControls: View {
     )
   }
 
+  /// One undo step a click. A box that doesn't fit changes nothing.
   private func setBox(_ newBox: RepeatBox) {
     try? document.edit("Change Repeat", undo: undo) { design throws(DesignError) in
       try design.chart.setBox(newBox)

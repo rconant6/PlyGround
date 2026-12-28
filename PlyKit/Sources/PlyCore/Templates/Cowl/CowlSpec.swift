@@ -5,7 +5,7 @@
 //  Created by Randy Conant on 12/10/26.
 //
 
-/// A tube worked in the round: a garter border at each edge, the chart between
+/// A tube worked in the round: a garter border at each edge, the chart between.
 public struct CowlSpec: TemplateSpec {
 
   public typealias Planned = CowlPlan
@@ -15,10 +15,12 @@ public struct CowlSpec: TemplateSpec {
   public var borderRidges: Int  // garter ridges at each edge; in round 1 ridge = knit + purl round
 
   static let okCircumference = 30.0...200  // snug ~50cm, to long double-wrap loop
+  // sanity limits, not knitting rules: a narrow band to a deep, slouchy cowl
   static let okHeight = 5.0...60
 
+  /// Public so a form's steppers use the same limits validate() checks.
   public static let okBorderRidges = 0...20
-  // a close cowl that sits on a collarbone TODO: confirm with use
+  /// A close cowl that sits on the collarbone. TODO: confirm with use
   public static let standard = CowlSpec(circumferenceCm: 60, heightCm: 25, borderRidges: 3)
 
   public var construction: Construction { .round }

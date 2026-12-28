@@ -5,7 +5,7 @@
 //  Created by Randy Conant on 12/12/26.
 //
 
-// The whole hat, and its crown (only the hat has one; if the cowl ever needs it, crownLines moves to +Round).
+/// The whole hat, and its crown (only the hat has one; if the cowl ever needs it, crownLines moves to +Round).
 extension PatternWriter {
   /// Cast on and join, rib brim, the chart rounds and repeat, then the crown and finishing.
   /// Rounds are numbered from 1.

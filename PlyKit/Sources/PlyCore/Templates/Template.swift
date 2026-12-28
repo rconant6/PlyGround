@@ -5,13 +5,15 @@
 //  Created by Randy Conant on 12/9/26.
 //
 
-// The template a designe uses. Labelled payloads give the file { "hat": {"spec": ...}}}
+/// The template a design uses, with the sizes asked for. The labelled payloads give the file's shape:
+/// { "hat": { "spec": ... } }.
 public enum Template: Hashable, Codable, Sendable {
   case scarf(spec: ScarfSpec)
   case cowl(spec: CowlSpec)
   case hat(spec: HatSpec)
   case shawl(spec: ShawlSpec)
 
+  /// Which template, without its sizes: for pickers and settings. The app saves it by raw value.
   public enum Kind: String, CaseIterable, Sendable {
     case scarf
     case cowl
@@ -28,6 +30,7 @@ public enum Template: Hashable, Codable, Sendable {
     }
   }
 
+  /// The template at its standard sizes.
   public static func standard(_ kind: Kind) -> Template {
     switch kind {
     case .scarf: .scarf(spec: .standard)
@@ -46,6 +49,7 @@ public enum Template: Hashable, Codable, Sendable {
     }
   }
 
+  /// Flat or in the round, from the spec.
   public var construction: Construction {
     switch self {
     case .scarf(let s): s.construction
@@ -55,6 +59,7 @@ public enum Template: Hashable, Codable, Sendable {
     }
   }
 
+  /// Whether the rows widen. The same as each spec's own `growth`.
   public var growth: Growth {
     switch self {
     case .scarf, .cowl, .hat: .fixed
@@ -62,6 +67,7 @@ public enum Template: Hashable, Codable, Sendable {
     }
   }
 
+  /// The sizes in range. Whether they can be knit at a gauge is the plan's to say.
   public func validate() throws(DesignError) {
     switch self {
     case .scarf(let s): try s.validate()
@@ -71,6 +77,7 @@ public enum Template: Hashable, Codable, Sendable {
     }
   }
 
+  /// Everything the app shows for this template with a chart and materials: Design.derive()'s work.
   public func derive(chart: Chart<some ChartCell>, materials: Materials) -> Derived {
     switch self {
     case .scarf(let s):
@@ -104,6 +111,7 @@ public enum Template: Hashable, Codable, Sendable {
     }
   }
 
+  /// derive, once for every template. `wrap` puts the spec's own plan into Plan's case.
   private static func derive<S: TemplateSpec>(
     _ spec: S,
     chart: Chart<some ChartCell>,

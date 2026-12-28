@@ -5,7 +5,7 @@
 //  Created by Randy Conant on 12/9/26.
 //
 
-/// One template's plan, plus the numbers every plan has (for the schematic's summary)
+/// One template's plan, plus the number every plan has (the cast-on, for the schematic's summary).
 public enum Plan: Hashable, Sendable {
   case scarf(ScarfPlan)
   case cowl(CowlPlan)

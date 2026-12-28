@@ -69,7 +69,7 @@ import Testing
   }
 
   @Test func anIncreaseMakesKnits() throws {
-    // m1 is drawn as a plain knit until M5 (to confirm).
+    // m1 is drawn as a plain knit (to confirm).
     let w = try EvenSpread(from: 90, to: 100, construction: .round).worked
     #expect(w == times(100, [k]))
   }

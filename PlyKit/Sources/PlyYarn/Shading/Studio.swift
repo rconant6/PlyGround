@@ -25,6 +25,7 @@ struct Studio: Sendable {
     keyRadiance: .init(6, 5.8, 5.4),
   )
 
+  /// The light arriving from `direction` (unit length).
   func radiance(_ direction: SIMD3<Float>) -> SIMD3<Float> {
     // Below the horizon (the card's side) gets the horizon's light; straight up gets the zenith's.
     let base = simd_mix(horizon, zenith, SIMD3(repeating: max(direction.z, 0)))

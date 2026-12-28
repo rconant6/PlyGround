@@ -1,15 +1,16 @@
 import Foundation
 
-// Design: one design, derive() into a Derived, and its .plyknit file. Step P8, rewritten in G4 (file version 2).
+// Design: one design, derive() into a Derived, and its .plyknit file.
 
-///  One design: what the app edits, saves and undoes.
-///  A value: copying it is a snapshot.
+/// One design: what the app edits, saves and undoes.
+/// A value: copying it is a snapshot.
 public struct Design: Hashable, Sendable {
   /// v1: a ScarfSpec that held gauge and yarn.
   /// v2: materials and template split apart.
   /// v3: materials gain colors, and each chart cell is a stitch and a color.
   /// v4: the chart gains a repeat box, and stitches gain ktbl, slip and four cables.
   /// v5: the design gains an id, so progress kept apart from the file can find it.
+  /// The .plyknit version fileData() writes, and the newest init(fileData:) reads.
   public static let fileVersion = 5
 
   /// Which design this is, whatever the file is called or wherever it is. Never changes once made, so
@@ -31,7 +32,8 @@ public struct Design: Hashable, Sendable {
     self.chart = chart
   }
 
-  /// Reads the header first, then decodes the shape that version wrote. A v1 file migrates to v2 in memory.
+  /// Reads the header first, then decodes the shape that version wrote. An older file becomes a
+  /// current design in memory. Throws .unsupportedVersion for a newer file, .unreadable for anything else.
   /// A file from before v5 has no id: it gets one worked out from its bytes, so opening it again before
   /// it's saved finds the same progress. Saving writes that id.
   public init(fileData: Data) throws(DesignError) {
@@ -76,7 +78,8 @@ public struct Design: Hashable, Sendable {
     try validate()
   }
 
-  /// Always writes the current version, so saving an opened v1 file upgrades it to v2.
+  /// The design as .plyknit JSON. Always writes the current version, so saving an opened older file
+  /// upgrades it.
   public func fileData() throws(DesignError) -> Data {
     try validate()
 
@@ -119,6 +122,8 @@ public struct Design: Hashable, Sendable {
     chart = Chart(starter)
   }
 
+  /// Every part in range, and every chart cell's color in the palette. Not whether the piece can be knit:
+  /// that's derive()'s plan and issues.
   public func validate() throws(DesignError) {
     try materials.validate()
     try template.validate()
@@ -127,6 +132,8 @@ public struct Design: Hashable, Sendable {
     guard chart.cells.allSatisfy({ (0..<n).contains($0.color) }) else { throw .invalidColor }
   }
 
+  /// Everything the app shows for this design. Never throws: a design that can't be sized comes back with
+  /// the reason in `plan`.
   public func derive() -> Derived {
     template.derive(chart: chart, materials: materials)
   }
@@ -141,8 +148,7 @@ fileprivate func decode<T: Decodable>(_ type: T.Type, from data: Data) throws(De
   }
 }
 
-///  The .plyknit JSON shape.
-// v5: what fileData() writes.
+/// The .plyknit JSON shape, v5: what fileData() writes.
 fileprivate struct DesignFile: Codable {
   var version: Int
   var id: UUID
@@ -150,30 +156,31 @@ fileprivate struct DesignFile: Codable {
   var template: Template
   var chart: Chart<ColorStitch>
 }
-// v3 and v4: read only, never written. Frozen: no id. A v3 chart has no box, which means the whole chart.
+/// v3 and v4: read only, never written. Frozen: no id. A v3 chart has no box, which means the whole chart.
 fileprivate struct DesignFileV4: Decodable {
   var materials: Materials
   var template: Template
   var chart: Chart<ColorStitch>
 }
-// v2: read only, never written. Frozen: v2's materials had no colors, and its cells were bare stitches.
+/// v2: read only, never written. Frozen: v2's materials had no colors, and its cells were bare stitches.
 fileprivate struct DesignFileV2: Decodable {
   var materials: MaterialsV2
   var template: Template
   var chart: Chart<Stitch>
 }
+/// v2's materials, before colors.
 fileprivate struct MaterialsV2: Decodable {
   var gauge: Gauge
   var yarn: Yarn
 }
-// v1: read only, never written. Frozen: a v1 file must always decode as M1 wrote it,
-// even if ScarfSpec changes again, so these don't reuse ScarfSpec.
+/// v1: read only, never written. Frozen: a v1 file must always decode as it was written,
+/// even if ScarfSpec changes again, so these don't reuse ScarfSpec.
 fileprivate struct DesignFileV1: Decodable {
   var spec: ScarfSpecV1
   var chart: Chart<Stitch>
 }
 
-// v1's scarf, which still held gauge and yarn
+/// v1's scarf, which still held gauge and yarn.
 fileprivate struct ScarfSpecV1: Decodable {
   var widthCm, lengthCm: Double
   var edgeStitches, borderRidges: Int
@@ -181,6 +188,7 @@ fileprivate struct ScarfSpecV1: Decodable {
   var yarn: Yarn
 }
 
+/// The one field every version has: read first, to choose the shape to decode.
 fileprivate struct FileHeader: Decodable { var version: Int }
 
 /// A stable id for a file written before ids existed: the same bytes always give the same id.

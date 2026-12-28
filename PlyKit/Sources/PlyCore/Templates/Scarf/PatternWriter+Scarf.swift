@@ -1,4 +1,4 @@
-// PatternWriter+Scarf: the whole flat scarf as written instructions. Step P7, moved here in M2.
+// PatternWriter+Scarf: the whole flat scarf as written instructions.
 
 extension PatternWriter {
   /// The whole scarf, line by line: cast on, border, the chart's set-up rows, its box rows once and the

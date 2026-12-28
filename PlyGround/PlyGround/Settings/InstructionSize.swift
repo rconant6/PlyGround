@@ -20,6 +20,7 @@ enum InstructionSize: String, CaseIterable, Sendable {
     }
   }
 
+  /// The instruction's text style: these scale with the system's text size.
   var font: Font {
     return switch self {
     case .regular: .title2

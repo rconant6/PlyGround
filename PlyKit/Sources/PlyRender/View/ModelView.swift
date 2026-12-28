@@ -77,11 +77,13 @@ public struct ModelView {
     view.setNeedsDisplay(view.bounds)
   }
 
+  /// What outlives each ModelView value: SwiftUI makes a new one on every update.
   @MainActor public final class Coordinator {
     var renderer: ModelRenderer?
     var shown: Shown?  // what the renderer has: compared before rebuilding
   }
 
+  /// Everything a scene is built from, as one value to compare.
   struct Shown: Hashable {
     let fabric: Fabric
     let plan: Plan

@@ -4,17 +4,19 @@
 //
 //  Created by Randy Conant on 12/13/26.
 //
-// The marks every schematic shares, so the three templates look like one app. M1's scarf drawing
-// helpers, moved into one struct that carries the units. All conversion goes through PlyCore's Units.
 import PlyCore
 import SwiftUI
 
+/// The marks every schematic shares, so the templates look like one app. Carries the units: every conversion
+/// goes through PlyCore's Units.
 struct SchematicPen {
   let units: Units
 
+  /// Clear space around the whole drawing.
   static let pad: CGFloat = 16
   /// Space right of the shape (the up label) and below it (the across label).
   static let labelRoom = CGSize(width: 90, height: 40)
+  /// Half the length of the tick across a dimension line's end.
   static let tick: CGFloat = 5
   /// Below about one stitch width (10 / 18 ≈ 0.56 cm at worsted, from Gauge.stitchWidthCm),
   /// the gap between asked and knitted size isn't worth pointing out.

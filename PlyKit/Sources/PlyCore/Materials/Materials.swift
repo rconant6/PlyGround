@@ -15,6 +15,7 @@ public struct Materials: Hashable, Codable, Sendable {
   /// PlyRender's Palette.capacity is this upper bound.
   public static let okColors = 1...8
 
+  /// What a new design is made from: worsted, the middling weight most patterns use (to confirm).
   public static let standard: Materials = standard(.worsted)
 
   /// What a new design in this weight starts with: the weight's typical gauge and one natural yarn.
@@ -26,6 +27,7 @@ public struct Materials: Hashable, Codable, Sendable {
     return .init(gauge: weight.typicalGauge, yarn: yarn)
   }
 
+  /// Gauge, yarn, the number of colors and each color in range.
   public func validate() throws(DesignError) {
     try gauge.validate()
     try yarn.validate()

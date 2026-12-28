@@ -67,7 +67,7 @@ struct Frame {
   float3 x, y, z;
 
   /// pbrt's fiber frame: x along the fiber, z the outgoing direction with its along-fiber part removed
-  /// (the ribbon faces it), y = z * x. In it, sin(theta) is a direction's x, and phi is atan2(its z, its y).
+  /// (the ribbon faces it), y = z × x. In it, sin(theta) is a direction's x, and phi is atan2(its z, its y).
   Frame(float3 tangent, float3 wo) {
     x = normalize(tangent);
     float3 p = wo - dot(wo, x) * x;

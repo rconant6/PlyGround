@@ -8,6 +8,7 @@ import simd
 /// A bounding volume hierarchy over the segments: median split on the longest axis of the centroids,
 /// at most leafSize segments per leaf, nodes laid out depth-first (a node's left child is the next node).
 struct BVH: Sendable {
+  /// One box of the tree: a leaf when count > 0. Copied to the GPU as is: 48 bytes, YarnGeometry.metal's Node.
   struct Node: Sendable {
     var box: AABB
     var start: UInt32  // leaf: its first entry in `order`
@@ -67,7 +68,8 @@ struct BVH: Sendable {
     return UInt32(i)
   }
 
-  /// The nearest hit, honoring ray.skip.
+  /// The nearest hit between tMin and tMax, honoring ray.skip: which segment, how far along the ray, and where
+  /// across the fiber (FiberSegment.intersect's h).
   func intersect(_ ray: Ray, _ segments: [FiberSegment], tMin: Float, tMax: Float)
     -> (segment: UInt32, t: Float, h: Float)?
   {

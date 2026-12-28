@@ -8,11 +8,15 @@
 import Foundation
 import Metal
 
+/// The tracer's Metal shaders, copied into the bundle as text and compiled at runtime: `swift build` doesn't
+/// compile .metal files.
 enum YarnShaders {
   /// The shader files, in the order they're joined: each may use what the ones before it declare.
-  /// R1 appends "YarnTracerRT". YarnProbes.metal is the tests', and never joins the app's library.
+  /// YarnProbes.metal is the tests', and never joins the app's library.
   static let files = ["YarnMath", "YarnGeometry", "FiberBSDF", "YarnTracer", "YarnTracerRT"]
 
+  /// Every file joined and compiled as one library. Safe math, so NaN and ∞ behave as on the CPU: the kernels
+  /// check for both.
   static func library(device: MTLDevice) throws(TraceError) -> MTLLibrary {
     var shaders: String = ""
 
@@ -42,7 +46,8 @@ enum YarnShaders {
     }
   }
 
-  /// linking: functions the kernel calls through a table (the ribbon intersection function), linked in.
+  /// The pipeline for one kernel. `linking`: functions the kernel calls through a table (the ribbon
+  /// intersection function), linked in.
   static func pipeline(
     _ kernel: String,
     in library: MTLLibrary,

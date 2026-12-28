@@ -5,11 +5,11 @@
 //  Created by Randy Conant on 12/14/26.
 //
 
-// ColorsSection: the design's palette in the setup form. Edits go straight into the document, coalesced,
-// so a drag in the color panel or a typed name is one undo step.
 import PlyCore
 import SwiftUI
 
+/// The design's palette in the setup form. Edits go straight into the document, coalesced,
+/// so a drag in the color panel or a typed name is one undo step.
 struct ColorsSection: View {
   let document: KnitDocument
 
@@ -50,6 +50,7 @@ struct ColorsSection: View {
     }
   }
 
+  /// Color i for its picker. Clear when i has just been removed.
   private func colorBinding(_ i: Int) -> Binding<Color> {
     Binding(
       get: { i < colors.count ? colors[i].color : .clear },
@@ -57,6 +58,7 @@ struct ColorsSection: View {
     )
   }
 
+  /// Color i's name for its text field.
   private func nameBinding(_ i: Int) -> Binding<String> {
     Binding(
       get: { i < colors.count ? colors[i].name : "" },

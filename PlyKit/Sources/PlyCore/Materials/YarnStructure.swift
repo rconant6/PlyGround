@@ -19,6 +19,8 @@ public struct YarnStructure: Hashable, Codable, Sendable {
   /// The singles are twisted the other way from the plying.
   public var singlesTwist: Twist { plyTwist.opposite }
 
+  /// The ranges validate() checks: sanity limits with room around the standard builds, which run from 0.29
+  /// to 1.6 turns per cm and from 1.2 to 6.4 mm thick (jumbo to lace, lace to jumbo).
   public static let okPlies = 1...8
   public static let okTwistPerCm = 0.1...10.0
   public static let okDiameterMm = 0.3...20.0

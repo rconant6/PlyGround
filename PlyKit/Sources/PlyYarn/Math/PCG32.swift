@@ -1,5 +1,5 @@
 //
-//  PCG32.swift.swift
+//  PCG32.swift
 //  PlyKit
 //
 //  Created by Randy Conant on 12/15/26.
@@ -19,6 +19,7 @@ struct PCG32 {
     _ = next()
   }
 
+  /// The next 32 random bits.
   mutating func next() -> UInt32 {
     let old = state
     state = old &* 6_364_136_223_846_793_005 &+ inc
@@ -30,6 +31,7 @@ struct PCG32 {
 
   /// Uniform in [0, 1): the top 24 bits, so every value is exact in a Float and 1 never comes out.
   mutating func float() -> Float { Float(next() >> 8) * 0x1p-24 }
+  /// Two, then four, uniforms in [0, 1), drawn in order: the GPU draws them the same way.
   mutating func float2() -> SIMD2<Float> {
     SIMD2(float(), float())
   }

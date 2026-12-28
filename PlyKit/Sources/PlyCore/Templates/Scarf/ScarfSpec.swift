@@ -1,13 +1,13 @@
-// ScarfSpec: the flat scarf template, sized from gauge and the chart into a ScarfPlan. Step P6.
+// ScarfSpec: the flat scarf template, sized from gauge and the chart into a ScarfPlan.
 
-///  What the knitter asks for:
-///   a flat scarf with a garter border around a charted body
+/// What the knitter asks for: a flat scarf with a garter border around a charted body.
 public struct ScarfSpec: TemplateSpec {
   public var widthCm: Double
   public var lengthCm: Double
   public var edgeStitches: Int  // garter stitches at each side
   public var borderRidges: Int  // garter ridges at each end, 2 rows each
 
+  // sanity limits, not knitting rules
   private static let okWidth = 5.0...300
   private static let okLength = 5.0...400
   /// Public so a form's steppers use the same limits validate() checks.
@@ -40,12 +40,13 @@ public struct ScarfSpec: TemplateSpec {
     else { throw .invalidSize }
   }
 
-  // Three kinds of number meet here:
-  //   cm      (Double)  what she asked for: widthCm, lengthCm
-  //   ideal   (Double)  cm through the gauge: a fractional stitch/row count, not yet knittable
-  //   counts  (Int)     whole stitches, rows and repeats: what actually gets knitted
-  // The flow is cm → ideal → round to whole repeats → counts → back to cm and meters.
-  // Every Int ↔ Double crossing is explicit, so each rounding point is visible.
+  /// Three kinds of number meet here:
+  /// - cm (Double): what she asked for, widthCm and lengthCm
+  /// - ideal (Double): cm through the gauge, a fractional stitch or row count, not yet knittable
+  /// - counts (Int): whole stitches, rows and repeats, what actually gets knitted
+  ///
+  /// The flow is cm → ideal → round to whole repeats → counts → back to cm.
+  /// Every Int ↔ Double crossing is explicit, so each rounding point is visible.
   public func plan(body: Chart<some ChartCell>, materials: Materials) throws(DesignError)
     -> ScarfPlan
   {
@@ -78,7 +79,7 @@ public struct ScarfSpec: TemplateSpec {
     let bodyRows = body.bodyRowCount(passes: repeatsUp)
     let totalRows = bodyRows + 2 * borderRows
 
-    // ── Back to cm and yarn ──
+    // ── Back to cm ──
     // the scarf as it will really come out, after rounding to whole repeats
     let knitWidthCm: Double =
       materials.gauge.widthCm(ofStitches: castOn)

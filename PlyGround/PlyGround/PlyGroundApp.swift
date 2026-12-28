@@ -8,10 +8,11 @@
 import PlyCore
 import SwiftUI
 
+/// The app: a window per design, and on the Mac the Yarn, Chart Symbols and Settings windows.
 @main
 struct PlyGroundApp: App {
-  /// Keeps the running Dock tile in the system icon style (see AppDelegate.swift).
   #if os(macOS)
+    /// Keeps the running Dock tile in the system icon style (see AppDelegate.swift).
     @NSApplicationDelegateAdaptor(AppDelegate.self) private var appDelegate
   #endif
   /// Knitting progress for every design: one store, so two windows on one design agree.
@@ -39,9 +40,8 @@ struct PlyGroundApp: App {
       .defaultSize(width: 1440, height: 900)
     #endif
 
-    // The yarn renderer's window: one, not per document, and on the Mac only until the tracer runs
-    // in Metal. A Window scene lists itself in the Window menu, so it needs no command of its own;
-    // ⇧⌘Y opens it.
+    // The yarn renderer's window: one, not per document, and on the Mac only. A Window scene lists itself
+    // in the Window menu, so it needs no command of its own; ⇧⌘Y opens it.
     #if os(macOS)
       Window("Yarn", id: "yarn") { YarnLab() }
         .defaultSize(width: 1100, height: 560)

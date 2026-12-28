@@ -12,6 +12,7 @@ enum Mannequin {
   static let columns = 48  // around: smooth enough at this size
   static let tint = SIMD4<Float>(0.80, 0.78, 0.76, 1)  // a pale grey dress form (look)
 
+  /// The three parts as one mesh. They overlap where they meet, so no gap shows.
   static func mesh(_ figure: Figure) -> Mesh {
     // The head: the lower head, chin to brim line, as a quarter ellipse (headRadius across, `low` high),
     // then the brim line over the crown to the top by arc length, the same curve the hat is draped on.

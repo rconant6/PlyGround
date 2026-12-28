@@ -18,6 +18,7 @@ public struct Figure: Hashable, Sendable {
 
   public static let standard = Figure()
 
+  /// The standard figure with a head of this size.
   public init(headCm: Float = 56) {
     self.headCm = headCm
   }
@@ -27,10 +28,11 @@ public struct Figure: Hashable, Sendable {
 
   var neckRadius: Float { neckCm / (2 * .pi) }  // a circle's radius from its circumference
   var headRadius: Float { headCm / (2 * .pi) }  // at the brim line
-  var bandY: Float { Self.neckHeight + 0.2 * headCm }
-  var band: Float { 0.09 * headCm }
-  var dome: Float { 0.17 * headCm }
-  var topY: Float { bandY + band + dome }
+  // The head above the brim line, as shares of its circumference: a band straight up, then a dome (look).
+  var bandY: Float { Self.neckHeight + 0.2 * headCm }  // the brim line's height
+  var band: Float { 0.09 * headCm }  // the band's height
+  var dome: Float { 0.17 * headCm }  // the dome's height
+  var topY: Float { bandY + band + dome }  // the top of the head
 
   /// Arc length over the head from the brim line to the top of the crown: about 0.35 × headCm (19.5 cm
   /// for a 56 cm head), which is what a fitted beanie covers.
@@ -71,11 +73,13 @@ public struct Figure: Hashable, Sendable {
     let ysd = (y + Self.shoulderDrop) / Self.shoulderDrop
     return y >= 0 ? 0 : y <= -Self.shoulderDrop ? 1 : (1 - (ysd * ysd)).squareRoot()
   }
+  /// How far forward the middle of the chest is at height y.
   func torsoFrontZ(y: Float) -> Float {
     chestDepthCm / 2 * torsoShare(y: y)
   }
 
-  /// The torso's front surface at (x, y): its z. nil off the body (beside it, above the neck's base, below the bust).
+  /// The torso's front surface at (x, y): its z. nil off the body (beside it, above the neck's base, below
+  /// the bust).
   func chestZ(x: Float, y: Float) -> Float? {
     guard y > -torsoCm else { return nil }
     let a = shoulderCm / 2 * torsoShare(y: y)

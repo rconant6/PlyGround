@@ -7,9 +7,11 @@
 
 import simd
 
+/// The CPU path tracer: one random path per sample, bouncing until it escapes to the studio, is stopped at
+/// random, or runs out of bounces. YarnTracer.metal is its GPU twin.
 enum PathTracer {
   static let maxDepth = 32  // light yarn needs many bounces inside the strand
-  static let rouletteAfter = 4
+  static let rouletteAfter = 4  // bounces before a path may be stopped at random
 
   /// The light arriving back along `ray`, by one random path.
   static func radiance(_ ray: Ray, in scene: YarnScene, rng: inout PCG32) -> SIMD3<Float> {

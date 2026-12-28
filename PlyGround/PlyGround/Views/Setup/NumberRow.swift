@@ -7,7 +7,8 @@
 import PlyCore
 import SwiftUI
 
-/// A labelled number box with its unit, and the refusal message under it
+/// A labelled number box with its unit, and the refusal message under it. Commits on Return here, and when
+/// focus leaves, in SetupForm.
 struct NumberRow: View {
   let title: String
   let unit: String
@@ -18,6 +19,7 @@ struct NumberRow: View {
 
   @Environment(\.undoManager) private var undo
 
+  /// Up to 2 decimals, and none for a whole number.
   static let format = FloatingPointFormatStyle<Double>.number.precision(.fractionLength(0...2))
   var body: some View {
     VStack(alignment: .leading, spacing: 2) {

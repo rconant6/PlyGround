@@ -37,6 +37,7 @@ struct DrawParams {
 
 // MARK: - Shaders
 
+/// Vertex -> fragment, interpolated across each triangle.
 struct Varyings {
   float4 position [[position]];
   float3 world;
@@ -57,6 +58,7 @@ vertex Varyings modelVertex(uint vid [[vertex_id]],
   return out;
 }
 
+/// The tint or the fabric, lit by the key light and the ambient.
 fragment half4 modelFragment(Varyings in [[stage_in]],
                              constant ModelUniforms &u [[buffer(1)]],
                              constant DrawParams &d [[buffer(0)]],

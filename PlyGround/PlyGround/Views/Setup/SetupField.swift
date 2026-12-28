@@ -5,6 +5,7 @@
 //  Created by Randy Conant on 12/13/26.
 //
 
+/// Every typed box in the setup form: what has focus, and where a refusal shows.
 enum SetupField: Hashable {
   case skein, stitches, rows  // MaterialsSection
   case width, length  // scarf
@@ -12,6 +13,7 @@ enum SetupField: Hashable {
   case head, brim  // hat
   case depth  // shawl
 
+  /// The Undo menu's name for a change to this field.
   var actionName: String {
     switch self {
     case .skein: "Change Skein Length"

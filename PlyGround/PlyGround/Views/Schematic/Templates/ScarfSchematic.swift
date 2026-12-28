@@ -4,11 +4,11 @@
 //
 //  Created by Randy Conant on 12/13/26.
 //
-// The scarf, drawn lengthwise (cast-on at the left), as it will really come out: the plan's size
-// after rounding to whole chart repeats, with the garter border shaded. M1's drawShape.
 import PlyCore
 import SwiftUI
 
+/// The scarf, drawn lengthwise (cast-on at the left), as it will really come out: the plan's size
+/// after rounding to whole chart repeats, with the garter border shaded.
 struct ScarfSchematic: TemplateSchematic {
   let spec: ScarfSpec
   let plan: ScarfPlan

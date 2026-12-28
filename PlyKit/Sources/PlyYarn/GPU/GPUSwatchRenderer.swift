@@ -11,6 +11,7 @@ import PlyCore
 /// The GPU engines: the scene's arrays in GPU buffers, one dispatch per pass, the sum kept on the GPU.
 /// An actor, because its sum buffer changes with every pass and only one pass may run at a time.
 public actor GPUSwatchRenderer: SwatchRendering {
+  /// How the GPU finds what a ray hits: the hand-built BVH, or Metal's ray-tracing API.
   public enum Traversal: Sendable { case bvh, rayTracing }
 
   public nonisolated let width: Int
@@ -26,6 +27,7 @@ public actor GPUSwatchRenderer: SwatchRendering {
   let accelerator: StrandAccelerator?  // .rayTracing only
   let functions: MTLIntersectionFunctionTable?  // .rayTracing only: the ribbon test for the boxes
 
+  /// Compiles the shaders and copies the scene to the GPU. The tests' way in; the app calls `make`.
   init(
     scene: YarnScene,
     camera: SwatchCamera,

@@ -13,6 +13,7 @@ struct SwatchCamera: Sendable {
   let corner: SIMD3<Float>  // pixel (0, 0)'s top-left corner on the viewport
   let across: SIMD3<Float>, down: SIMD3<Float>  // one pixel's step right and down
 
+  /// The viewport goes through lookAt, square to the view: vfovDegrees tall, and as wide as the image's shape.
   init(
     width: Int,
     height: Int,

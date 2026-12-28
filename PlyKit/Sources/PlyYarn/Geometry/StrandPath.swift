@@ -14,6 +14,7 @@ struct StrandPath: Sendable {
   var amplitudeMm: Float = 3  // the S's sideways swing
   var radiusMm: Float  // the yarn's radius: the axis rests this high on the card
 
+  /// The x values the strand runs over, centered on 0.
   var range: ClosedRange<Float> { (-lengthMm / 2)...(lengthMm / 2) }
 
   /// The axis at x = s. Parameterized by x, not arc length: the S is gentle enough (arc length

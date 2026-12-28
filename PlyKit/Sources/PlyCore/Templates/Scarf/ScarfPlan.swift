@@ -1,7 +1,6 @@
-// ScarfPlan: what to knit: counts, the real size and the yarn it takes. Step P6.
-
-/// What to knit: counts, the real size, and the yarn it takes
+/// What to knit for a scarf: counts, and the real size after rounding to whole repeats.
 public struct ScarfPlan: Hashable, Sendable {
+  /// Which part of the scarf a row is in. bodyRow counts from the first body row, from 0.
   public enum Row: Hashable, Sendable {
     case border
     case body(bodyRow: Int)
@@ -16,7 +15,7 @@ public struct ScarfPlan: Hashable, Sendable {
   public let widthCm: Double  // as knitted, after rounding
   public let lengthCm: Double
 
-  /// 'r' counts from the cast-on, from 0.
+  /// The part row r is in. `r` counts from the cast-on, from 0.
   public func row(at r: Int) -> Row {
     if r < borderRows || r >= borderRows + bodyRows {
       .border

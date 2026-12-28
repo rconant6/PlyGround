@@ -4,11 +4,11 @@
 //
 //  Created by Randy Conant on 12/22/26.
 //
-// The shawl, drawn blocked: a triangle with the top edge along the top, the point at the bottom,
-// and the spine (the center stitch) down the middle. As knitted it's narrower; blocking opens it.
 import PlyCore
 import SwiftUI
 
+/// The shawl, drawn blocked: a triangle with the top edge along the top, the point at the bottom,
+/// and the spine (the center stitch) down the middle. As knitted it's narrower; blocking opens it.
 struct ShawlSchematic: TemplateSchematic {
   let spec: ShawlSpec
   let plan: ShawlPlan

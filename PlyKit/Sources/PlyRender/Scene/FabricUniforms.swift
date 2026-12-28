@@ -6,7 +6,7 @@
 //
 import simd
 
-/// What the vertex shader needs each frame. Same layout as 'FabricUniforms' in FabricShaders.metal: 80 bytes.
+/// What the vertex shader needs each frame. Same layout as `FabricUniforms` in FabricShaders.metal: 80 bytes.
 struct FabricUniforms {
   var viewProjection: simd_float4x4                // 64 bytes
   var stitchSize: SIMD2<Float>                     // cm, one cell

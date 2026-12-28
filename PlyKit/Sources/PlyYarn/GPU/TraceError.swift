@@ -5,6 +5,7 @@
 //  Created by Randy Conant on 12/18/26.
 //
 
+/// Why a GPU engine couldn't start, or a pass failed. The CPU engine never throws one.
 public enum TraceError: Error, Equatable {
   case noDevice                       // MTLCreateSystemDefaultDevice() gave nil
   case noShaderSource(String)         // that .metal file isn't in Bundle.module

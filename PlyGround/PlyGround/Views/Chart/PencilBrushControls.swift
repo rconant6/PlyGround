@@ -45,6 +45,7 @@ struct PencilBrushControls: ViewModifier {
       }
   }
 
+  /// Opens the palette at the Pencil's tip, or at the bottom when it isn't hovering.
   private func open(at pose: PencilHoverPose?) {
     anchor = pose?.anchor ?? .bottom
     showPalette = true

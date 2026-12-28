@@ -5,7 +5,7 @@
 //  Created by Randy Conant on 12/12/26.
 //
 
-/// A beanie: rib brim, chart body, wedge crown, all in the round
+/// A beanie: rib brim, chart body, wedge crown, all in the round.
 public struct HatSpec: TemplateSpec {
 
   public typealias Planned = HatPlan
@@ -15,13 +15,15 @@ public struct HatSpec: TemplateSpec {
   public var heightCm: Double  // brim edge to crown top, as worn
   public var brimCm: Double  // 0 = no brim
   public var rib: Rib
-  public var crownSections: Int
+  public var crownSections: Int  // wedges the crown decreases in
 
   static let okHead = 30.0...70  // newborn (~33 cm) to a large adult (~64 cm)
   public static let okEase = -25...0  // hats aren't knit bigger than the head
+  // sanity limits, not knitting rules
   static let okHeight = 10.0...35
   static let okBrim = 0.0...15
   public static let okSections = 4...12
+  /// An adult's beanie: a 56 cm head, 10% negative ease, a k2, p2 brim and 8 crown wedges (to confirm).
   public static let standard = HatSpec(
     headCm: 56,
     easePercent: -10,
@@ -32,6 +34,7 @@ public struct HatSpec: TemplateSpec {
   )
 
   public var construction: Construction { .round }
+  /// The circumference to knit: the head's, less the ease.
   public var targetCm: Double { headCm * (1 + Double(easePercent) / 100.0) }
 
   public func plan(body: Chart<some ChartCell>, materials: Materials) throws(DesignError) -> HatPlan {
@@ -89,6 +92,8 @@ public struct HatSpec: TemplateSpec {
     try rib.validate()  // the rib checks its own counts (k0 p2 has no knit column)
   }
 
+  /// The crown from n stitches: a setup round down to a multiple of s when n isn't one, then decrease and plain
+  /// rounds in turn, ending on a decrease. Throws .invalidShaping with fewer than 2 stitches a section.
   private static func makeCrown(from n: Int, sections s: Int) throws(DesignError) -> HatPlan.Crown {
     let start = n - n % s
     let setup = start == n ? nil : try EvenSpread(from: n, to: start, construction: .round)

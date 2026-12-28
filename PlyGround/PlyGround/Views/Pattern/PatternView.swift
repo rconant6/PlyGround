@@ -1,7 +1,7 @@
-// PatternView: the written pattern, one line per row, with buttons that copy or share it all. The
-// lines the knitter is reading are highlighted, and the list follows them as she knits.
 import SwiftUI
 
+/// The written pattern, one line per row, with buttons that copy or share it all. The
+/// lines the knitter is reading are highlighted, and the list follows them as she knits.
 struct PatternView: View {
   let lines: [String]
   /// Indices of the lines to highlight: empty for none.
