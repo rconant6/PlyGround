@@ -5,8 +5,8 @@
 //  Created by Randy Conant on 12/6/26.
 //
 
-import SwiftUI
 import PlyCore
+import SwiftUI
 
 @main
 struct PlyGroundApp: App {
@@ -24,9 +24,11 @@ struct PlyGroundApp: App {
         .task { await progress.useICloud() }
     } makeDocument: { _, _ in
       KnitDocument(
-        design: .starting(Setting.newTemplate.value(),
-        weight: Setting.newWeight.value(),
-      ))
+        design: .starting(
+          Setting.newTemplate.value(),
+          weight: Setting.newWeight.value(),
+        )
+      )
     }
     .commands { AppCommands(progress: progress) }
     #if os(macOS)
@@ -44,6 +46,9 @@ struct PlyGroundApp: App {
       Window("Yarn", id: "yarn") { YarnLab() }
         .defaultSize(width: 1100, height: 560)
         .keyboardShortcut("y", modifiers: [.command, .shift])
+      Settings {
+        SettingsForm().frame(width: 420)
+      }
     #endif
   }
 }

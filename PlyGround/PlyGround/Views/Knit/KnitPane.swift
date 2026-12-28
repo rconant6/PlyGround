@@ -10,6 +10,9 @@ struct KnitPane: View {
     window.document
   }
 
+  @AppStorage(.instructionSize) private var instructionSize
+  @AppStorage(.keepAwake) private var keepAwake
+
   @Environment(ProgressStore.self) private var store
   @Environment(\.scenePhase) private var scenePhase
 
@@ -80,7 +83,7 @@ struct KnitPane: View {
     .onChange(of: scenePhase) { _, phase in
       if phase == .active { store.refresh(document.design.id) }
     }
-    .keepsScreenAwake(!progress.isFinished(in: guide))
+    .keepsScreenAwake(keepAwake && !progress.isFinished(in: guide))
     .confirmationDialog("Start over from row 1?", isPresented: $window.confirmRestart) {
       Button("Start Over", role: .destructive) { store.save(progress.restarted(at: .now)) }
     } message: {
@@ -122,7 +125,7 @@ struct KnitPane: View {
   private func instruction(_ row: KnitRow, lines: [PatternLine]) -> some View {
     VStack(spacing: 8) {
       Text(lines[row.line].text)
-        .font(.title2.monospaced())
+        .font(instructionSize.font.monospaced())
         .multilineTextAlignment(.center)
         .textSelection(.enabled)
       if let k = row.repeatLine {

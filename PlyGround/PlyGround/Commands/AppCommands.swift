@@ -18,6 +18,10 @@ struct AppCommands: Commands {
     CommandGroup(before: .toolbar) { ViewMenuItems() }  // View: ViewMenuItems
     CommandMenu("Chart") { ChartMenuItems() }
     CommandMenu("Knit") { KnitMenuItems(progress: progress) }
+    #if os(iOS)
+      // On the Mac the Settings scene adds this item itself.
+      CommandGroup(replacing: .appSettings) { SettingsItem() }
+    #endif
   }
 }
 
@@ -45,3 +49,16 @@ fileprivate struct CopyPatternItem: View {
     .disabled(window?.document.derived.pattern.isEmpty ?? true)
   }
 }
+
+#if os(iOS)
+  /// Settings…: opens the front window's settings sheet (ContentView's).
+  fileprivate struct SettingsItem: View {
+    @FocusedValue(\.window) private var window
+
+    var body: some View {
+      Button("Settings…") { window?.sheet = .settings }
+        .keyboardShortcut(",", modifiers: .command)
+        .disabled(window == nil)
+    }
+  }
+#endif

@@ -92,11 +92,9 @@ import Testing
     }
   }
 
-  #if M95_S2  // delete this line and its #endif when you start S2
   @Test func settings() async throws {
     try await expect("Settings…", in: "PlyGround", key: ",")
   }
-  #endif
 
   #if M95_K1  // delete this line and its #endif when you start K1
   @Test func helpIsTheSymbolKey() async throws {

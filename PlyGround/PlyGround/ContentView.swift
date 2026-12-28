@@ -109,7 +109,33 @@ struct ContentView: View {
         }
         .help(window.showSetup ? "Hide setup" : "Show setup")
       }
+      #if os(iOS)
+        ToolbarItem {
+          Menu("More", systemImage: "ellipsis.circle") {
+            Button("Settings", systemImage: "gearshape") { window.sheet = .settings }
+          }
+        }
+      #endif
     }
+    #if os(iOS)
+      // On the Mac these are windows of their own.
+      .sheet(item: $window.sheet) { sheet in
+        NavigationStack {
+          Group {
+            switch sheet {
+            case .settings: SettingsForm().navigationTitle("Settings")
+            case .symbols: EmptyView()
+            }
+          }
+          .navigationBarTitleDisplayMode(.inline)
+          .toolbar {
+            ToolbarItem(placement: .confirmationAction) {
+              Button("Done") { window.sheet = nil }
+            }
+          }
+        }
+      }
+    #endif
     .fileExporter(
       isPresented: $window.exporting,
       item: PatternText(lines: document.derived.pattern),
