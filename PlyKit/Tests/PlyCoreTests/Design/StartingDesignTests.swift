@@ -1,4 +1,3 @@
-#if M95_S1
 // Design.starting and Materials.standard(_:): a new design for a template and a yarn weight.
 import Testing
 
@@ -38,4 +37,3 @@ import Testing
     #expect(Design.starting(.hat, weight: .dk).id != Design.starting(.hat, weight: .dk).id)
   }
 }
-#endif
