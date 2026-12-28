@@ -96,12 +96,10 @@ import Testing
     try await expect("Settings…", in: "PlyGround", key: ",")
   }
 
-  #if M95_K1  // delete this line and its #endif when you start K1
   @Test func helpIsTheSymbolKey() async throws {
     let titles = try await items("Help").map(\.title)
     #expect(titles.contains("Chart Symbols"))
     #expect(!titles.contains("PlyGround Help"))  // there's no help book behind it
     #expect(try await item("Chart Symbols", in: "Help").isEnabled)  // needs no design
   }
-  #endif
 }

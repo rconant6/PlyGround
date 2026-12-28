@@ -46,6 +46,10 @@ struct PlyGroundApp: App {
       Window("Yarn", id: "yarn") { YarnLab() }
         .defaultSize(width: 1100, height: 560)
         .keyboardShortcut("y", modifiers: [.command, .shift])
+      // The key to the chart, in its own window so it can sit beside the chart. Help opens it too.
+      // Tall enough to show every stitch at once; most of the chart's marks are a scroll below.
+      Window("Chart Symbols", id: "symbols") { SymbolKey() }
+        .defaultSize(width: 460, height: 620)
       Settings {
         SettingsForm().frame(width: 420)
       }

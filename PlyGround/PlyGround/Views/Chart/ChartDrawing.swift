@@ -31,6 +31,12 @@ struct ChartDrawing {
       height: CGFloat(chart.height) * cellSize + Self.footer,
     )
   }
+  var gridSize: CGSize {
+    CGSize(
+      width: CGFloat(chart.width) * cellSize,
+      height: CGFloat(chart.height) * cellSize,
+    )
+  }
 
   /// The cell under a point, or nil off the grid.
   func cell(at p: CGPoint) -> Cell? {
@@ -76,10 +82,20 @@ struct ChartDrawing {
     drawBox(&ctx)
     if let row { drawCurrent(&ctx, row: row) }
   }
+  /// The cells, cables and grid alone, from (0, 0): one stitch's sample in the symbol key.
+  func drawCellsOnly(_ ctx: inout GraphicsContext) {
+    ctx.translateBy(x: -gridOrigin.x, y: -gridOrigin.y)
+    drawCells(&ctx)
+    drawCables(&ctx)
+    drawGrid(&ctx)
+  }
+
   /// What `cell` would become under `brush`, faded and outlined in the accent color: the preview
   /// under the Pencil's tip or the mouse.
   func drawPreview(_ ctx: inout GraphicsContext, at cell: Cell, brush: ChartBrush) {
-    guard (0..<chart.width).contains(cell.col), (0..<chart.height).contains(cell.row) else { return }
+    guard (0..<chart.width).contains(cell.col), (0..<chart.height).contains(cell.row) else {
+      return
+    }
     let square = rect(of: cell)
     var preview = chart[cell.col, cell.row]
     brush.apply(to: &preview)
@@ -254,7 +270,9 @@ struct ChartDrawing {
   /// reads on any yarn.
   private func drawCurrent(_ ctx: inout GraphicsContext, row: Int) {
     guard (0..<chart.height).contains(row) else { return }
-    let band = rect(of: Cell(col: 0, row: row)).union(rect(of: Cell(col: chart.width - 1, row: row)))
+    let band = rect(of: Cell(col: 0, row: row)).union(
+      rect(of: Cell(col: chart.width - 1, row: row))
+    )
     ctx.fill(Path(band), with: .color(.accentColor.opacity(0.15)))
     ctx.stroke(Path(band.insetBy(dx: -1.5, dy: -1.5)), with: .color(.accentColor), lineWidth: 3)
   }

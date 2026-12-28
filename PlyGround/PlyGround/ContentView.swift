@@ -113,6 +113,7 @@ struct ContentView: View {
         ToolbarItem {
           Menu("More", systemImage: "ellipsis.circle") {
             Button("Settings", systemImage: "gearshape") { window.sheet = .settings }
+            Button("Chart Symbols", systemImage: "square.grid.3x3") { window.sheet = .symbols }
           }
         }
       #endif
@@ -124,7 +125,7 @@ struct ContentView: View {
           Group {
             switch sheet {
             case .settings: SettingsForm().navigationTitle("Settings")
-            case .symbols: EmptyView()
+            case .symbols: SymbolKey().navigationTitle("Chart Symbols")
             }
           }
           .navigationBarTitleDisplayMode(.inline)

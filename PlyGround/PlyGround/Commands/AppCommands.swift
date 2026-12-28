@@ -18,6 +18,7 @@ struct AppCommands: Commands {
     CommandGroup(before: .toolbar) { ViewMenuItems() }  // View: ViewMenuItems
     CommandMenu("Chart") { ChartMenuItems() }
     CommandMenu("Knit") { KnitMenuItems(progress: progress) }
+    CommandGroup(replacing: .help) { SymbolKeyItem() }  // Help: there's no help book, so the key
     #if os(iOS)
       // On the Mac the Settings scene adds this item itself.
       CommandGroup(replacing: .appSettings) { SettingsItem() }
@@ -62,3 +63,21 @@ fileprivate struct CopyPatternItem: View {
     }
   }
 #endif
+
+/// Help › Chart Symbols: the key's own window on the Mac, a sheet on the front window on the iPad.
+fileprivate struct SymbolKeyItem: View {
+  #if os(macOS)
+    @Environment(\.openWindow) private var openWindow
+  #else
+    @FocusedValue(\.window) private var window
+  #endif
+
+  var body: some View {
+    #if os(macOS)
+      Button("Chart Symbols") { openWindow(id: "symbols") }
+    #else
+      Button("Chart Symbols") { window?.sheet = .symbols }
+        .disabled(window == nil)
+    #endif
+  }
+}
