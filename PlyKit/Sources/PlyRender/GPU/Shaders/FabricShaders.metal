@@ -35,6 +35,7 @@ constant uint kPurl = 1;
 constant uint kEyelet = 2;
 constant uint kLeanRight = 3;
 constant uint kLeanLeft = 4;
+constant uint kCentered = 5;
 
 /// Vertex -> fragment. Shape and color are flat: the same across the whole
 /// cell.
@@ -114,6 +115,10 @@ half4 stitchLook(uint shape, float2 uv, half4 yarn) {
     }
     p.x -= 0.22 * (p.y - 0.10);
     d = min(V(p), capsule(p, float2(0.50, 0.10), float2(0.86, 0.92), 0.21));
+  } else if (shape == kCentered) {
+    // a V with an upright strand on top, as thick as the leaning decreases' top
+    // strand
+    d = min(V(uv), capsule(uv, float2(0.50, 0.10), float2(0.50, 0.92), 0.21));
   } else {
     // kKnit, and anything unknown
     d = V(uv);

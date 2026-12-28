@@ -15,19 +15,19 @@ public enum StitchShape: UInt32, CaseIterable, Sendable {
   case eyelet = 2  // ring around a hole (yo)
   case leanRight = 3  // a V tipped right, right leg on top (k2tog)
   case leanLeft = 4  // the mirror (ssk)
+  case centered = 5  // a V with an upright strand on top (the centered double decrease)
 
   /// The shape a stitch shows. Twisted and slipped stitches and cables have no shape of their own yet: they
   /// show as knits. Nil for noStitch, which a Fabric can't hold.
   public init?(_ stitch: Stitch) {
-    switch (stitch.lean, stitch) {
-    case (.right, _): self = .leanRight
-    case (.left, _): self = .leanLeft
-    case (nil, .knit), (nil, .ktbl), (nil, .slip),
-      (nil, .c2f), (nil, .c2b), (nil, .c4f), (nil, .c4b):
-      self = .knit
-    case (nil, .purl): self = .purl
-    case (nil, .yo): self = .eyelet
-    default: return nil  // .noStitch
+    // No default: a new stitch without a shape is a build error here, not a crash in FabricGeometry.
+    switch stitch {
+    case .noStitch: return nil
+    case .purl: self = .purl
+    case .yo: self = .eyelet
+    case .k2tog: self = .leanRight
+    case .ssk: self = .leanLeft
+    case .knit, .ktbl, .slip, .c2f, .c2b, .c4f, .c4b: self = .knit
     }
   }
 }
