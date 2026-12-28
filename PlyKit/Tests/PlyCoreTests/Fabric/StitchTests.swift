@@ -34,9 +34,11 @@ import Testing
     #expect(e.stitch.abbreviation(on: .ws) == e.ws)
   }
 
-  @Test func tableCoversEveryStitch() {
-    #expect(Set(Self.table.map(\.stitch)) == Set(Stitch.allCases))
-  }
+  #if !M10_S1  // allCases goes: a cable carries its numbers. MoreStitchesTests covers the full list.
+    @Test func tableCoversEveryStitch() {
+      #expect(Set(Self.table.map(\.stitch)) == Set(Stitch.allCases))
+    }
+  #endif
 
   @Test func yoThenK2togNetsZero() {
     let pair: [Stitch] = [.yo, .k2tog]
@@ -44,7 +46,7 @@ import Testing
     #expect(pair.map(\.produces).reduce(0, +) == 2)
   }
 
-  @Test(arguments: Stitch.allCases)
+  @Test(arguments: table.map(\.stitch))
   func wrongSideDiffersExceptYoAndNoStitch(_ s: Stitch) {
     let same = s.abbreviation(on: .rs) == s.abbreviation(on: .ws)
       // A cable is written the same on either side (it's worked on RS rows).

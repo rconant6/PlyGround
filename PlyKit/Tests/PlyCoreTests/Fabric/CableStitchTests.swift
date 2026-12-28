@@ -5,8 +5,13 @@ import Testing
 @testable import PlyCore
 
 @Suite("New stitches") struct CableStitchTests {
+  #if M10_S1
+    typealias Cross = Cable.Cross
+  #else
+    typealias Cross = Stitch.Cross
+  #endif
   struct Expected: Sendable {
-    let stitch: Stitch, span: Int, cross: Stitch.Cross?, rs: String, ws: String, symbol: String
+    let stitch: Stitch, span: Int, cross: Cross?, rs: String, ws: String, symbol: String
   }
 
   static let table: [Expected] = [
@@ -47,17 +52,19 @@ import Testing
     }
   }
 
-  @Test func newStitchesAreAppendedInTheBrushOrder() {
-    // BrushBar lists allCases in order, and the old six keep their places.
-    #expect(
-      Stitch.allCases == [.knit, .purl, .yo, .k2tog, .ssk, .noStitch, .ktbl, .slip, .c2f, .c2b, .c4f, .c4b]
-    )
-  }
+  #if !M10_S1  // allCases and raw values go: MoreStitchesTests has the order, CableTests the file names
+    @Test func newStitchesAreAppendedInTheBrushOrder() {
+      // BrushBar lists allCases in order, and the old six keep their places.
+      #expect(
+        Stitch.allCases == [.knit, .purl, .yo, .k2tog, .ssk, .noStitch, .ktbl, .slip, .c2f, .c2b, .c4f, .c4b]
+      )
+    }
 
-  @Test func rawValuesAreTheFileNames() {
-    // Written once into v4 files, so never renamed.
-    #expect(Stitch.allCases.suffix(6).map(\.rawValue) == ["ktbl", "slip", "c2f", "c2b", "c4f", "c4b"])
-  }
+    @Test func rawValuesAreTheFileNames() {
+      // Written once into v4 files, so never renamed.
+      #expect(Stitch.allCases.suffix(6).map(\.rawValue) == ["ktbl", "slip", "c2f", "c2b", "c4f", "c4b"])
+    }
+  #endif
 
   @Test func aCellsStitchCanBeSetKeepingItsColor() {
     var cell = ColorStitch(.knit, color: 2)

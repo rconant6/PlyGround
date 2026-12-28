@@ -120,7 +120,7 @@ struct ChartDrawing {
     // Lay out each symbol once per ink; drawing a resolved text per cell is cheap, laying it out isn't.
     func symbols(in ink: Color) -> [Stitch: GraphicsContext.ResolvedText] {
       var out: [Stitch: GraphicsContext.ResolvedText] = [:]
-      for stitch in Stitch.allCases where !stitch.symbol.isEmpty {
+      for stitch in Stitch.simple where !stitch.symbol.isEmpty {
         out[stitch] = ctx.resolve(
           Text(verbatim: stitch.symbol)
             .font(.system(size: cellSize * 0.6))

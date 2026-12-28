@@ -15,7 +15,7 @@ struct BrushBar: View {
 
   var body: some View {
     HStack(spacing: 2) {
-      ForEach(Stitch.allCases, id: \.self) { s in
+      ForEach(Stitch.simple, id: \.self) { s in
         BrushTile(
           label: s.paletteLabel,
           help: s.name,  // tooltip: "Knit two together"

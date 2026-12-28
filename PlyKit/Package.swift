@@ -10,7 +10,7 @@ import PackageDescription
 // Retired, with the #if lines, when the stage closes.
 let m10Steps: [String] = [
   "M10_R1",  // StitchShape without a default, the centered decrease in the shader
-  // "M10_S1",  // Cable, Stitch, StitchGroup, and a shape for each new stitch
+  "M10_S1",  // Cable, Stitch, StitchGroup, and a shape for each new stitch
   // "M10_S2",  // StitchUnit.shown, Fabric.chartRow over units
 ]
 

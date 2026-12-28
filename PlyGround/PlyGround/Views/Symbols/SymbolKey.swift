@@ -47,7 +47,7 @@ struct SymbolKey: View {
             Text("Stitch")
           }
           .font(.headline)
-          ForEach(Stitch.allCases, id: \.self) { stitch in
+          ForEach(Stitch.simple, id: \.self) { stitch in
             GridRow {
               StitchSample(stitch: stitch)
               Text(stitch.abbreviation(on: .rs))
