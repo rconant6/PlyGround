@@ -184,9 +184,7 @@ import Testing
     #expect(Stitch(.yo) == .yo)
     #expect(Stitch.purl.stitch == .purl)
     #expect(Stitch.purl.color == 0)
-    #expect(Stitch.k2tog.colored == ColorStitch(.k2tog, color: 0))
     #expect(ColorStitch(.ssk) == ColorStitch(.ssk, color: 0))
-    #expect(ColorStitch(.purl, color: 3).colored == ColorStitch(.purl, color: 3))
   }
 
   @Test func mapKeepsTheSize() throws {

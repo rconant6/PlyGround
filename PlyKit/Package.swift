@@ -11,7 +11,7 @@ import PackageDescription
 let m10Steps: [String] = [
   "M10_R1",  // StitchShape without a default, the centered decrease in the shader
   "M10_S1",  // Cable, Stitch, StitchGroup, and a shape for each new stitch
-  // "M10_S2",  // StitchUnit.shown, Fabric.chartRow over units
+  "M10_S2",  // StitchUnit.shown, Fabric.chartRow over units
 ]
 
 let package = Package(

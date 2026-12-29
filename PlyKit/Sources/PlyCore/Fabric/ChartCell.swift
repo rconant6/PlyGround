@@ -16,10 +16,3 @@ public protocol ChartCell: Hashable, Codable, Sendable {
   /// The yarn it's worked in: an index into Materials.colors. 0 is A, the main color.
   var color: Int { get }
 }
-
-extension ChartCell {
-  /// The cell as a ColorStitch: what the fabric and the pattern work with, whatever the chart holds.
-  public var colored: ColorStitch {
-    ColorStitch(stitch, color: color)
-  }
-}

@@ -47,7 +47,8 @@ public struct Fabric: Hashable, Sendable {
     let (left, box, right) = chart.regions
 
     func cells(_ cols: Range<Int>) -> [ColorStitch] {
-      cols.map { chart[$0, r] }.filter { $0.stitch != .noStitch }.map(\.colored)
+      let units = chart.units(inRow: r, cols: cols)
+      return units.flatMap { unit in unit.shown.map { ColorStitch($0, color: unit.color) } }
     }
 
     let repeated = cells(box)
