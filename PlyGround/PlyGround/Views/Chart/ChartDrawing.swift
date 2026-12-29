@@ -123,7 +123,7 @@ struct ChartDrawing {
       for stitch in Stitch.simple where !stitch.symbol.isEmpty {
         out[stitch] = ctx.resolve(
           Text(verbatim: stitch.symbol)
-            .font(.system(size: cellSize * 0.6))
+            .font(.system(size: cellSize * CGFloat(stitch.symbol.count == 1 ? 0.6 : 0.42)))
             .foregroundStyle(ink)
         )
       }
@@ -144,45 +144,36 @@ struct ChartDrawing {
       }
     }
   }
-  /// Each whole cable as a crossing over all its cells: two diagonal strokes, the one in front drawn
-  /// whole and the one behind broken around the middle. A front cross (C4F) has the stroke from the
-  /// bottom-right to the top-left in front; a back cross the mirror (CYC convention, to confirm).
+  /// Each whole cable as a crossing over all its cells: the top strand's edges, the lower strand's edges where the
+  /// top one doesn't cover them, and a dot per purled stitch. `CableShape` has the geometry.
   /// Broken cables get no crossing: their red issue marks them.
   private func drawCables(_ ctx: inout GraphicsContext) {
-    let gap: CGFloat = 6  // pt around the middle where the stroke behind passes under
-
     for r in 0..<chart.height {
-      for unit in chart.units(inRow: r) where unit.stitch.span > 1 && !unit.broken {
+      for unit in chart.units(inRow: r) where !unit.broken {
+        guard let cable = unit.stitch.cable else { continue }
         let first = rect(of: Cell(col: unit.cols.lowerBound, row: r))
         let rect = first.union(rect(of: Cell(col: unit.cols.upperBound - 1, row: r)))
-          .insetBy(dx: 3, dy: 3)
+          .insetBy(dx: 2, dy: 2)
+        // Its first cell's yarn throughout, so a cable over cells of several colors reads as one stitch.
+        let yarn = self.yarn(chart[unit.cols.lowerBound, r])
         // Ink that reads on the cable's yarn, as the symbols use.
-        let ink: Color = yarn(chart[unit.cols.lowerBound, r]).ink == .white ? .white : .black
+        let ink: Color = yarn.ink == .white ? .white : .black
+        ctx.fill(Path(rect), with: .color(yarn.color))
 
-        let rising = (CGPoint(x: rect.minX, y: rect.maxY), CGPoint(x: rect.maxX, y: rect.minY))
-        let falling = (CGPoint(x: rect.maxX, y: rect.maxY), CGPoint(x: rect.minX, y: rect.minY))
-        let (front, back) = unit.stitch.cross == .front ? (falling, rising) : (rising, falling)
+        let shape = CableShape(cable: cable, rect: rect)
+        ctx.drawLayer { layer in
+          layer.clip(to: shape.overBand, options: .inverse)
+          layer.stroke(shape.underSides, with: .color(ink), lineWidth: 1)
+        }
+        ctx.stroke(shape.overSides, with: .color(ink), lineWidth: 2)
 
-        var whole = Path()
-        whole.move(to: front.0)
-        whole.addLine(to: front.1)
-        ctx.stroke(whole, with: .color(ink), lineWidth: 2)
-
-        // The stroke behind: from each end to `gap / 2` short of the middle.
-        let length = hypot(back.1.x - back.0.x, back.1.y - back.0.y)
-        let cut = (gap / 2) / max(length, 1)
-        var broken = Path()
-        broken.move(to: back.0)
-        broken.addLine(to: lerp(back.0, back.1, 0.5 - cut))
-        broken.move(to: lerp(back.0, back.1, 0.5 + cut))
-        broken.addLine(to: back.1)
-        ctx.stroke(broken, with: .color(ink), lineWidth: 2)
+        let d = cellSize * 0.16  // the dot's diameter
+        for dot in shape.dots {
+          let box = CGRect(x: dot.x - d / 2, y: dot.y - d / 2, width: d, height: d)
+          ctx.fill(Path(ellipseIn: box), with: .color(ink))
+        }
       }
     }
-  }
-  /// The point t of the way from a to b.
-  private func lerp(_ a: CGPoint, _ b: CGPoint, _ t: CGFloat) -> CGPoint {
-    CGPoint(x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t)
   }
   /// The repeat box, outlined in red. Not drawn when it's the whole chart, so a plain chart looks as before.
   private func drawBox(_ ctx: inout GraphicsContext) {

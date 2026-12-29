@@ -1,0 +1,81 @@
+// A cable's marks from its numbers, and every stitch as the chart draws it.
+import PlyCore
+import SwiftUI
+import Testing
+
+@testable import PlyGround
+
+@MainActor
+@Suite("Cable drawing") struct CableDrawingTests {
+  /// 10 points a cell, 20 high; y runs down, so the bottom edge is y = 20.
+  private func shape(_ cable: Cable) -> CableShape {
+    CableShape(cable: cable, rect: CGRect(x: 0, y: 0, width: 10 * CGFloat(cable.span), height: 20))
+  }
+  /// Whether a line passes within half a point of (x, y).
+  private func passes(_ path: Path, _ x: CGFloat, _ y: CGFloat) -> Bool {
+    path.strokedPath(StrokeStyle(lineWidth: 1)).contains(CGPoint(x: x, y: y))
+  }
+
+  @Test func aLeftCrossRisesToTheLeft() {
+    // 2/1 left: the top pair goes from cells 1–2 at the bottom (x 10...30) to cells 0–1 at the top (0...20).
+    let s = shape(Cable(over: 2, under: 1, cross: .front))
+    #expect(s.overBand.contains(CGPoint(x: 2, y: 1)) && s.overBand.contains(CGPoint(x: 28, y: 19)))
+    #expect(!s.overBand.contains(CGPoint(x: 28, y: 1)) && !s.overBand.contains(CGPoint(x: 2, y: 19)))
+    // Its sides at half height: (10 + 0) / 2 and (30 + 20) / 2.
+    #expect(passes(s.overSides, 5, 10) && passes(s.overSides, 25, 10))
+    // The lower strand goes from cell 0 to cell 2: (0 + 20) / 2 and (10 + 30) / 2.
+    #expect(passes(s.underSides, 10, 10) && passes(s.underSides, 20, 10))
+    // A quarter of the way up they're still on their own side: 0 + 5 and 10 + 5. Half height can't tell which
+    // way a strand runs.
+    #expect(passes(s.underSides, 5, 15) && passes(s.underSides, 15, 15) && !passes(s.underSides, 25, 15))
+  }
+
+  @Test func aRightCrossIsTheMirror() {
+    let s = shape(Cable(over: 2, under: 1, cross: .back))
+    #expect(s.overBand.contains(CGPoint(x: 28, y: 1)) && s.overBand.contains(CGPoint(x: 2, y: 19)))
+    #expect(!s.overBand.contains(CGPoint(x: 2, y: 1)) && !s.overBand.contains(CGPoint(x: 28, y: 19)))
+    #expect(passes(s.overSides, 5, 10) && passes(s.overSides, 25, 10))
+    #expect(passes(s.underSides, 10, 10) && passes(s.underSides, 20, 10))
+    #expect(passes(s.underSides, 25, 15) && passes(s.underSides, 15, 15) && !passes(s.underSides, 5, 15))
+  }
+
+  @Test func theSidesHaveNoEnds() {
+    // Stroking the ends would draw along the cells' edges, with spikes at the corners.
+    let s = shape(Cable(over: 2, under: 2, cross: .front))
+    #expect(!passes(s.overSides, 10, 0) && !passes(s.overSides, 30, 20))
+    #expect(!passes(s.underSides, 30, 0) && !passes(s.underSides, 10, 20))
+  }
+
+  @Test func dotsMarkThePurledStitches() {
+    // Where the lower stitches end up: the right of a left cross, the left of a right cross.
+    let left = shape(Cable(over: 2, under: 1, cross: .front, purled: true))
+    #expect(left.dots.map(\.x) == [25])
+    let right = shape(Cable(over: 2, under: 2, cross: .back, purled: true))
+    #expect(right.dots.map(\.x) == [5, 15])
+    #expect(right.dots.allSatisfy { $0.y > 0 && $0.y < 10 })  // near the top, where they end
+    #expect(shape(Cable(over: 2, under: 1, cross: .front)).dots.isEmpty)
+  }
+
+  @Test func theRectsOriginCounts() {
+    let s = CableShape(
+      cable: Cable(over: 1, under: 1, cross: .front, purled: true), rect: CGRect(x: 100, y: 50, width: 20, height: 20))
+    #expect(s.overBand.boundingRect == CGRect(x: 100, y: 50, width: 20, height: 20))
+    #expect(s.dots.allSatisfy { $0.x == 115 && $0.y > 50 && $0.y < 60 })
+  }
+
+  @Test func noTwoStitchesLookAlike() throws {
+    // Every stitch the app offers, plus two built cables that differ only in their sides or their dots.
+    let built: [Stitch] = [
+      .cable(Cable(over: 3, under: 1, cross: .front)), .cable(Cable(over: 1, under: 3, cross: .front)),
+      .cable(Cable(over: 3, under: 1, cross: .front, purled: true)),
+    ]
+    var seen: [Data: Stitch] = [:]
+    for stitch in StitchGroup.allCases.flatMap(\.stitches) + built {
+      let image = try #require(ImageRenderer(content: StitchSample(stitch: stitch)).cgImage)
+      #expect(image.width == 24 * stitch.span && image.height == 24, "\(stitch)")  // 24 points a cell
+      let pixels = try #require(image.dataProvider?.data) as Data
+      #expect(seen[pixels] == nil, "\(stitch) looks like \(seen[pixels].map { "\($0)" } ?? "")")
+      seen[pixels] = stitch
+    }
+  }
+}
