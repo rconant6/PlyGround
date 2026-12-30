@@ -47,12 +47,22 @@ struct SymbolKey: View {
             Text("Stitch")
           }
           .font(.headline)
-          ForEach(Stitch.simple, id: \.self) { stitch in
-            GridRow {
-              StitchSample(stitch: stitch)
-              Text(stitch.abbreviation(on: .rs))
-              Text(stitch.abbreviation(on: .ws))
-              Text(stitch.name)
+
+          ForEach(StitchGroup.allCases, id: \.self) { group in
+            Text(group.name).font(.subheadline.bold())  // not in a GridRow, so it spans them all
+
+            ForEach(group.stitches, id: \.self) { stitch in
+              GridRow {
+                StitchSample(stitch: stitch)
+                Text(stitch.abbreviation(on: .rs))
+                Text(stitch.abbreviation(on: .ws))
+                VStack(alignment: .leading, spacing: 2) {
+                  Text(stitch.name)
+                  if let cable = stitch.cable {
+                    Text(cable.howTo).font(.caption).foregroundStyle(.secondary)
+                  }
+                }
+              }
             }
           }
         }

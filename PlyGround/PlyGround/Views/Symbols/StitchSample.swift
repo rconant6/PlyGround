@@ -12,13 +12,20 @@ import SwiftUI
 struct StitchSample: View {
   let stitch: Stitch
 
+  var cellSize: CGFloat = ChartDrawing.baseCell
+
   var body: some View {
     if let chart = try? Chart(
       width: stitch.span,
       height: 1,
       fill: ColorStitch(stitch),
     ) {
-      let drawing = ChartDrawing(chart: chart, colors: [.natural], construction: .flat)
+      let drawing = ChartDrawing(
+        chart: chart,
+        colors: [.natural],
+        construction: .flat,
+        cellSize: cellSize,
+      )
       Canvas { ctx, _ in drawing.drawCellsOnly(&ctx) }
         .frame(width: drawing.gridSize.width, height: drawing.gridSize.height)
     }
