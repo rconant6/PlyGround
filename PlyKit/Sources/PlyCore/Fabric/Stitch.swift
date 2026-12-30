@@ -29,8 +29,6 @@ public enum Stitch: Hashable, Sendable {
     case .knit, .purl, .yo, .noStitch, .ktbl, .slip, .cdd, .m1L, .m1R, .kfb, .cable: nil
     }
   }
-  /// Which way a cable crosses. Nil when it isn't a cable.
-  public var cross: Cable.Cross? { cable?.cross }
 
   /// Chart cells one stitch of this kind covers: all of a cable's, else 1.
   public var span: Int { cable?.span ?? 1 }
@@ -151,11 +149,19 @@ public enum Stitch: Hashable, Sendable {
     case .cable(let c): c.name
     }
   }
+
+  /// How to work it, on the side it's worked from. Nil for a stitch its name already explains.
+  public func howTo(on side: Side) -> String? {
+    switch self {
+    case .cable(let c): c.howTo(on: side)
+    default: nil
+    }
+  }
 }
 
 /// In a file a stitch is one bare string, its code.
 extension Stitch: Codable {
-  /// "k2tog", "c4f", "2/1lpc". A case without a payload prints as its own name.
+  /// "k2tog", "2/2lc", "2/1lpc". A case without a payload prints as its own name.
   public var code: String {
     switch self {
     case .cable(let c): c.code

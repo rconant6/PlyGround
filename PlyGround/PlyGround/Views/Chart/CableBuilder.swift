@@ -33,7 +33,7 @@ struct CableBuilder: View {
         Button("Use") { brush = .stitch(.cable(cable)) }
       }
 
-      Text(cable.howTo)
+      Text(cable.howTo(on: .rs))
         .font(.caption)
         .foregroundStyle(.secondary)
     }

@@ -224,10 +224,7 @@ struct ChartEditor: View {
   private func cableAndGrowthCaptions(_ issues: [ChartIssue]) -> [String] {
     var captions: [String] = []
     if issues.contains(where: { if case .brokenCable = $0.kind { true } else { false } }) {
-      captions.append("A cable needs all its cells: this run doesn't make whole cables.")
-    }
-    if issues.contains(where: { if case .cableOnWS = $0.kind { true } else { false } }) {
-      captions.append("Cables are usually crossed on RS rows.")
+      captions.append("A cable or a wrap needs all its cells: this run doesn't make whole ones.")
     }
     if let growth = issues.first(where: { $0.kind == .growthNotWhole }) {
       captions.append(

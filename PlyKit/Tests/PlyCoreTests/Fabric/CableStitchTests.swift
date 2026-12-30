@@ -26,7 +26,7 @@ import Testing
   @Test(arguments: table)
   func theTable(_ e: Expected) {
     #expect(e.stitch.span == e.span)
-    #expect(e.stitch.cross == e.cross)
+    #expect(e.stitch.cable?.cross == e.cross)
     #expect(e.stitch.abbreviation(on: .rs) == e.rs)
     #expect(e.stitch.abbreviation(on: .ws) == e.ws)
     #expect(e.stitch.symbol == e.symbol)
@@ -44,7 +44,7 @@ import Testing
   @Test func theOldStitchesSpanOneCellAndDontCross() {
     for s in [Stitch.knit, .purl, .yo, .k2tog, .ssk, .noStitch] {
       #expect(s.span == 1, "\(s)")
-      #expect(s.cross == nil, "\(s)")
+      #expect(s.cable?.cross == nil, "\(s)")
     }
   }
 

@@ -291,13 +291,6 @@ public struct Chart<Cell: ChartCell>: Hashable, Codable, Sendable {
       if !broken.isEmpty {
         found.append(ChartIssue(row: r, kind: .brokenCable(cols: broken), delta: broken.count))
       }
-      // Cables are crossed on RS rows (to confirm: some patterns cross on WS).
-      if construction == .flat, construction.side(ofRow: r) == .ws {
-        let crossed = us.filter { $0.stitch.cross != nil && !$0.broken }.flatMap(\.cols)
-        if !crossed.isEmpty {
-          found.append(ChartIssue(row: r, kind: .cableOnWS(cols: crossed), delta: crossed.count))
-        }
-      }
     }
 
     for r in 0..<height { found += floats(inRow: r) }

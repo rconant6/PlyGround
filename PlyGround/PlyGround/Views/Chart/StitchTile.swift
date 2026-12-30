@@ -19,7 +19,7 @@ struct StitchTile: View {
   var body: some View {
     BrushTile(
       label: stitch == .noStitch ? "no st" : stitch.abbreviation(on: .rs),
-      help: stitch.cable?.howTo ?? stitch.name,
+      help: stitch.howTo(on: .rs) ?? stitch.name,
       picked: brush == .stitch(stitch),
       action: { brush = .stitch(stitch) },
     ) {

@@ -58,8 +58,13 @@ struct SymbolKey: View {
                 Text(stitch.abbreviation(on: .ws))
                 VStack(alignment: .leading, spacing: 2) {
                   Text(stitch.name)
-                  if let cable = stitch.cable {
-                    Text(cable.howTo).font(.caption).foregroundStyle(.secondary)
+                  if let rs = stitch.howTo(on: .rs), let ws = stitch.howTo(on: .ws) {
+                    Group {
+                      Text(rs)
+                      Text("On a WS row: \(ws)")
+                    }
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
                   }
                 }
               }

@@ -34,7 +34,7 @@ import Testing
     #expect(e.stitch.abbreviation(on: .rs) == e.rs)
     #expect(e.stitch.abbreviation(on: .ws) == e.ws)
     #expect(e.stitch.span == 1)
-    #expect(e.stitch.cable == nil && e.stitch.cross == nil)
+    #expect(e.stitch.cable == nil)
     #expect(!e.stitch.symbol.isEmpty)
     #expect(!e.stitch.name.isEmpty)
   }
@@ -55,7 +55,7 @@ import Testing
   @Test func aCableAnswersForItsNumbers() {
     let s = Stitch.cable(Cable(over: 2, under: 1, cross: .front, purled: true))
     #expect(s.cable == Cable(over: 2, under: 1, cross: .front, purled: true))
-    #expect(s.span == 3 && s.cross == .front && s.lean == nil)
+    #expect(s.span == 3 && s.cable?.cross == .front && s.lean == nil)
     #expect(s.consumes == 1 && s.produces == 1)  // per cell, as every cable
     #expect(s.abbreviation(on: .rs) == "2/1 LPC" && s.abbreviation(on: .ws) == "2/1 LPC")
     #expect(s.symbol == "" && s.name == "2/1 left purl cross")
@@ -72,34 +72,42 @@ import Testing
 
   @Test func everySimpleStitchIsInOneGroup() {
     let grouped = StitchGroup.allCases.flatMap(\.stitches)
-    let simple = grouped.filter { $0.cable == nil }
+    let simple = grouped.filter { Stitch.simple.contains($0) }
     #expect(simple.count == Stitch.simple.count)
     #expect(Set(simple) == Set(Stitch.simple))
     #expect(Set(grouped).count == grouped.count)
+    #if M10_5_S2
+    #expect(
+      StitchGroup.allCases.map(\.name) == ["Basic", "Decreases", "Increases", "Cables", "Bobbles and wraps"])
+    #else
     #expect(StitchGroup.allCases.map(\.name) == ["Basic", "Decreases", "Increases", "Cables"])
+    #endif
   }
 
   @Test func theCablesOffered() {
     // The usual sizes, each front then back (to confirm).
-    #expect(
-      StitchGroup.cables.stitches.map { $0.abbreviation(on: .rs) } == [
-        "C2F", "C2B", "C4F", "C4B", "C6F", "C6B", "2/1 LPC", "2/1 RPC", "2/2 LPC", "2/2 RPC",
-      ]
-    )
+    var offered = ["C2F", "C2B", "C4F", "C4B", "C6F", "C6B", "2/1 LPC", "2/1 RPC", "2/2 LPC", "2/2 RPC"]
+    #if M10_5_S2
+    offered += ["2/1/2 LPC", "2/1/2 RPC", "1/1 LT", "1/1 RT", "1/1 LPT", "1/1 RPT"]
+    #endif
+    #expect(StitchGroup.cables.stitches.map { $0.abbreviation(on: .rs) } == offered)
   }
 
   // MARK: the file
 
   @Test func everySimpleStitchComesBackFromItsCode() {
     for s in Stitch.simple { #expect(Stitch(code: s.code) == s, "\(s.code)") }
-    // The strings already in v5 files and in the stitch library: never renamed.
+    // The strings in files and in the stitch library.
     let old: [Stitch] = [
       .knit, .purl, .yo, .k2tog, .ssk, .noStitch, .ktbl, .slip, .c2f, .c2b, .c4f, .c4b,
     ]
+    #if M10_5_S1
+    let cables = ["1/1lc", "1/1rc", "2/2lc", "2/2rc"]
+    #else
+    let cables = ["c2f", "c2b", "c4f", "c4b"]
+    #endif
     #expect(
-      old.map(\.code) == [
-        "knit", "purl", "yo", "k2tog", "ssk", "noStitch", "ktbl", "slip", "c2f", "c2b", "c4f", "c4b",
-      ]
+      old.map(\.code) == ["knit", "purl", "yo", "k2tog", "ssk", "noStitch", "ktbl", "slip"] + cables
     )
     #expect(Stitch(code: "3/1rc") == .cable(Cable(over: 3, under: 1, cross: .back)))
     #expect(Stitch(code: "K2TOG") == nil && Stitch(code: "") == nil)
@@ -108,7 +116,12 @@ import Testing
   @Test func aStitchIsOneBareString() throws {
     let row: [Stitch] = [.kfb, .c4f, .cable(Cable(over: 3, under: 1, cross: .back))]
     let data = try JSONEncoder().encode(row)
-    #expect(try JSONDecoder().decode([String].self, from: data) == ["kfb", "c4f", "3/1rc"])
+    #if M10_5_S1
+    let c4f = "2/2lc"
+    #else
+    let c4f = "c4f"
+    #endif
+    #expect(try JSONDecoder().decode([String].self, from: data) == ["kfb", c4f, "3/1rc"])
     #expect(try JSONDecoder().decode([Stitch].self, from: data) == row)
   }
 
