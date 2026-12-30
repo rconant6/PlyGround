@@ -1,4 +1,3 @@
-#if M10_S2
 // What each stitch shows in the fabric, and rows built from it: one entry per stitch made, seen from the RS.
 import Testing
 
@@ -77,4 +76,3 @@ import Testing
     #expect(guide.rows.allSatisfy { $0.stitches == castOn })
   }
 }
-#endif

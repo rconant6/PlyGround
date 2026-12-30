@@ -28,13 +28,10 @@ import Testing
     }
 
   @Test func rawValuesAreTheShadersConstants() {
-    // FabricShaders.metal: kKnit = 0, kPurl = 1, kEyelet = 2, kLeanRight = 3, kLeanLeft = 4.
-    #if M10_R1  // and kCentered = 5
-      #expect(StitchShape.allCases.map(\.rawValue).sorted() == [0, 1, 2, 3, 4, 5])
-      #expect(StitchShape.centered.rawValue == 5)
-    #else
-      #expect(StitchShape.allCases.map(\.rawValue) == [0, 1, 2, 3, 4])
-    #endif
+    // FabricShaders.metal: kKnit = 0, kPurl = 1, kEyelet = 2, kLeanRight = 3, kLeanLeft = 4,
+    // kCentered = 5.
+    #expect(StitchShape.allCases.map(\.rawValue).sorted() == [0, 1, 2, 3, 4, 5])
+    #expect(StitchShape.centered.rawValue == 5)
   }
 
   // MARK: StitchInstance

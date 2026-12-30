@@ -1,4 +1,3 @@
-#if M10_S1
 // The stitches books use: what each takes and makes, its words on both sides, its place in the file and in the
 // groups. The counts are arithmetic; the words, leans and symbols are to confirm with the knitter.
 import Foundation
@@ -168,4 +167,3 @@ import Testing
     #expect(PatternWriter.row(1, of: c, label: 2, edgeStitches: 0) == "Row 2 (WS): *m1Lp, s2pp, pfb; rep from * to end.")
   }
 }
-#endif

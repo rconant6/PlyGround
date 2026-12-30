@@ -1,4 +1,3 @@
-#if M10_S1
 // Cable: its numbers, its two spellings in the file, and its words. The words are common US usage, to
 // confirm with the knitter.
 import Foundation
@@ -80,4 +79,3 @@ import Testing
         == "Slip 3 to a cable needle, hold in back, k3, then k3 from the cable needle.")
   }
 }
-#endif

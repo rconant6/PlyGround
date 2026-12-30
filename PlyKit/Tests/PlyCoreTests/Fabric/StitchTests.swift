@@ -34,12 +34,6 @@ import Testing
     #expect(e.stitch.abbreviation(on: .ws) == e.ws)
   }
 
-  #if !M10_S1  // allCases goes: a cable carries its numbers. MoreStitchesTests covers the full list.
-    @Test func tableCoversEveryStitch() {
-      #expect(Set(Self.table.map(\.stitch)) == Set(Stitch.allCases))
-    }
-  #endif
-
   @Test func yoThenK2togNetsZero() {
     let pair: [Stitch] = [.yo, .k2tog]
     #expect(pair.map(\.consumes).reduce(0, +) == 2)

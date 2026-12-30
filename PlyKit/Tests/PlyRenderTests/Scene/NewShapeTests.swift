@@ -1,4 +1,3 @@
-#if M10_S1
 // A shape for every stitch. FabricGeometry force-unwraps StitchShape(_:), so a nil here is a crash there.
 import PlyCore
 import Testing
@@ -26,4 +25,3 @@ import Testing
     #expect(FabricGeometry(fabric: fabric([all])).instances.count == all.count)
   }
 }
-#endif

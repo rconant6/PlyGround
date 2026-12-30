@@ -1,4 +1,3 @@
-#if M10_R1
 // The shader's centered decrease, before any stitch uses it: the instance is made by hand from the raw value,
 // through a pipeline of the test's own.
 import Metal
@@ -75,4 +74,3 @@ struct CenteredShapeTests {
     #expect(centered(0.05, 0.1) < 160)
   }
 }
-#endif
