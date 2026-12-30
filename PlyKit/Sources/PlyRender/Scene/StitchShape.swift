@@ -28,7 +28,7 @@ public enum StitchShape: UInt32, CaseIterable, Sendable {
     case .k2tog, .k3tog: self = .leanRight
     case .ssk, .sssk, .sk2p: self = .leanLeft
     case .cdd: self = .centered
-    case .knit, .ktbl, .slip, .m1L, .m1R, .kfb, .cable: self = .knit
+    case .knit, .ktbl, .slip, .m1L, .m1R, .kfb, .cable, .bobble, .wrap: self = .knit
     }
   }
 }

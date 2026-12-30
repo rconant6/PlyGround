@@ -6,6 +6,8 @@ public enum Stitch: Hashable, Sendable {
   case p2tog, ssp, k3tog, sssk, sk2p, cdd  // decreases
   case m1L, m1R, kfb  // increases
   case cable(Cable)
+  case bobble(Bobble)
+  case wrap(Wrap)
 
   /// The way a decrease tilts, seen from the right side.
   public enum Lean: Hashable, Sendable {
@@ -19,6 +21,13 @@ public enum Stitch: Hashable, Sendable {
     default: nil
     }
   }
+  /// The wrap it is. Nil when it isn't one.
+  public var wrap: Wrap? {
+    switch self {
+    case .wrap(let w): w
+    default: nil
+    }
+  }
 
   /// Which way a decrease tilts. The stitch on top decides it. Nil for a centered one,
   /// and when it isn't a decrease.
@@ -26,18 +35,19 @@ public enum Stitch: Hashable, Sendable {
     switch self {
     case .k2tog, .p2tog, .k3tog: .right
     case .ssk, .ssp, .sssk, .sk2p: .left
-    case .knit, .purl, .yo, .noStitch, .ktbl, .slip, .cdd, .m1L, .m1R, .kfb, .cable: nil
+    case .knit, .purl, .yo, .noStitch, .ktbl, .slip, .cdd, .m1L, .m1R, .kfb, .cable, .bobble, .wrap:
+      nil
     }
   }
 
-  /// Chart cells one stitch of this kind covers: all of a cable's, else 1.
-  public var span: Int { cable?.span ?? 1 }
+  /// Chart cells one stitch of this kind covers: all of a cable's or a wrap's, else 1.
+  public var span: Int { cable?.span ?? wrap?.stitches ?? 1 }
 
-  /// Stitches one cell takes off the left needle. A cable counts 1 in each of its cells.
+  /// Stitches one cell takes off the left needle. A cable or a wrap counts 1 in each of its cells.
   public var consumes: Int {
     switch self {
     case .yo, .noStitch, .m1L, .m1R: 0  // a make-one lifts the strand between two stitches
-    case .knit, .purl, .ktbl, .slip, .kfb, .cable: 1
+    case .knit, .purl, .ktbl, .slip, .kfb, .cable, .bobble, .wrap: 1
     case .k2tog, .ssk, .p2tog, .ssp: 2
     case .k3tog, .sssk, .sk2p, .cdd: 3
     }
@@ -47,8 +57,9 @@ public enum Stitch: Hashable, Sendable {
     switch self {
     case .noStitch: 0
     case .kfb: 2  // knit into the front and the back of one stitch
-    case .knit, .purl, .yo, .k2tog, .ssk, .ktbl, .slip, .p2tog, .ssp, .k3tog, .sssk, .sk2p, .cdd, .m1L, .m1R,
-      .cable:
+    case .knit, .purl, .yo, .k2tog, .ssk, .ktbl, .slip, .p2tog, .ssp, .k3tog, .sssk, .sk2p, .cdd,
+      .m1L, .m1R,
+      .cable, .bobble, .wrap:
       1
     }
   }
@@ -65,7 +76,9 @@ public enum Stitch: Hashable, Sendable {
     p2tog, ssp, k3tog, sssk, sk2p, cdd, m1L, m1R, kfb,
   ]
   /// simple by code, for reading files.
-  private static let byCode: [String: Stitch] = Dictionary(uniqueKeysWithValues: simple.map { ($0.code, $0) })
+  private static let byCode: [String: Stitch] = Dictionary(
+    uniqueKeysWithValues: simple.map { ($0.code, $0) }
+  )
 
   /// How it is written when worked on that side, so that it shows as its chart cell from the RS. The words are
   /// common US usage; the WS ones for the double decreases are to confirm.
@@ -99,16 +112,19 @@ public enum Stitch: Hashable, Sendable {
     case (.m1R, .ws): "m1Rp"
     case (.kfb, .rs): "kfb"
     case (.kfb, .ws): "pfb"
+    case (.bobble(let b), _): b.abbreviation
     case (.cable(let c), _): c.abbreviation
+    case (.wrap(let w), _): w.abbreviation
     case (.noStitch, _): ""
     }
   }
 
   /// The chart symbol: the Craft Yarn Council's (CYC) for the basic stitches, to confirm for the rest. Empty
-  /// for a knit (a blank cell), a no-stitch (a grey one) and a cable (the chart draws its crossing over all its cells).
+  /// for a knit (a blank cell), a no-stitch (a grey one), and a cable, a bobble or a wrap (the chart draws those
+  /// as shapes, over all their cells).
   public var symbol: String {
     switch self {
-    case .knit, .noStitch, .cable: ""
+    case .knit, .noStitch, .cable, .bobble, .wrap: ""
     case .purl: "\u{2022}"  // •
     case .yo: "\u{25CB}"  // ○
     case .k2tog: "\u{27CB}"  // ⟋
@@ -146,14 +162,18 @@ public enum Stitch: Hashable, Sendable {
     case .m1L: "Make one left"
     case .m1R: "Make one right"
     case .kfb: "Knit front and back"
+    case .bobble(let b): b.name
     case .cable(let c): c.name
+    case .wrap(let w): w.name
     }
   }
 
   /// How to work it, on the side it's worked from. Nil for a stitch its name already explains.
   public func howTo(on side: Side) -> String? {
     switch self {
+    case .bobble(let b): b.howTo(on: side)
     case .cable(let c): c.howTo(on: side)
+    case .wrap(let w): w.howTo(on: side)
     default: nil
     }
   }
@@ -164,7 +184,9 @@ extension Stitch: Codable {
   /// "k2tog", "2/2lc", "2/1lpc". A case without a payload prints as its own name.
   public var code: String {
     switch self {
+    case .bobble(let b): b.code
     case .cable(let c): c.code
+    case .wrap(let w): w.code
     default: "\(self)"
     }
   }
@@ -174,6 +196,10 @@ extension Stitch: Codable {
       self = simple
     } else if let cable = Cable(code: code) {
       self = .cable(cable)
+    } else if let bobble = Bobble(code: code) {
+      self = .bobble(bobble)
+    } else if let wrap = Wrap(code: code) {
+      self = .wrap(wrap)
     } else {
       return nil
     }
@@ -183,7 +209,10 @@ extension Stitch: Codable {
     let container = try decoder.singleValueContainer()
     let code = try container.decode(String.self)
     guard let stitch = Stitch(code: code) else {
-      throw DecodingError.dataCorruptedError(in: container, debugDescription: "Unknown stitch \"\(code)\"")
+      throw DecodingError.dataCorruptedError(
+        in: container,
+        debugDescription: "Unknown stitch \"\(code)\"",
+      )
     }
     self = stitch
   }

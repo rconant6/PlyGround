@@ -10,7 +10,7 @@ import PackageDescription
 // Retired, with the #if lines, when the stage closes.
 let m105Steps: [String] = [
   "M10_5_S1",  // Cable's middle, twist, strands, one code and howTo(on:); cables on WS rows
-  // "M10_5_S2",  // Bobble, Wrap, their Stitch cases and group
+  "M10_5_S2",  // Bobble, Wrap, their Stitch cases and group
   // "M10_5_S3",  // StitchUnit's units, shown and faces; Fabric.units; the yarn; FabricGeometry's faces
   // "M10_5_R1",  // MarkInstance, MarkLayout, FabricGeometry.marks
   // "M10_5_R2",  // the mark shaders, FabricRenderer's second draw
