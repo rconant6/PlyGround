@@ -21,25 +21,6 @@ import Testing
     #expect(object?["version"] as? Int == 5)
   }
 
-  @Test func anOldFileGetsTheSameIDEachTimeItOpens() throws {
-    let data = Data(DesignTests.handWritten.utf8)
-    let first = try Design(fileData: data)
-    let again = try Design(fileData: data)
-    #expect(first.id == again.id)
-  }
-
-  @Test func differentOldFilesGetDifferentIDs() throws {
-    let a = try Design(fileData: Data(DesignTests.handWritten.utf8))
-    let b = try Design(fileData: Data(DesignTests.version1.utf8))
-    #expect(a.id != b.id)
-  }
-
-  @Test func anOldFileKeepsItsIDOnceSaved() throws {
-    let opened = try Design(fileData: Data(DesignTests.version1.utf8))
-    let saved = try opened.fileData()
-    #expect(try Design(fileData: saved).id == opened.id)
-  }
-
   @Test func aVersion5FileWithoutAnIDIsUnreadable() throws {
     var object = try JSONSerialization.jsonObject(with: Design().fileData()) as! [String: Any]
     object["id"] = nil

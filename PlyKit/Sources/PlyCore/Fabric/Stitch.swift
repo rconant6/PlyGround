@@ -187,8 +187,8 @@ extension Stitch: Codable {
   }
 }
 
-/// A stitch on its own is the cell of a stitch-only chart: a one-color chart, all in A. v1 and v2 files,
-/// the tests' charts, and the stitch library are Chart<Stitch>.
+/// A stitch on its own is the cell of a stitch-only chart: a one-color chart, all in A. The stitch
+/// library and the tests' charts are Chart<Stitch>.
 extension Stitch: ChartCell {
   public init(_ stitch: Stitch) {
     self = stitch

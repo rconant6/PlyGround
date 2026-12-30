@@ -1,5 +1,5 @@
-// Step C3's tests (M4): the palette, file version 3, and adding and removing colors.
-// The worked examples are on the M4 page, C3. DesignTests holds the v1 and v2 fixtures.
+// Step C3's tests (M4): the palette, its place in the file, and adding and removing colors.
+// The worked examples are on the M4 page, C3.
 import Foundation
 import Testing
 
@@ -44,7 +44,7 @@ import Testing
     )
   }
 
-  // MARK: file version 3
+  // MARK: the file
 
   @Test func aTwoColorDesignRoundTrips() throws {
     let d = try twoColors()
@@ -55,15 +55,15 @@ import Testing
     #expect(try back.fileData() == d.fileData())  // stable bytes
   }
 
-  @Test func version3SavesColorsAndColoredCells() throws {
+  @Test func theFileSavesColorsAndColoredCells() throws {
     let text = try String(decoding: twoColors().fileData(), as: UTF8.self)
-    #expect(text.contains("\"version\" : \(Design.fileVersion)"))  // 3, or 4 since M5
+    #expect(text.contains("\"version\" : \(Design.fileVersion)"))
     #expect(text.contains("\"colors\" : ["))
     #expect(text.contains("\"name\" : \"Navy\""))
     #expect(text.contains("\"color\" : 1,\n"))
   }
 
-  /// Version 3 written by hand: if this stops opening, the format changed.
+  /// Two colors in the current version, written by hand: if this stops opening, the format changed.
   static let handWritten = """
     {
       "chart" : {
@@ -73,6 +73,7 @@ import Testing
         ],
         "height" : 2, "width" : 2
       },
+      "id" : "6F1C2B7E-3D54-4A8E-9B0A-2C5D7E8F9A01",
       "materials" : {
         "colors" : [
           { "blue" : 0.8, "green" : 0.88, "name" : "Natural", "red" : 0.92 },
@@ -84,7 +85,7 @@ import Testing
       "template" : {
         "scarf" : { "spec" : { "borderRidges" : 3, "edgeStitches" : 3, "lengthCm" : 150, "widthCm" : 20 } }
       },
-      "version" : 3
+      "version" : 5
     }
     """
 
@@ -94,33 +95,6 @@ import Testing
     #expect(d.chart.cells.map(\.color) == [0, 1, 1, 0])
     #expect(d.chart.cells.map(\.stitch) == Chart<Stitch>.seed.cells)
     #expect(d.template == .scarf(spec: .standard))
-  }
-
-  // MARK: migrating versions 1 and 2
-
-  @Test(arguments: [DesignTests.version1, DesignTests.handWritten])
-  func olderFilesOpenInOneColor(json: String) throws {
-    let d = try Design(fileData: Data(json.utf8))
-    #expect(d == Design(id: d.id))  // the worsted seed scarf, in Natural
-    #expect(d.materials.colors == [.natural])
-    #expect(d.chart.cells.allSatisfy { $0.color == 0 })
-    let object = try JSONSerialization.jsonObject(with: d.fileData()) as? [String: Any]
-    #expect(object?["version"] as? Int == Design.fileVersion)  // 3, or 4 since M5
-  }
-
-  @Test func version2KeepsItsGaugeYarnAndStitches() throws {
-    let data = try edit(Data(DesignTests.handWritten.utf8)) {
-      $0["chart"] = ["cells": ["yo", "k2tog", "purl", "knit"], "height": 2, "width": 2]
-      $0["materials"] = [
-        "gauge": ["rowsPer10cm": 30, "stitchesPer10cm": 22],
-        "yarn": ["metersPerSkein": 150, "weight": "dk"],
-      ]
-    }
-    let d = try Design(fileData: data)
-    #expect(d.materials.gauge == Gauge(stitchesPer10cm: 22, rowsPer10cm: 30))
-    #expect(d.materials.yarn == Yarn(weight: .dk, metersPerSkein: 150))
-    #expect(d.materials.colors == [.natural])
-    #expect(d.chart.cells.map(\.stitch) == [.yo, .k2tog, .purl, .knit])
   }
 
   // MARK: refusing colors

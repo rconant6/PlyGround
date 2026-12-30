@@ -103,22 +103,6 @@ import Testing
     #expect(try JSONDecoder().decode(StitchChart.self, from: JSONEncoder().encode(c)) == c)
   }
 
-  @Test func theBoxArrivedInVersion4() {
-    #expect(Design.fileVersion >= 4)  // later versions keep the box
-  }
-
-  @Test func aVersion3FileOpensWithTheWholeBox() throws {
-    // A v3 file is a v4 file without "box": take today's file, drop the key, say version 3.
-    var object = try JSONSerialization.jsonObject(with: Design().fileData()) as! [String: Any]
-    var chart = object["chart"] as! [String: Any]
-    chart["box"] = nil
-    object["chart"] = chart
-    object["version"] = 3
-    let d = try Design(fileData: JSONSerialization.data(withJSONObject: object))
-    #expect(d == Design(id: d.id))
-    #expect(d.chart.box == .whole(width: 2, height: 2))
-  }
-
   @Test func aDesignsBoxRoundTrips() throws {
     var d = Design()
     d.chart = Chart(try Self.framed())

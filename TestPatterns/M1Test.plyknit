@@ -1,311 +1,1200 @@
 {
   "chart" : {
+    "box" : {
+      "cols" : [
+        0,
+        18
+      ],
+      "rows" : [
+        0,
+        16
+      ]
+    },
     "cells" : [
-      "purl",
-      "purl",
-      "purl",
-      "purl",
-      "purl",
-      "purl",
-      "purl",
-      "purl",
-      "purl",
-      "purl",
-      "purl",
-      "purl",
-      "purl",
-      "purl",
-      "purl",
-      "purl",
-      "purl",
-      "purl",
-      "purl",
-      "purl",
-      "purl",
-      "purl",
-      "purl",
-      "purl",
-      "purl",
-      "purl",
-      "purl",
-      "purl",
-      "purl",
-      "purl",
-      "purl",
-      "purl",
-      "purl",
-      "purl",
-      "purl",
-      "purl",
-      "purl",
-      "purl",
-      "purl",
-      "purl",
-      "purl",
-      "purl",
-      "purl",
-      "purl",
-      "purl",
-      "purl",
-      "purl",
-      "purl",
-      "purl",
-      "purl",
-      "purl",
-      "purl",
-      "purl",
-      "purl",
-      "purl",
-      "purl",
-      "purl",
-      "purl",
-      "purl",
-      "purl",
-      "purl",
-      "purl",
-      "purl",
-      "purl",
-      "purl",
-      "purl",
-      "purl",
-      "purl",
-      "purl",
-      "purl",
-      "purl",
-      "purl",
-      "purl",
-      "purl",
-      "purl",
-      "purl",
-      "purl",
-      "purl",
-      "purl",
-      "purl",
-      "purl",
-      "purl",
-      "purl",
-      "purl",
-      "purl",
-      "purl",
-      "purl",
-      "purl",
-      "purl",
-      "purl",
-      "purl",
-      "purl",
-      "purl",
-      "purl",
-      "purl",
-      "purl",
-      "purl",
-      "purl",
-      "purl",
-      "purl",
-      "purl",
-      "purl",
-      "purl",
-      "purl",
-      "purl",
-      "purl",
-      "purl",
-      "purl",
-      "purl",
-      "purl",
-      "purl",
-      "purl",
-      "purl",
-      "purl",
-      "purl",
-      "purl",
-      "purl",
-      "purl",
-      "purl",
-      "purl",
-      "purl",
-      "purl",
-      "purl",
-      "purl",
-      "purl",
-      "purl",
-      "purl",
-      "purl",
-      "purl",
-      "purl",
-      "purl",
-      "purl",
-      "purl",
-      "purl",
-      "purl",
-      "purl",
-      "purl",
-      "purl",
-      "purl",
-      "purl",
-      "purl",
-      "purl",
-      "purl",
-      "purl",
-      "purl",
-      "purl",
-      "purl",
-      "purl",
-      "purl",
-      "purl",
-      "purl",
-      "purl",
-      "purl",
-      "purl",
-      "purl",
-      "purl",
-      "purl",
-      "purl",
-      "purl",
-      "purl",
-      "purl",
-      "purl",
-      "purl",
-      "purl",
-      "purl",
-      "purl",
-      "purl",
-      "purl",
-      "purl",
-      "purl",
-      "purl",
-      "purl",
-      "purl",
-      "purl",
-      "purl",
-      "purl",
-      "purl",
-      "purl",
-      "purl",
-      "purl",
-      "purl",
-      "purl",
-      "purl",
-      "purl",
-      "purl",
-      "purl",
-      "purl",
-      "purl",
-      "purl",
-      "purl",
-      "purl",
-      "purl",
-      "purl",
-      "purl",
-      "purl",
-      "purl",
-      "purl",
-      "purl",
-      "purl",
-      "purl",
-      "purl",
-      "purl",
-      "purl",
-      "purl",
-      "purl",
-      "purl",
-      "purl",
-      "purl",
-      "purl",
-      "purl",
-      "purl",
-      "purl",
-      "purl",
-      "purl",
-      "purl",
-      "purl",
-      "purl",
-      "purl",
-      "purl",
-      "purl",
-      "purl",
-      "purl",
-      "purl",
-      "purl",
-      "purl",
-      "purl",
-      "purl",
-      "purl",
-      "purl",
-      "purl",
-      "purl",
-      "purl",
-      "purl",
-      "purl",
-      "purl",
-      "purl",
-      "purl",
-      "purl",
-      "purl",
-      "purl",
-      "purl",
-      "purl",
-      "purl",
-      "purl",
-      "purl",
-      "purl",
-      "purl",
-      "purl",
-      "purl",
-      "purl",
-      "purl",
-      "purl",
-      "purl",
-      "purl",
-      "purl",
-      "purl",
-      "purl",
-      "purl",
-      "purl",
-      "purl",
-      "purl",
-      "purl",
-      "purl",
-      "purl",
-      "purl",
-      "purl",
-      "purl",
-      "purl",
-      "purl",
-      "purl",
-      "purl",
-      "purl",
-      "purl",
-      "purl",
-      "purl",
-      "purl",
-      "purl",
-      "purl",
-      "purl",
-      "purl",
-      "purl",
-      "purl",
-      "purl",
-      "purl",
-      "purl",
-      "purl",
-      "purl",
-      "purl"
+      {
+        "color" : 0,
+        "stitch" : "purl"
+      },
+      {
+        "color" : 0,
+        "stitch" : "purl"
+      },
+      {
+        "color" : 0,
+        "stitch" : "purl"
+      },
+      {
+        "color" : 0,
+        "stitch" : "purl"
+      },
+      {
+        "color" : 0,
+        "stitch" : "purl"
+      },
+      {
+        "color" : 0,
+        "stitch" : "purl"
+      },
+      {
+        "color" : 0,
+        "stitch" : "purl"
+      },
+      {
+        "color" : 0,
+        "stitch" : "purl"
+      },
+      {
+        "color" : 0,
+        "stitch" : "purl"
+      },
+      {
+        "color" : 0,
+        "stitch" : "purl"
+      },
+      {
+        "color" : 0,
+        "stitch" : "purl"
+      },
+      {
+        "color" : 0,
+        "stitch" : "purl"
+      },
+      {
+        "color" : 0,
+        "stitch" : "purl"
+      },
+      {
+        "color" : 0,
+        "stitch" : "purl"
+      },
+      {
+        "color" : 0,
+        "stitch" : "purl"
+      },
+      {
+        "color" : 0,
+        "stitch" : "purl"
+      },
+      {
+        "color" : 0,
+        "stitch" : "purl"
+      },
+      {
+        "color" : 0,
+        "stitch" : "purl"
+      },
+      {
+        "color" : 0,
+        "stitch" : "purl"
+      },
+      {
+        "color" : 0,
+        "stitch" : "purl"
+      },
+      {
+        "color" : 0,
+        "stitch" : "purl"
+      },
+      {
+        "color" : 0,
+        "stitch" : "purl"
+      },
+      {
+        "color" : 0,
+        "stitch" : "purl"
+      },
+      {
+        "color" : 0,
+        "stitch" : "purl"
+      },
+      {
+        "color" : 0,
+        "stitch" : "purl"
+      },
+      {
+        "color" : 0,
+        "stitch" : "purl"
+      },
+      {
+        "color" : 0,
+        "stitch" : "purl"
+      },
+      {
+        "color" : 0,
+        "stitch" : "purl"
+      },
+      {
+        "color" : 0,
+        "stitch" : "purl"
+      },
+      {
+        "color" : 0,
+        "stitch" : "purl"
+      },
+      {
+        "color" : 0,
+        "stitch" : "purl"
+      },
+      {
+        "color" : 0,
+        "stitch" : "purl"
+      },
+      {
+        "color" : 0,
+        "stitch" : "purl"
+      },
+      {
+        "color" : 0,
+        "stitch" : "purl"
+      },
+      {
+        "color" : 0,
+        "stitch" : "purl"
+      },
+      {
+        "color" : 0,
+        "stitch" : "purl"
+      },
+      {
+        "color" : 0,
+        "stitch" : "purl"
+      },
+      {
+        "color" : 0,
+        "stitch" : "purl"
+      },
+      {
+        "color" : 0,
+        "stitch" : "purl"
+      },
+      {
+        "color" : 0,
+        "stitch" : "purl"
+      },
+      {
+        "color" : 0,
+        "stitch" : "purl"
+      },
+      {
+        "color" : 0,
+        "stitch" : "purl"
+      },
+      {
+        "color" : 0,
+        "stitch" : "purl"
+      },
+      {
+        "color" : 0,
+        "stitch" : "purl"
+      },
+      {
+        "color" : 0,
+        "stitch" : "purl"
+      },
+      {
+        "color" : 0,
+        "stitch" : "purl"
+      },
+      {
+        "color" : 0,
+        "stitch" : "purl"
+      },
+      {
+        "color" : 0,
+        "stitch" : "purl"
+      },
+      {
+        "color" : 0,
+        "stitch" : "purl"
+      },
+      {
+        "color" : 0,
+        "stitch" : "purl"
+      },
+      {
+        "color" : 0,
+        "stitch" : "purl"
+      },
+      {
+        "color" : 0,
+        "stitch" : "purl"
+      },
+      {
+        "color" : 0,
+        "stitch" : "purl"
+      },
+      {
+        "color" : 0,
+        "stitch" : "purl"
+      },
+      {
+        "color" : 0,
+        "stitch" : "purl"
+      },
+      {
+        "color" : 0,
+        "stitch" : "purl"
+      },
+      {
+        "color" : 0,
+        "stitch" : "purl"
+      },
+      {
+        "color" : 0,
+        "stitch" : "purl"
+      },
+      {
+        "color" : 0,
+        "stitch" : "purl"
+      },
+      {
+        "color" : 0,
+        "stitch" : "purl"
+      },
+      {
+        "color" : 0,
+        "stitch" : "purl"
+      },
+      {
+        "color" : 0,
+        "stitch" : "purl"
+      },
+      {
+        "color" : 0,
+        "stitch" : "purl"
+      },
+      {
+        "color" : 0,
+        "stitch" : "purl"
+      },
+      {
+        "color" : 0,
+        "stitch" : "purl"
+      },
+      {
+        "color" : 0,
+        "stitch" : "purl"
+      },
+      {
+        "color" : 0,
+        "stitch" : "purl"
+      },
+      {
+        "color" : 0,
+        "stitch" : "purl"
+      },
+      {
+        "color" : 0,
+        "stitch" : "purl"
+      },
+      {
+        "color" : 0,
+        "stitch" : "purl"
+      },
+      {
+        "color" : 0,
+        "stitch" : "purl"
+      },
+      {
+        "color" : 0,
+        "stitch" : "purl"
+      },
+      {
+        "color" : 0,
+        "stitch" : "purl"
+      },
+      {
+        "color" : 0,
+        "stitch" : "purl"
+      },
+      {
+        "color" : 0,
+        "stitch" : "purl"
+      },
+      {
+        "color" : 0,
+        "stitch" : "purl"
+      },
+      {
+        "color" : 0,
+        "stitch" : "purl"
+      },
+      {
+        "color" : 0,
+        "stitch" : "purl"
+      },
+      {
+        "color" : 0,
+        "stitch" : "purl"
+      },
+      {
+        "color" : 0,
+        "stitch" : "purl"
+      },
+      {
+        "color" : 0,
+        "stitch" : "purl"
+      },
+      {
+        "color" : 0,
+        "stitch" : "purl"
+      },
+      {
+        "color" : 0,
+        "stitch" : "purl"
+      },
+      {
+        "color" : 0,
+        "stitch" : "purl"
+      },
+      {
+        "color" : 0,
+        "stitch" : "purl"
+      },
+      {
+        "color" : 0,
+        "stitch" : "purl"
+      },
+      {
+        "color" : 0,
+        "stitch" : "purl"
+      },
+      {
+        "color" : 0,
+        "stitch" : "purl"
+      },
+      {
+        "color" : 0,
+        "stitch" : "purl"
+      },
+      {
+        "color" : 0,
+        "stitch" : "purl"
+      },
+      {
+        "color" : 0,
+        "stitch" : "purl"
+      },
+      {
+        "color" : 0,
+        "stitch" : "purl"
+      },
+      {
+        "color" : 0,
+        "stitch" : "purl"
+      },
+      {
+        "color" : 0,
+        "stitch" : "purl"
+      },
+      {
+        "color" : 0,
+        "stitch" : "purl"
+      },
+      {
+        "color" : 0,
+        "stitch" : "purl"
+      },
+      {
+        "color" : 0,
+        "stitch" : "purl"
+      },
+      {
+        "color" : 0,
+        "stitch" : "purl"
+      },
+      {
+        "color" : 0,
+        "stitch" : "purl"
+      },
+      {
+        "color" : 0,
+        "stitch" : "purl"
+      },
+      {
+        "color" : 0,
+        "stitch" : "purl"
+      },
+      {
+        "color" : 0,
+        "stitch" : "purl"
+      },
+      {
+        "color" : 0,
+        "stitch" : "purl"
+      },
+      {
+        "color" : 0,
+        "stitch" : "purl"
+      },
+      {
+        "color" : 0,
+        "stitch" : "purl"
+      },
+      {
+        "color" : 0,
+        "stitch" : "purl"
+      },
+      {
+        "color" : 0,
+        "stitch" : "purl"
+      },
+      {
+        "color" : 0,
+        "stitch" : "purl"
+      },
+      {
+        "color" : 0,
+        "stitch" : "purl"
+      },
+      {
+        "color" : 0,
+        "stitch" : "purl"
+      },
+      {
+        "color" : 0,
+        "stitch" : "purl"
+      },
+      {
+        "color" : 0,
+        "stitch" : "purl"
+      },
+      {
+        "color" : 0,
+        "stitch" : "purl"
+      },
+      {
+        "color" : 0,
+        "stitch" : "purl"
+      },
+      {
+        "color" : 0,
+        "stitch" : "purl"
+      },
+      {
+        "color" : 0,
+        "stitch" : "purl"
+      },
+      {
+        "color" : 0,
+        "stitch" : "purl"
+      },
+      {
+        "color" : 0,
+        "stitch" : "purl"
+      },
+      {
+        "color" : 0,
+        "stitch" : "purl"
+      },
+      {
+        "color" : 0,
+        "stitch" : "purl"
+      },
+      {
+        "color" : 0,
+        "stitch" : "purl"
+      },
+      {
+        "color" : 0,
+        "stitch" : "purl"
+      },
+      {
+        "color" : 0,
+        "stitch" : "purl"
+      },
+      {
+        "color" : 0,
+        "stitch" : "purl"
+      },
+      {
+        "color" : 0,
+        "stitch" : "purl"
+      },
+      {
+        "color" : 0,
+        "stitch" : "purl"
+      },
+      {
+        "color" : 0,
+        "stitch" : "purl"
+      },
+      {
+        "color" : 0,
+        "stitch" : "purl"
+      },
+      {
+        "color" : 0,
+        "stitch" : "purl"
+      },
+      {
+        "color" : 0,
+        "stitch" : "purl"
+      },
+      {
+        "color" : 0,
+        "stitch" : "purl"
+      },
+      {
+        "color" : 0,
+        "stitch" : "purl"
+      },
+      {
+        "color" : 0,
+        "stitch" : "purl"
+      },
+      {
+        "color" : 0,
+        "stitch" : "purl"
+      },
+      {
+        "color" : 0,
+        "stitch" : "purl"
+      },
+      {
+        "color" : 0,
+        "stitch" : "purl"
+      },
+      {
+        "color" : 0,
+        "stitch" : "purl"
+      },
+      {
+        "color" : 0,
+        "stitch" : "purl"
+      },
+      {
+        "color" : 0,
+        "stitch" : "purl"
+      },
+      {
+        "color" : 0,
+        "stitch" : "purl"
+      },
+      {
+        "color" : 0,
+        "stitch" : "purl"
+      },
+      {
+        "color" : 0,
+        "stitch" : "purl"
+      },
+      {
+        "color" : 0,
+        "stitch" : "purl"
+      },
+      {
+        "color" : 0,
+        "stitch" : "purl"
+      },
+      {
+        "color" : 0,
+        "stitch" : "purl"
+      },
+      {
+        "color" : 0,
+        "stitch" : "purl"
+      },
+      {
+        "color" : 0,
+        "stitch" : "purl"
+      },
+      {
+        "color" : 0,
+        "stitch" : "purl"
+      },
+      {
+        "color" : 0,
+        "stitch" : "purl"
+      },
+      {
+        "color" : 0,
+        "stitch" : "purl"
+      },
+      {
+        "color" : 0,
+        "stitch" : "purl"
+      },
+      {
+        "color" : 0,
+        "stitch" : "purl"
+      },
+      {
+        "color" : 0,
+        "stitch" : "purl"
+      },
+      {
+        "color" : 0,
+        "stitch" : "purl"
+      },
+      {
+        "color" : 0,
+        "stitch" : "purl"
+      },
+      {
+        "color" : 0,
+        "stitch" : "purl"
+      },
+      {
+        "color" : 0,
+        "stitch" : "purl"
+      },
+      {
+        "color" : 0,
+        "stitch" : "purl"
+      },
+      {
+        "color" : 0,
+        "stitch" : "purl"
+      },
+      {
+        "color" : 0,
+        "stitch" : "purl"
+      },
+      {
+        "color" : 0,
+        "stitch" : "purl"
+      },
+      {
+        "color" : 0,
+        "stitch" : "purl"
+      },
+      {
+        "color" : 0,
+        "stitch" : "purl"
+      },
+      {
+        "color" : 0,
+        "stitch" : "purl"
+      },
+      {
+        "color" : 0,
+        "stitch" : "purl"
+      },
+      {
+        "color" : 0,
+        "stitch" : "purl"
+      },
+      {
+        "color" : 0,
+        "stitch" : "purl"
+      },
+      {
+        "color" : 0,
+        "stitch" : "purl"
+      },
+      {
+        "color" : 0,
+        "stitch" : "purl"
+      },
+      {
+        "color" : 0,
+        "stitch" : "purl"
+      },
+      {
+        "color" : 0,
+        "stitch" : "purl"
+      },
+      {
+        "color" : 0,
+        "stitch" : "purl"
+      },
+      {
+        "color" : 0,
+        "stitch" : "purl"
+      },
+      {
+        "color" : 0,
+        "stitch" : "purl"
+      },
+      {
+        "color" : 0,
+        "stitch" : "purl"
+      },
+      {
+        "color" : 0,
+        "stitch" : "purl"
+      },
+      {
+        "color" : 0,
+        "stitch" : "purl"
+      },
+      {
+        "color" : 0,
+        "stitch" : "purl"
+      },
+      {
+        "color" : 0,
+        "stitch" : "purl"
+      },
+      {
+        "color" : 0,
+        "stitch" : "purl"
+      },
+      {
+        "color" : 0,
+        "stitch" : "purl"
+      },
+      {
+        "color" : 0,
+        "stitch" : "purl"
+      },
+      {
+        "color" : 0,
+        "stitch" : "purl"
+      },
+      {
+        "color" : 0,
+        "stitch" : "purl"
+      },
+      {
+        "color" : 0,
+        "stitch" : "purl"
+      },
+      {
+        "color" : 0,
+        "stitch" : "purl"
+      },
+      {
+        "color" : 0,
+        "stitch" : "purl"
+      },
+      {
+        "color" : 0,
+        "stitch" : "purl"
+      },
+      {
+        "color" : 0,
+        "stitch" : "purl"
+      },
+      {
+        "color" : 0,
+        "stitch" : "purl"
+      },
+      {
+        "color" : 0,
+        "stitch" : "purl"
+      },
+      {
+        "color" : 0,
+        "stitch" : "purl"
+      },
+      {
+        "color" : 0,
+        "stitch" : "purl"
+      },
+      {
+        "color" : 0,
+        "stitch" : "purl"
+      },
+      {
+        "color" : 0,
+        "stitch" : "purl"
+      },
+      {
+        "color" : 0,
+        "stitch" : "purl"
+      },
+      {
+        "color" : 0,
+        "stitch" : "purl"
+      },
+      {
+        "color" : 0,
+        "stitch" : "purl"
+      },
+      {
+        "color" : 0,
+        "stitch" : "purl"
+      },
+      {
+        "color" : 0,
+        "stitch" : "purl"
+      },
+      {
+        "color" : 0,
+        "stitch" : "purl"
+      },
+      {
+        "color" : 0,
+        "stitch" : "purl"
+      },
+      {
+        "color" : 0,
+        "stitch" : "purl"
+      },
+      {
+        "color" : 0,
+        "stitch" : "purl"
+      },
+      {
+        "color" : 0,
+        "stitch" : "purl"
+      },
+      {
+        "color" : 0,
+        "stitch" : "purl"
+      },
+      {
+        "color" : 0,
+        "stitch" : "purl"
+      },
+      {
+        "color" : 0,
+        "stitch" : "purl"
+      },
+      {
+        "color" : 0,
+        "stitch" : "purl"
+      },
+      {
+        "color" : 0,
+        "stitch" : "purl"
+      },
+      {
+        "color" : 0,
+        "stitch" : "purl"
+      },
+      {
+        "color" : 0,
+        "stitch" : "purl"
+      },
+      {
+        "color" : 0,
+        "stitch" : "purl"
+      },
+      {
+        "color" : 0,
+        "stitch" : "purl"
+      },
+      {
+        "color" : 0,
+        "stitch" : "purl"
+      },
+      {
+        "color" : 0,
+        "stitch" : "purl"
+      },
+      {
+        "color" : 0,
+        "stitch" : "purl"
+      },
+      {
+        "color" : 0,
+        "stitch" : "purl"
+      },
+      {
+        "color" : 0,
+        "stitch" : "purl"
+      },
+      {
+        "color" : 0,
+        "stitch" : "purl"
+      },
+      {
+        "color" : 0,
+        "stitch" : "purl"
+      },
+      {
+        "color" : 0,
+        "stitch" : "purl"
+      },
+      {
+        "color" : 0,
+        "stitch" : "purl"
+      },
+      {
+        "color" : 0,
+        "stitch" : "purl"
+      },
+      {
+        "color" : 0,
+        "stitch" : "purl"
+      },
+      {
+        "color" : 0,
+        "stitch" : "purl"
+      },
+      {
+        "color" : 0,
+        "stitch" : "purl"
+      },
+      {
+        "color" : 0,
+        "stitch" : "purl"
+      },
+      {
+        "color" : 0,
+        "stitch" : "purl"
+      },
+      {
+        "color" : 0,
+        "stitch" : "purl"
+      },
+      {
+        "color" : 0,
+        "stitch" : "purl"
+      },
+      {
+        "color" : 0,
+        "stitch" : "purl"
+      },
+      {
+        "color" : 0,
+        "stitch" : "purl"
+      },
+      {
+        "color" : 0,
+        "stitch" : "purl"
+      },
+      {
+        "color" : 0,
+        "stitch" : "purl"
+      },
+      {
+        "color" : 0,
+        "stitch" : "purl"
+      },
+      {
+        "color" : 0,
+        "stitch" : "purl"
+      },
+      {
+        "color" : 0,
+        "stitch" : "purl"
+      },
+      {
+        "color" : 0,
+        "stitch" : "purl"
+      },
+      {
+        "color" : 0,
+        "stitch" : "purl"
+      },
+      {
+        "color" : 0,
+        "stitch" : "purl"
+      },
+      {
+        "color" : 0,
+        "stitch" : "purl"
+      },
+      {
+        "color" : 0,
+        "stitch" : "purl"
+      },
+      {
+        "color" : 0,
+        "stitch" : "purl"
+      },
+      {
+        "color" : 0,
+        "stitch" : "purl"
+      },
+      {
+        "color" : 0,
+        "stitch" : "purl"
+      },
+      {
+        "color" : 0,
+        "stitch" : "purl"
+      },
+      {
+        "color" : 0,
+        "stitch" : "purl"
+      },
+      {
+        "color" : 0,
+        "stitch" : "purl"
+      },
+      {
+        "color" : 0,
+        "stitch" : "purl"
+      },
+      {
+        "color" : 0,
+        "stitch" : "purl"
+      },
+      {
+        "color" : 0,
+        "stitch" : "purl"
+      },
+      {
+        "color" : 0,
+        "stitch" : "purl"
+      },
+      {
+        "color" : 0,
+        "stitch" : "purl"
+      },
+      {
+        "color" : 0,
+        "stitch" : "purl"
+      },
+      {
+        "color" : 0,
+        "stitch" : "purl"
+      },
+      {
+        "color" : 0,
+        "stitch" : "purl"
+      },
+      {
+        "color" : 0,
+        "stitch" : "purl"
+      },
+      {
+        "color" : 0,
+        "stitch" : "purl"
+      },
+      {
+        "color" : 0,
+        "stitch" : "purl"
+      },
+      {
+        "color" : 0,
+        "stitch" : "purl"
+      },
+      {
+        "color" : 0,
+        "stitch" : "purl"
+      },
+      {
+        "color" : 0,
+        "stitch" : "purl"
+      },
+      {
+        "color" : 0,
+        "stitch" : "purl"
+      },
+      {
+        "color" : 0,
+        "stitch" : "purl"
+      },
+      {
+        "color" : 0,
+        "stitch" : "purl"
+      },
+      {
+        "color" : 0,
+        "stitch" : "purl"
+      },
+      {
+        "color" : 0,
+        "stitch" : "purl"
+      },
+      {
+        "color" : 0,
+        "stitch" : "purl"
+      },
+      {
+        "color" : 0,
+        "stitch" : "purl"
+      },
+      {
+        "color" : 0,
+        "stitch" : "purl"
+      },
+      {
+        "color" : 0,
+        "stitch" : "purl"
+      },
+      {
+        "color" : 0,
+        "stitch" : "purl"
+      },
+      {
+        "color" : 0,
+        "stitch" : "purl"
+      },
+      {
+        "color" : 0,
+        "stitch" : "purl"
+      },
+      {
+        "color" : 0,
+        "stitch" : "purl"
+      },
+      {
+        "color" : 0,
+        "stitch" : "purl"
+      },
+      {
+        "color" : 0,
+        "stitch" : "purl"
+      },
+      {
+        "color" : 0,
+        "stitch" : "purl"
+      },
+      {
+        "color" : 0,
+        "stitch" : "purl"
+      },
+      {
+        "color" : 0,
+        "stitch" : "purl"
+      },
+      {
+        "color" : 0,
+        "stitch" : "purl"
+      },
+      {
+        "color" : 0,
+        "stitch" : "purl"
+      },
+      {
+        "color" : 0,
+        "stitch" : "purl"
+      },
+      {
+        "color" : 0,
+        "stitch" : "purl"
+      },
+      {
+        "color" : 0,
+        "stitch" : "purl"
+      },
+      {
+        "color" : 0,
+        "stitch" : "purl"
+      },
+      {
+        "color" : 0,
+        "stitch" : "purl"
+      }
     ],
     "height" : 16,
     "width" : 18
   },
-  "spec" : {
-    "borderRidges" : 3,
-    "edgeStitches" : 3,
+  "id" : "E2617822-93BA-8D5B-8CC1-BB47AD865ED0",
+  "materials" : {
+    "colors" : [
+      {
+        "blue" : 0.8,
+        "green" : 0.88,
+        "name" : "Natural",
+        "red" : 0.92
+      }
+    ],
     "gauge" : {
       "rowsPer10cm" : 23.99606299212598,
       "stitchesPer10cm" : 18
     },
-    "lengthCm" : 45.72,
-    "widthCm" : 25.4,
     "yarn" : {
       "metersPerSkein" : 200,
       "weight" : "worsted"
     }
   },
-  "version" : 1
+  "template" : {
+    "scarf" : {
+      "spec" : {
+        "borderRidges" : 3,
+        "edgeStitches" : 3,
+        "lengthCm" : 45.72,
+        "widthCm" : 25.4
+      }
+    }
+  },
+  "version" : 5
 }

@@ -353,7 +353,7 @@ public struct Chart<Cell: ChartCell>: Hashable, Codable, Sendable {
 }
 
 extension Chart where Cell == ColorStitch {
-  /// A stitch chart with every cell in A: how v1 and v2 files' charts come in.
+  /// A stitch chart with every cell in A: how the stitch library's charts come in.
   public init(_ stitches: Chart<Stitch>) {
     self = stitches.map { ColorStitch($0) }
   }

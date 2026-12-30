@@ -4,7 +4,7 @@ import Testing
 
 @testable import PlyCore
 
-/// A design's defaults, what it derives, its checks, and its .plyknit file, older versions included.
+/// A design's defaults, what it derives, its checks, and its .plyknit file.
 @Suite("Design") struct DesignTests {
   // MARK: a new design
 
@@ -96,7 +96,7 @@ import Testing
   @Test func fileIsTheCurrentVersion() throws {
     let object = try JSONSerialization.jsonObject(with: Design().fileData()) as? [String: Any]
     #expect(object?["version"] as? Int == Design.fileVersion)
-      #expect(Design.fileVersion == 5)
+    #expect(Design.fileVersion == 5)
   }
 
   @Test func templateSavesAsItsCaseAndLabel() throws {
@@ -105,36 +105,33 @@ import Testing
     #expect(text.contains("\"template\" : {\n    \"scarf\" : {\n      \"spec\" : {"))
   }
 
-  /// Version 2 written by hand: if this stops opening, the format changed.
+  /// The current version written by hand: if this stops opening, the format changed.
   static let handWritten = """
     {
-      "chart" : { "cells" : [ "knit", "purl", "purl", "knit" ], "height" : 2, "width" : 2 },
+      "chart" : {
+        "box" : { "cols" : [ 0, 2 ], "rows" : [ 0, 2 ] },
+        "cells" : [
+          { "color" : 0, "stitch" : "knit" }, { "color" : 0, "stitch" : "purl" },
+          { "color" : 0, "stitch" : "purl" }, { "color" : 0, "stitch" : "knit" }
+        ],
+        "height" : 2, "width" : 2
+      },
+      "id" : "6F1C2B7E-3D54-4A8E-9B0A-2C5D7E8F9A01",
       "materials" : {
+        "colors" : [ { "blue" : 0.8, "green" : 0.88, "name" : "Natural", "red" : 0.92 } ],
         "gauge" : { "rowsPer10cm" : 24, "stitchesPer10cm" : 18 },
         "yarn" : { "metersPerSkein" : 200, "weight" : "worsted" }
       },
       "template" : {
         "scarf" : { "spec" : { "borderRidges" : 3, "edgeStitches" : 3, "lengthCm" : 150, "widthCm" : 20 } }
       },
-      "version" : 2
-    }
-    """
-
-  /// Version 1 exactly as M1 wrote it: the scarf spec still holds the gauge and yarn.
-  static let version1 = """
-    {
-      "chart" : { "cells" : [ "knit", "purl", "purl", "knit" ], "height" : 2, "width" : 2 },
-      "spec" : {
-        "borderRidges" : 3, "edgeStitches" : 3, "lengthCm" : 150, "widthCm" : 20,
-        "gauge" : { "rowsPer10cm" : 24, "stitchesPer10cm" : 18 },
-        "yarn" : { "metersPerSkein" : 200, "weight" : "worsted" }
-      },
-      "version" : 1
+      "version" : 5
     }
     """
 
   @Test func theDocumentedFormatOpens() throws {
     let d = try Design(fileData: Data(Self.handWritten.utf8))
+    #expect(d.id.uuidString == "6F1C2B7E-3D54-4A8E-9B0A-2C5D7E8F9A01")
     #expect(d == Design(id: d.id))
   }
 
@@ -142,52 +139,6 @@ import Testing
     var object = try JSONSerialization.jsonObject(with: Data(json.utf8)) as! [String: Any]
     change(&object)
     return try JSONSerialization.data(withJSONObject: object)
-  }
-
-  // MARK: migrating version 1
-
-  @Test func aVersion1FileOpensAsAScarf() throws {
-    let d = try Design(fileData: Data(Self.version1.utf8))
-    #expect(d == Design(id: d.id))
-  }
-
-  @Test func version1KeepsItsSizesGaugeAndYarn() throws {
-    let data = try edit(Self.version1) {
-      $0["spec"] = [
-        "borderRidges": 5, "edgeStitches": 4, "lengthCm": 120, "widthCm": 25,
-        "gauge": ["rowsPer10cm": 30, "stitchesPer10cm": 22],
-        "yarn": ["metersPerSkein": 150, "weight": "dk"],
-      ]
-    }
-    let d = try Design(fileData: data)
-    #expect(
-      d.materials
-        == Materials(
-          gauge: Gauge(stitchesPer10cm: 22, rowsPer10cm: 30),
-          yarn: Yarn(weight: .dk, metersPerSkein: 150),
-        )
-    )
-    #expect(
-      d.template
-        == .scarf(spec: ScarfSpec(widthCm: 25, lengthCm: 120, edgeStitches: 4, borderRidges: 5))
-    )
-  }
-
-  @Test func aMigratedFileSavesAsTheCurrentVersion() throws {
-    let migrated = try Design(fileData: Data(Self.version1.utf8))
-    let object = try JSONSerialization.jsonObject(with: migrated.fileData()) as? [String: Any]
-    #expect(object?["version"] as? Int == Design.fileVersion)
-    #expect(object?["spec"] == nil)
-    #expect(object?["template"] != nil)
-  }
-
-  @Test func aVersion1FileIsStillValidated() throws {
-    let data = try edit(Self.version1) {
-      var spec = $0["spec"] as! [String: Any]
-      spec["gauge"] = ["rowsPer10cm": 24, "stitchesPer10cm": 0]
-      $0["spec"] = spec
-    }
-    #expect(throws: DesignError.invalidGauge) { try Design(fileData: data) }
   }
 
   // MARK: refusing files
@@ -208,6 +159,13 @@ import Testing
     #expect(throws: DesignError.unreadable) { try Design(fileData: data) }
   }
 
+  /// Even one whose contents would read: there's one format, and "saved by a newer PlyGround" would be wrong.
+  @Test(arguments: 1..<Design.fileVersion)
+  func anOlderVersionIsUnreadable(_ older: Int) throws {
+    let data = try edit(Self.handWritten) { $0["version"] = older }
+    #expect(throws: DesignError.unreadable) { try Design(fileData: data) }
+  }
+
   @Test func unknownKeysAreIgnored() throws {
     let data = try edit(Self.handWritten) { $0["colour"] = 3 }
     let d = try Design(fileData: data)
@@ -221,7 +179,8 @@ import Testing
 
   @Test func aFileWithTheWrongCellCountIsRefused() throws {
     let data = try edit(Self.handWritten) {
-      $0["chart"] = ["cells": ["knit", "purl", "purl"], "height": 2, "width": 2]
+      let knit: [String: Any] = ["color": 0, "stitch": "knit"]
+      $0["chart"] = ["cells": [knit, knit, knit], "height": 2, "width": 2]
     }
     #expect(throws: DesignError.invalidSize) { try Design(fileData: data) }
   }
