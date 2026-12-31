@@ -10,12 +10,13 @@ import PlyCore
 /// A Fabric placed in space: one instance per stitch, and the piece's size.
 public struct FabricGeometry: Sendable {
   public let instances: [StitchInstance]  // bottom row first, each row left->right
+  public let marks: [MarkInstance]  // drawn after the stitches, in this order
   public let size: SIMD2<Float>  // cm: widest row's width * all rows' height
   public let stitchSize: SIMD2<Float>  // cm: one cell, (stitchCm, rowCm)
 
   /// Each row is centered on the widest one, so a crown's shorter rows narrow evenly from both sides. A cable
-  /// or a wrap is drawn as the plain stitch seen at each of its places, in its first cell's color. A color past
-  /// Palette.capacity takes the last one.
+  /// or a wrap is drawn as the plain stitch seen at each of its places, in its first cell's color, and
+  /// a cable, bobble or wrap adds its marks on top. A color past Palette.capacity takes the last one.
   public init(fabric: Fabric) {
     let w = Float(fabric.stitchCm)
     let h = Float(fabric.rowCm)
@@ -23,6 +24,10 @@ public struct FabricGeometry: Sendable {
     self.stitchSize = .init(w, h)
     var instances: [StitchInstance] = []
     instances.reserveCapacity(fabric.stitchCount)
+
+    let mLayout = MarkLayout(stitchSize: stitchSize, pieceHeight: size.y)
+    var crossings: [MarkInstance] = []
+    var raised: [MarkInstance] = []
 
     for (r, row) in fabric.rows.enumerated() {
       let start = (size.x - Float(row.count) * w) / 2
@@ -41,8 +46,20 @@ public struct FabricGeometry: Sendable {
             )
           )
         }
+
+        switch unit.stitch {
+        case .cable(let c):
+          crossings.append(contentsOf: mLayout.crossing(c, left: left, row: r, color: color))
+        case .bobble(let b):
+          raised.append(mLayout.bobble(b, left: left, row: r, color: color))
+        case .wrap(let wrap):
+          raised.append(mLayout.wrap(wrap, left: left, row: r, color: color))
+        default: break
+        }
       }
     }
     self.instances = instances
+    // A crossing reaches into the rows above, so bobbles and wraps are drawn after all of them.
+    self.marks = crossings + raised
   }
 }
