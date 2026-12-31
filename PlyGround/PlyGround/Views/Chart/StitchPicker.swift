@@ -8,7 +8,7 @@
 import PlyCore
 import SwiftUI
 
-/// Every stitch in its group, and the cable builder. Shown in a popover.
+/// Every stitch in its group, and a builder each for cables, bobbles and wraps. Shown in a popover.
 struct StitchPicker: View {
   @Binding var brush: ChartBrush
 
@@ -25,6 +25,10 @@ struct StitchPicker: View {
         }
         Divider()
         CableBuilder(brush: $brush)
+        Divider()
+        BobbleBuilder(brush: $brush)
+        Divider()
+        WrapBuilder(brush: $brush)
       }
       .padding()
     }
