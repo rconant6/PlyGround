@@ -13,7 +13,7 @@ let m105Steps: [String] = [
   "M10_5_S2",  // Bobble, Wrap, their Stitch cases and group
   "M10_5_S3",  // StitchUnit's units, shown and faces; Fabric.units; the yarn; FabricGeometry's faces
   "M10_5_R1",  // MarkInstance, MarkLayout, FabricGeometry.marks
-  // "M10_5_R2",  // the mark shaders, FabricRenderer's second draw
+  "M10_5_R2",  // the mark shaders, FabricRenderer's second draw
 ]
 
 let package = Package(

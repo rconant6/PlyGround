@@ -13,8 +13,11 @@ public final class FabricRenderer: NSObject, MTKViewDelegate {
   public let device: MTLDevice
   private let queue: MTLCommandQueue
   private let pipeline: MTLRenderPipelineState
+  private let markPipeline: MTLRenderPipelineState  // blends, so the stitches show around a mark
   private var instances: MTLBuffer?  // nil while there is nothing to draw
   private var instanceCount: Int
+  private var marks: MTLBuffer?  // nil when the fabric has none
+  private var markCount: Int
   private var stitchSize: SIMD2<Float>
   public private(set) var pieceSize: SIMD2<Float>
   public private(set) var camera: FabricCamera
@@ -27,7 +30,9 @@ public final class FabricRenderer: NSObject, MTKViewDelegate {
   public init(device: MTLDevice, pixelFormat: MTLPixelFormat) throws(RenderError) {
     let library = try Self.makeLibrary(device: device)
     guard let v = library.makeFunction(name: "stitchVertex"),
-      let f = library.makeFunction(name: "stitchFragment")
+      let f = library.makeFunction(name: "stitchFragment"),
+      let markV = library.makeFunction(name: "markVertex"),
+      let markF = library.makeFunction(name: "markFragment")
     else { throw .pipeline("missing function") }
 
     let desc = MTLRenderPipelineDescriptor()
@@ -35,7 +40,22 @@ public final class FabricRenderer: NSObject, MTKViewDelegate {
     desc.fragmentFunction = f
     desc.colorAttachments[0].pixelFormat = pixelFormat  // no blending: cells are opaque
 
-    do { self.pipeline = try device.makeRenderPipelineState(descriptor: desc) } catch {
+    let markDesc = MTLRenderPipelineDescriptor()
+    markDesc.vertexFunction = markV
+    markDesc.fragmentFunction = markF
+    // new · alpha + old · (1 − alpha): where a mark's alpha is 0, the stitches stay
+    let target = markDesc.colorAttachments[0]!
+    target.pixelFormat = pixelFormat
+    target.isBlendingEnabled = true
+    target.sourceRGBBlendFactor = .sourceAlpha
+    target.destinationRGBBlendFactor = .oneMinusSourceAlpha
+    target.sourceAlphaBlendFactor = .one
+    target.destinationAlphaBlendFactor = .oneMinusSourceAlpha
+
+    do {
+      self.pipeline = try device.makeRenderPipelineState(descriptor: desc)
+      self.markPipeline = try device.makeRenderPipelineState(descriptor: markDesc)
+    } catch {
       throw .pipeline(String(describing: error))
     }
 
@@ -48,6 +68,7 @@ public final class FabricRenderer: NSObject, MTKViewDelegate {
     self.camera = .fit(.zero, in: .zero)
     self.followsFit = true
     self.instanceCount = 0
+    self.markCount = 0
   }
 
   /// The compiled fabric shaders. Apart from init so the tests can compile them alone.
@@ -55,18 +76,23 @@ public final class FabricRenderer: NSObject, MTKViewDelegate {
     try ShaderLibrary.make(device: device, named: "FabricShaders")
   }
 
-  /// A new fabric. Rebuilds the instance buffer; a different size makes the camera follow the fit again.
+  /// A new fabric. Rebuilds the instance and mark buffers; a different size makes the camera follow the fit again.
   public func show(_ geometry: FabricGeometry) {
     if geometry.size != pieceSize { followsFit = true }
     pieceSize = geometry.size
     stitchSize = geometry.stitchSize
     instanceCount = geometry.instances.count
-    instances =
-      instanceCount == 0
-      ? nil
-      : geometry.instances.withUnsafeBytes {
-        device.makeBuffer(bytes: $0.baseAddress!, length: $0.count, options: .storageModeShared)
-      }
+    instances = buffer(of: geometry.instances)
+    markCount = geometry.marks.count
+    marks = buffer(of: geometry.marks)
+  }
+
+  /// The array's bytes in a shared buffer. Nil for an empty array: Metal refuses a length of 0.
+  private func buffer<T>(of values: [T]) -> MTLBuffer? {
+    guard !values.isEmpty else { return nil }
+    return values.withUnsafeBytes {
+      device.makeBuffer(bytes: $0.baseAddress!, length: $0.count, options: .storageModeShared)
+    }
   }
 
   /// Moves the piece with the pointer, y up. The camera stops following the fit.
@@ -122,6 +148,18 @@ public final class FabricRenderer: NSObject, MTKViewDelegate {
         vertexCount: 4,
         instanceCount: instanceCount,
       )
+
+      // The uniforms and the palette stay set. Instances draw in order, so a later mark covers an earlier one.
+      if let marks, markCount > 0 {
+        enc.setRenderPipelineState(markPipeline)
+        enc.setVertexBuffer(marks, offset: 0, index: 0)
+        enc.drawPrimitives(
+          type: .triangleStrip,
+          vertexStart: 0,
+          vertexCount: 4,
+          instanceCount: markCount,
+        )
+      }
     }
     enc.endEncoding()  // always: the pass's clear runs even with nothing to draw
   }
