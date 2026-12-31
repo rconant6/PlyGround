@@ -64,3 +64,11 @@ public struct Fabric: Hashable, Sendable {
     worked.reversed()
   }
 }
+
+extension Fabric {
+  /// Row r's stitches as units, each a place, or a whole cable or wrap: `cols` are places in the row, 0 at its
+  /// left.
+  public func units(inRow r: Int) -> [StitchUnit] {
+    StitchUnit.units(of: rows[r])
+  }
+}

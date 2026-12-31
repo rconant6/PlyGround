@@ -8,7 +8,7 @@
 /// The yarn one color of a piece takes: its stitches, and the meters and whole skeins they need.
 public struct YarnUse: Hashable, Sendable {
   public let stitches: Int  // every stitch worked in it, first row to last
-  public let carried: Int  // stitches it floats behind; 0 in a one-color piece
+  public let carried: Int  // stitches it floats behind or wraps around
   public let meters: Double
   public let skeins: Int  // 0 for a color the piece doesn't use
 

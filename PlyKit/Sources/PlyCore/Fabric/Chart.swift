@@ -85,8 +85,8 @@ public struct Chart<Cell: ChartCell>: Hashable, Codable, Sendable {
     cells[r * width..<(r + 1) * width]
   }
 
-  /// The row's stitches as units, each a cell or a whole cable, left → right over `cols` (the whole row
-  /// when nil). A run of one cable stitch splits into whole cables from its left end; the cells left over
+  /// The row's stitches as units, each a cell, or a whole cable or wrap, left → right over `cols` (the whole
+  /// row when nil). A run of one cable or wrap splits into whole ones from its left end; the cells left over
   /// come out one by one as broken.
   public func units(inRow r: Int, cols: Range<Int>? = nil) -> [StitchUnit] {
     // 1. Validate row bounds and grid width
@@ -97,53 +97,10 @@ public struct Chart<Cell: ChartCell>: Hashable, Codable, Sendable {
     let range = cols?.clamped(to: fullRange) ?? fullRange
     guard !range.isEmpty else { return [] }
 
-    var units: [StitchUnit] = []
-    units.reserveCapacity(range.count)
-
-    var c = range.lowerBound
-    while c < range.upperBound {
-      let s = self[c, r].stitch
-      let span = s.span
-
-      if span == 1 {
-        units.append(
-          StitchUnit(cols: c..<(c + 1), stitch: s, color: self[c, r].color, broken: false)
-        )
-        c += 1
-      } else {
-        var end = c + 1  // First cell is already known to be `s`
-        while end < range.upperBound, self[end, r].stitch == s {
-          end += 1
-        }
-
-        let length = end - c
-        let whole = length / span
-
-        for k in 0..<whole {
-          let startCol = c + k * span
-          let endCol = c + (k + 1) * span
-          units.append(
-            StitchUnit(
-              cols: startCol..<endCol,
-              stitch: s,
-              color: self[startCol, r].color,
-              broken: false,
-            )
-          )
-        }
-
-        let remainderStart = c + whole * span
-        for col in remainderStart..<end {
-          units.append(
-            StitchUnit(cols: col..<(col + 1), stitch: s, color: self[col, r].color, broken: true)
-          )
-        }
-
-        c = end
-      }
-    }
-
-    return units
+    return StitchUnit.units(
+      of: range.map { cells[r * width + $0] },
+      from: range.lowerBound,
+    )
   }
 
   /// Moves the repeat box. Throws .invalidRepeat, changing nothing, when it doesn't fit the chart.
@@ -152,8 +109,8 @@ public struct Chart<Cell: ChartCell>: Hashable, Codable, Sendable {
     self.box = box
   }
 
-  /// Sets `stitch`'s cells from (col, row) rightward, keeping each cell's color. A cable already there,
-  /// even in part, turns back to knits first. Throws .outOfRange when it doesn't fit.
+  /// Sets `stitch`'s cells from (col, row) rightward, keeping each cell's color. A cable or wrap already
+  /// there, even in part, turns back to knits first. Throws .outOfRange when it doesn't fit.
   public mutating func place(_ stitch: Stitch, col: Int, row: Int) throws(DesignError) {
     guard (0..<height).contains(row), col >= 0, col + stitch.span <= width else {
       throw .outOfRange
@@ -161,7 +118,7 @@ public struct Chart<Cell: ChartCell>: Hashable, Codable, Sendable {
 
     let target = col..<(col + stitch.span)
 
-    // Clear any whole multi-cell cables overlapped by `target` back to `.knit`
+    // Clear any whole cables or wraps overlapped by `target` back to `.knit`
     for unit in units(inRow: row)
     where unit.stitch.span > 1 && !unit.broken && unit.cols.overlaps(target) {
       for c in unit.cols {

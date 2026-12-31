@@ -13,8 +13,9 @@ public struct FabricGeometry: Sendable {
   public let size: SIMD2<Float>  // cm: widest row's width * all rows' height
   public let stitchSize: SIMD2<Float>  // cm: one cell, (stitchCm, rowCm)
 
-  /// Each row is centered on the widest one, so a crown's shorter rows narrow evenly from both sides. A color
-  /// past Palette.capacity takes the last one.
+  /// Each row is centered on the widest one, so a crown's shorter rows narrow evenly from both sides. A cable
+  /// or a wrap is drawn as the plain stitch seen at each of its places, in its first cell's color. A color past
+  /// Palette.capacity takes the last one.
   public init(fabric: Fabric) {
     let w = Float(fabric.stitchCm)
     let h = Float(fabric.rowCm)
@@ -24,20 +25,24 @@ public struct FabricGeometry: Sendable {
     instances.reserveCapacity(fabric.stitchCount)
 
     for (r, row) in fabric.rows.enumerated() {
-      let n = Float(row.count)
-      for (i, s) in row.enumerated() {
-        let x = size.x / 2 + (Float(i) - (n - 1) / 2) * w
-        let y = (Float(r) + 0.5) * h
-        instances.append(
-          StitchInstance(
-            center: SIMD2<Float>(x, y),
-            shape: StitchShape(s.stitch)!.rawValue,
-            color: UInt32(min(s.color, Palette.capacity - 1)),
+      let start = (size.x - Float(row.count) * w) / 2
+      let y = (Float(r) + 0.5) * h
+
+      for unit in fabric.units(inRow: r) {
+        let color = UInt32(min(unit.color, Palette.capacity - 1))
+        let left = start + Float(unit.cols.lowerBound) * w
+
+        for (i, face) in unit.faces.enumerated() {
+          instances.append(
+            StitchInstance(
+              center: SIMD2<Float>(left + (Float(i) + 0.5) * w, y),
+              shape: StitchShape(face)!.rawValue,  // nil only for noStitch, which a row never holds
+              color: color,
+            )
           )
-        )
+        }
       }
     }
-
     self.instances = instances
   }
 }
