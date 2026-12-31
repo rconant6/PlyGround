@@ -22,7 +22,9 @@ struct ProblemList: View {
         ForEach(problems, id: \.self) { Text($0).font(.callout) }
       }
       .fixedSize(horizontal: false, vertical: true)  // wraps rather than cutting a line off
-      .frame(maxWidth: .infinity, alignment: .leading)
+      // The floor keeps the wrapped text short: without it, a window working out its smallest size
+      // wraps the text at no width at all, and grows taller than the screen. In points (a look).
+      .frame(minWidth: 240, maxWidth: .infinity, alignment: .leading)
       .padding(10)
       .background(.red.opacity(0.1), in: .rect(cornerRadius: 8))
       .accessibilityElement(children: .combine)
