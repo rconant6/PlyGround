@@ -73,11 +73,11 @@ struct ChartDrawing {
       .font(.caption2.monospaced())
       .foregroundStyle(.secondary)
   }
-  /// Every mark, bottom to top: cells, cables, issues, floats, grid, numbers, the box, then the
+  /// Every mark, bottom to top: cells, stitches drawn as shapes, issues, floats, grid, numbers, the box, then the
   /// current row's outline when there is one.
   func draw(_ ctx: inout GraphicsContext, issues: [ChartIssue], current row: Int? = nil) {
     drawCells(&ctx)
-    drawCables(&ctx)
+    drawUnits(&ctx)
     drawIssues(&ctx, issues: issues)
     drawFloats(&ctx, issues: issues)
     drawGrid(&ctx)
@@ -85,11 +85,11 @@ struct ChartDrawing {
     drawBox(&ctx)
     if let row { drawCurrent(&ctx, row: row) }
   }
-  /// The cells, cables and grid alone, from (0, 0): one stitch's sample in the symbol key.
+  /// The cells, shapes and grid alone, from (0, 0): one stitch's sample in the symbol key.
   func drawCellsOnly(_ ctx: inout GraphicsContext) {
     ctx.translateBy(x: -gridOrigin.x, y: -gridOrigin.y)
     drawCells(&ctx)
-    drawCables(&ctx)
+    drawUnits(&ctx)
     drawGrid(&ctx)
   }
 
@@ -144,36 +144,88 @@ struct ChartDrawing {
       }
     }
   }
-  /// Each whole cable as a crossing over all its cells: the top strand's edges, the lower strand's edges where the
-  /// top one doesn't cover them, and a dot per purled stitch. `CableShape` has the geometry.
-  /// Broken cables get no crossing: their red issue marks them.
-  private func drawCables(_ ctx: inout GraphicsContext) {
+  /// Every cable, bobble and wrap, drawn as one shape over all its cells.
+  /// Broken ones get none: their red issue marks them.
+  private func drawUnits(_ ctx: inout GraphicsContext) {
     for r in 0..<chart.height {
       for unit in chart.units(inRow: r) where !unit.broken {
-        guard let cable = unit.stitch.cable else { continue }
         let first = rect(of: Cell(col: unit.cols.lowerBound, row: r))
         let rect = first.union(rect(of: Cell(col: unit.cols.upperBound - 1, row: r)))
           .insetBy(dx: 2, dy: 2)
-        // Its first cell's yarn throughout, so a cable over cells of several colors reads as one stitch.
+        // Its first cell's yarn throughout, so one over cells of several colors reads as one stitch.
         let yarn = self.yarn(chart[unit.cols.lowerBound, r])
-        // Ink that reads on the cable's yarn, as the symbols use.
-        let ink: Color = yarn.ink == .white ? .white : .black
-        ctx.fill(Path(rect), with: .color(yarn.color))
 
-        let shape = CableShape(cable: cable, rect: rect)
-        ctx.drawLayer { layer in
-          layer.clip(to: shape.overBand, options: .inverse)
-          layer.stroke(shape.underSides, with: .color(ink), lineWidth: 1)
-        }
-        ctx.stroke(shape.overSides, with: .color(ink), lineWidth: 2)
-
-        let d = cellSize * 0.16  // the dot's diameter
-        for dot in shape.dots {
-          let box = CGRect(x: dot.x - d / 2, y: dot.y - d / 2, width: d, height: d)
-          ctx.fill(Path(ellipseIn: box), with: .color(ink))
+        switch unit.stitch {
+        case .cable(let cable): drawCable(&ctx, cable, in: rect, yarn: yarn)
+        case .bobble(let bobble): drawBobble(&ctx, bobble, in: rect, yarn: yarn)
+        case .wrap(let wrap): drawWrap(&ctx, wrap, in: rect, yarn: yarn)
+        default: break
         }
       }
     }
+  }
+  /// Ink that reads on that yarn, as the symbols use.
+  private func ink(on yarn: YarnColor) -> Color {
+    yarn.ink == .white ? .white : .black
+  }
+  /// A crossing: each strand's edges where the strands above don't cover them, shading on the twisted
+  /// ones, and a dot per purled stitch. `CableShape` has the geometry.
+  private func drawCable(
+    _ ctx: inout GraphicsContext, _ cable: Cable, in rect: CGRect, yarn: YarnColor,
+  ) {
+    let ink = ink(on: yarn)
+    ctx.fill(Path(rect), with: .color(yarn.color))  // hides the cells under it
+
+    let shape = CableShape(cable: cable, rect: rect)
+    let bands = shape.bands
+    for (i, band) in bands.enumerated() {
+      let above = bands[(i + 1)...]
+      // A layer, so its clips end with it.
+      ctx.drawLayer { layer in
+        for other in above { layer.clip(to: other.area, options: .inverse) }
+        if band.twisted { layer.fill(band.area, with: .color(ink.opacity(0.3))) }
+        layer.stroke(band.sides, with: .color(ink), lineWidth: above.isEmpty ? 2 : 1)
+      }
+    }
+
+    let d = cellSize * 0.16  // the dot's diameter
+    for dot in shape.dots {
+      let box = CGRect(x: dot.x - d / 2, y: dot.y - d / 2, width: d, height: d)
+      ctx.fill(Path(ellipseIn: box), with: .color(ink))
+    }
+  }
+  /// A ball with the bobble's size in it, so two different bobbles never look alike.
+  private func drawBobble(
+    _ ctx: inout GraphicsContext, _ bobble: Bobble, in rect: CGRect, yarn: YarnColor,
+  ) {
+    ctx.fill(Path(ellipseIn: rect), with: .color(ink(on: yarn)))
+    let height = cellSize * (bobble.size.count == 1 ? 0.5 : 0.34)  // "5", or "5x4"
+    ctx.draw(
+      Text(verbatim: bobble.size)
+        .font(.system(size: height, weight: .bold))
+        .foregroundStyle(yarn.color),
+      at: CGPoint(x: rect.midX, y: rect.midY),
+      anchor: .center,
+    )
+  }
+  /// A belt around the stitches: a post at each end, and a line between them for each turn.
+  private func drawWrap(
+    _ ctx: inout GraphicsContext, _ wrap: Wrap, in rect: CGRect, yarn: YarnColor,
+  ) {
+    let left = rect.minX + 1
+    let right = rect.maxX - 1
+    var belt = Path()
+
+    for x in [left, right] {
+      belt.move(to: CGPoint(x: x, y: rect.minY))
+      belt.addLine(to: CGPoint(x: x, y: rect.maxY))
+    }
+    for turn in 1...wrap.turns {
+      let y = rect.minY + rect.height * CGFloat(turn) / CGFloat(wrap.turns + 1)
+      belt.move(to: CGPoint(x: left, y: y))
+      belt.addLine(to: CGPoint(x: right, y: y))
+    }
+    ctx.stroke(belt, with: .color(ink(on: yarn)), lineWidth: 2)
   }
   /// The repeat box, outlined in red. Not drawn when it's the whole chart, so a plain chart looks as before.
   private func drawBox(_ ctx: inout GraphicsContext) {

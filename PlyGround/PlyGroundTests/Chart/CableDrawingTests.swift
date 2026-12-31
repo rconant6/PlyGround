@@ -17,23 +17,10 @@ import Testing
   }
 
   // The top strand's area, and both strands' long edges.
-  #if M10_5_A1
   private func over(_ s: CableShape) -> Path { s.bands.last!.area }
   private func overSides(_ s: CableShape) -> Path { s.bands.last!.sides }
   private func underSides(_ s: CableShape) -> Path { s.bands.first!.sides }
   private static let offered = StitchGroup.allCases.flatMap(\.stitches)
-  #else
-  private func over(_ s: CableShape) -> Path { s.overBand }
-  private func overSides(_ s: CableShape) -> Path { s.overSides }
-  private func underSides(_ s: CableShape) -> Path { s.underSides }
-  // By name: what M10_5_S2 adds to the groups isn't drawn until A1.
-  private static let offered: [Stitch] =
-    Stitch.simple + [.c2f, .c2b, .c4f, .c4b] + [
-      Cable(over: 3, under: 3, cross: .front), Cable(over: 3, under: 3, cross: .back),
-      Cable(over: 2, under: 1, cross: .front, purled: true), Cable(over: 2, under: 1, cross: .back, purled: true),
-      Cable(over: 2, under: 2, cross: .front, purled: true), Cable(over: 2, under: 2, cross: .back, purled: true),
-    ].map(Stitch.cable)
-  #endif
 
   @Test func aLeftCrossRisesToTheLeft() {
     // 2/1 left: the top pair goes from cells 1–2 at the bottom (x 10...30) to cells 0–1 at the top (0...20).
