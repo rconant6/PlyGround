@@ -10,20 +10,11 @@ import Testing
     let cable: Cable, span: Int, code: String, abbreviation: String, name: String
   }
 
-  /// From S1 a file writes every cable one way, sizes first. Until then a plain one is "c4f".
-  private static func code(_ code: String, beforeS1 old: String) -> String {
-    #if M10_5_S1
-    code
-    #else
-    old
-    #endif
-  }
-
   static let table: [Expected] = [
     // A pattern names equal sides over knits by their total: 2 + 2 is a C4. Front is F, back is B.
-    .init(cable: Cable(over: 1, under: 1, cross: .front), span: 2, code: code("1/1lc", beforeS1: "c2f"), abbreviation: "C2F", name: "1/1 left cross"),
-    .init(cable: Cable(over: 2, under: 2, cross: .back), span: 4, code: code("2/2rc", beforeS1: "c4b"), abbreviation: "C4B", name: "2/2 right cross"),
-    .init(cable: Cable(over: 3, under: 3, cross: .front), span: 6, code: code("3/3lc", beforeS1: "c6f"), abbreviation: "C6F", name: "3/3 left cross"),
+    .init(cable: Cable(over: 1, under: 1, cross: .front), span: 2, code: "1/1lc", abbreviation: "C2F", name: "1/1 left cross"),
+    .init(cable: Cable(over: 2, under: 2, cross: .back), span: 4, code: "2/2rc", abbreviation: "C4B", name: "2/2 right cross"),
+    .init(cable: Cable(over: 3, under: 3, cross: .front), span: 6, code: "3/3lc", abbreviation: "C6F", name: "3/3 left cross"),
     // Everything else is over/under, then left (front) or right (back), P when the lower ones are purled.
     .init(cable: Cable(over: 3, under: 1, cross: .back), span: 4, code: "3/1rc", abbreviation: "3/1 RC", name: "3/1 right cross"),
     .init(
@@ -91,9 +82,5 @@ import Testing
 
 extension Cable {
   /// How to work it on an RS row.
-  #if M10_5_S1
   fileprivate var rsHowTo: String { howTo(on: .rs) }
-  #else
-  fileprivate var rsHowTo: String { howTo }
-  #endif
 }

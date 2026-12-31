@@ -6,16 +6,6 @@
 // PlyYarn renders yarn, on the CPU and with Metal. It imports PlyCore; nothing imports it but the app.
 import PackageDescription
 
-// M10.5's test steps in the package. Uncomment each one, in this order, when you start it: its suites turn on.
-// Retired, with the #if lines, when the stage closes.
-let m105Steps: [String] = [
-  "M10_5_S1",  // Cable's middle, twist, strands, one code and howTo(on:); cables on WS rows
-  "M10_5_S2",  // Bobble, Wrap, their Stitch cases and group
-  "M10_5_S3",  // StitchUnit's units, shown and faces; Fabric.units; the yarn; FabricGeometry's faces
-  "M10_5_R1",  // MarkInstance, MarkLayout, FabricGeometry.marks
-  "M10_5_R2",  // the mark shaders, FabricRenderer's second draw
-]
-
 let package = Package(
   name: "PlyKit",
   platforms: [.macOS("27.0"), .iOS("27.0")],
@@ -33,7 +23,6 @@ let package = Package(
     .testTarget(
       name: "PlyCoreTests",
       dependencies: ["PlyCore"],
-      swiftSettings: m105Steps.map { .define($0) },
     ),
 
     // PlyRender's shaders: the .metal files are copied as text and compiled at runtime with
@@ -50,7 +39,6 @@ let package = Package(
       name: "PlyRenderTests",
       // The tests build Fabric values, and real pieces from Designs.
       dependencies: ["PlyRender", "PlyCore"],
-      swiftSettings: m105Steps.map { .define($0) },
     ),
 
     .target(

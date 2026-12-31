@@ -1,6 +1,5 @@
 // The fabric keeps its cables, bobbles and wraps: what a row holds, how it reads back as whole stitches, the
 // face each place shows, and the yarn they add. Counts and places are worked by hand.
-#if M10_5_S3
 import Testing
 
 @testable import PlyCore
@@ -148,4 +147,3 @@ import Testing
     #expect(use([Fabric.inMain(times(4, [.c4f]) + times(5, [held]))]) == use([Fabric.inMain(times(9, [k]))]))
   }
 }
-#endif

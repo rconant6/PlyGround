@@ -1,5 +1,4 @@
 // The plain stitches a cable, a bobble or a wrap is drawn on: one instance per place, each with its own face.
-#if M10_5_S3
 import PlyCore
 import Testing
 
@@ -40,4 +39,3 @@ import Testing
     #expect(g.instances.map(\.color) == [1, 1, 7, 7])
   }
 }
-#endif

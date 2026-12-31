@@ -1,6 +1,5 @@
 // Cables with a middle, with a twist, and worked from either side. The places are arithmetic, worked by hand;
 // the names and the wording are common US usage, to confirm with the knitter.
-#if M10_5_S1
 import Foundation
 import Testing
 
@@ -243,4 +242,3 @@ import Testing
     #expect(c.issues(for: .flat) == [ChartIssue(row: 1, kind: .brokenCable(cols: [0, 1, 2, 3]), delta: 4)])
   }
 }
-#endif

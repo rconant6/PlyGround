@@ -11,15 +11,7 @@ import Testing
     StitchUnit(cols: 0..<(broken ? 1 : s.span), stitch: s, color: 0, broken: broken).shown
   }
 
-  #if M10_5_S3
   static let offered = StitchGroup.allCases.flatMap(\.stitches)
-  #else
-  // By name: the held middles and the wraps that join the groups are counted right only with M10_5_S3.
-  static let offered = Stitch.simple + [
-    .c2f, .c4b, .cable(Cable(over: 2, under: 1, cross: .front, purled: true)),
-    .cable(Cable(over: 2, under: 2, cross: .back, purled: true)),
-  ]
-  #endif
 
   @Test(arguments: offered)
   func aUnitShowsAsManyStitchesAsItMakes(_ s: Stitch) {
@@ -40,17 +32,12 @@ import Testing
   @Test func aPurledCableShowsItsBackgroundWhereItEndsUp() {
     let left = Stitch.cable(Cable(over: 2, under: 1, cross: .front, purled: true))
     let right = Stitch.cable(Cable(over: 2, under: 1, cross: .back, purled: true))
-    #if M10_5_S3
     func faces(_ s: Stitch) -> [Stitch] {
       StitchUnit(cols: 0..<s.span, stitch: s, color: 0, broken: false).faces
     }
     #expect(shown(left) == times(3, [left]) && shown(right) == times(3, [right]))
     #expect(faces(left) == [k, k, p])  // the pair moved left, the purl passed to its right
     #expect(faces(right) == [p, k, k])
-    #else
-    #expect(shown(left) == [left, left, p])  // the pair moved left, the purl passed to its right
-    #expect(shown(right) == [p, right, right])
-    #endif
   }
 
   @Test func aKnitCableIsItselfAllAlong() {
@@ -62,11 +49,7 @@ import Testing
 
   @Test func aBrokenCellShowsOnce() {
     let lpc = Stitch.cable(Cable(over: 2, under: 1, cross: .front, purled: true))
-    #if M10_5_S3
     #expect(shown(lpc, broken: true) == [k])
-    #else
-    #expect(shown(lpc, broken: true) == [lpc])
-    #endif
   }
 
   // MARK: rows

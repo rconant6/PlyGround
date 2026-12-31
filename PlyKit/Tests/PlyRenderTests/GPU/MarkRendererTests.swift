@@ -1,6 +1,5 @@
 // The mark shaders, one mark at a time from hand-made instances, then whole fabrics through FabricRenderer.
 // Uses the Mac's own GPU.
-#if M10_5_R2
 import Metal
 import PlyCore
 import Testing
@@ -273,4 +272,3 @@ struct MarkRendererTests {
     #expect(color(try rendered(r), 0.5, 0.5) == (0, 0, 255))
   }
 }
-#endif

@@ -1,6 +1,5 @@
 // Bobbles and wraps: their numbers, spellings and words, and how a chart counts, writes and checks them.
 // The counts are arithmetic. The methods, limits and names are to confirm with the knitter.
-#if M10_5_S2
 import Foundation
 import Testing
 
@@ -209,4 +208,3 @@ import Testing
         == "Row 2 (WS): *k1, [MB5] 2 times, W3x2; rep from * to end.")
   }
 }
-#endif

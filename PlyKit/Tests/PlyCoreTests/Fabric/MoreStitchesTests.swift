@@ -76,20 +76,16 @@ import Testing
     #expect(simple.count == Stitch.simple.count)
     #expect(Set(simple) == Set(Stitch.simple))
     #expect(Set(grouped).count == grouped.count)
-    #if M10_5_S2
     #expect(
       StitchGroup.allCases.map(\.name) == ["Basic", "Decreases", "Increases", "Cables", "Bobbles and wraps"])
-    #else
-    #expect(StitchGroup.allCases.map(\.name) == ["Basic", "Decreases", "Increases", "Cables"])
-    #endif
   }
 
   @Test func theCablesOffered() {
     // The usual sizes, each front then back (to confirm).
-    var offered = ["C2F", "C2B", "C4F", "C4B", "C6F", "C6B", "2/1 LPC", "2/1 RPC", "2/2 LPC", "2/2 RPC"]
-    #if M10_5_S2
-    offered += ["2/1/2 LPC", "2/1/2 RPC", "1/1 LT", "1/1 RT", "1/1 LPT", "1/1 RPT"]
-    #endif
+    let offered = [
+      "C2F", "C2B", "C4F", "C4B", "C6F", "C6B", "2/1 LPC", "2/1 RPC", "2/2 LPC", "2/2 RPC",
+      "2/1/2 LPC", "2/1/2 RPC", "1/1 LT", "1/1 RT", "1/1 LPT", "1/1 RPT",
+    ]
     #expect(StitchGroup.cables.stitches.map { $0.abbreviation(on: .rs) } == offered)
   }
 
@@ -101,11 +97,7 @@ import Testing
     let old: [Stitch] = [
       .knit, .purl, .yo, .k2tog, .ssk, .noStitch, .ktbl, .slip, .c2f, .c2b, .c4f, .c4b,
     ]
-    #if M10_5_S1
     let cables = ["1/1lc", "1/1rc", "2/2lc", "2/2rc"]
-    #else
-    let cables = ["c2f", "c2b", "c4f", "c4b"]
-    #endif
     #expect(
       old.map(\.code) == ["knit", "purl", "yo", "k2tog", "ssk", "noStitch", "ktbl", "slip"] + cables
     )
@@ -116,12 +108,7 @@ import Testing
   @Test func aStitchIsOneBareString() throws {
     let row: [Stitch] = [.kfb, .c4f, .cable(Cable(over: 3, under: 1, cross: .back))]
     let data = try JSONEncoder().encode(row)
-    #if M10_5_S1
-    let c4f = "2/2lc"
-    #else
-    let c4f = "c4f"
-    #endif
-    #expect(try JSONDecoder().decode([String].self, from: data) == ["kfb", c4f, "3/1rc"])
+    #expect(try JSONDecoder().decode([String].self, from: data) == ["kfb", "2/2lc", "3/1rc"])
     #expect(try JSONDecoder().decode([Stitch].self, from: data) == row)
   }
 

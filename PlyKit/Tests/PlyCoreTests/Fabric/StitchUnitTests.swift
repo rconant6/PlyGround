@@ -127,21 +127,11 @@ import Testing
     #expect(c.issues(for: .flat).isEmpty)  // the cable row is row 2: an RS row
   }
 
-  #if M10_5_S1
   @Test func aCableOnAFlatWSRowIsFine() throws {
     let c = try StitchChart(rows: [[k, k, k, k], times(4, [.c2b])])
     #expect(c.issues(for: .flat).isEmpty)
     #expect(c.issues(for: .round).isEmpty)
   }
-  #else
-  @Test func aCableOnAFlatWSRowIsFlagged() throws {
-    let c = try StitchChart(rows: [[k, k, k, k], times(4, [.c2b])])
-    #expect(
-      c.issues(for: .flat) == [ChartIssue(row: 1, kind: .cableOnWS(cols: [0, 1, 2, 3]), delta: 4)]
-    )
-    #expect(c.issues(for: .round).isEmpty)  // every round is RS
-  }
-  #endif
 
   @Test func brokenComesBeforeFloats() throws {
     // Order: odd height, unbalanced, mismatch, cables, floats.

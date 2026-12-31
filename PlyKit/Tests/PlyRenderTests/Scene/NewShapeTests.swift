@@ -20,11 +20,9 @@ import Testing
     for (stitch, shape) in table { #expect(StitchShape(stitch) == shape, "\(stitch)") }
   }
 
-  #if M10_5_S2
   @Test func bobblesAndWrapsStandOnAKnit() {
     #expect(StitchShape(.bobble(Bobble())) == .knit && StitchShape(.wrap(Wrap())) == .knit)
   }
-  #endif
 
   @Test func aFabricOfEverythingIsPlaced() {
     let all = StitchGroup.allCases.flatMap(\.stitches).filter { $0 != .noStitch }

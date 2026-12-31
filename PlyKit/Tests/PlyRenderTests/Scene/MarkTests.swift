@@ -1,6 +1,5 @@
 // Marks: the crossings, bobbles and wraps drawn over the stitches, and where each one goes. No GPU here.
 // The sizes are looks tuned by eye (to confirm); the expected numbers are worked by hand from them.
-#if M10_5_R1
 import PlyCore
 import Testing
 
@@ -178,4 +177,3 @@ import Testing
     #expect(FabricGeometry(fabric: fabric).marks.count == 3 * cables.count)
   }
 }
-#endif
