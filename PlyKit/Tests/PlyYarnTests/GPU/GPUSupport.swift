@@ -12,7 +12,15 @@ import simd
 enum GPU {
   /// nil on a machine with no Metal device; every GPU suite is skipped there.
   static let device: MTLDevice? = MTLCreateSystemDefaultDevice()
-  static var available: Bool { device != nil }
+  /// False on the simulator too: its Metal is a translation layer, and there a different few of these suites
+  /// failed on every run. A failure on the simulator now means something.
+  static var available: Bool {
+    #if targetEnvironment(simulator)
+      false
+    #else
+      device != nil
+    #endif
+  }
 
   /// The app's shader files, then the probes, joined and compiled as YarnShaders does. Built once:
   /// compiling takes a moment.

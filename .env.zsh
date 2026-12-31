@@ -7,6 +7,8 @@
 #   run        build the app, then launch it (quits a running copy first)
 #   build      core, then app
 #   apptest    the app's unit tests             apptest-ui: the UI tests too
+#   check      core, test, app and apptest, stopping at the first that fails. Every git push runs it
+#              first (.githooks/pre-push, turned on by sourcing this file); git push --no-verify skips it.
 #   yarnbench  time the yarn swatch on each engine, in Release (prints the GPU and its per-pass ms)
 #   xc         open the project in Xcode, when you do want it
 #   lsp        point Helix (sourcekit-lsp) at the app: writes buildServer.json, then builds;
@@ -19,6 +21,9 @@
 #              Xcode's Run on the iPad does the same with the debugger attached.
 #   clean      remove PlyKit/.build and build/
 #   todos      list every TODO: in PlyKit and PlyGround, in color
+#   docs       back up claude-docs/, CLAUDE.md and design/ to their private repository:
+#              docs save "message" commits and pushes; docs log, docs diff … are git's own
+#   docsget    on a new clone of PlyGround: fetch those files into place
 
 PLYGROUND_ROOT=${${(%):-%x}:A:h}
 _pg_app_path="$PLYGROUND_ROOT/build/DerivedData/Build/Products/Debug/PlyGround.app"
@@ -46,6 +51,17 @@ _pg_run()     { _pg_app && { pkill -x PlyGround 2>/dev/null; open "$_pg_app_path
 _pg_build()   { _pg_core && _pg_app }
 _pg_apptest() { xcodebuild "${_pg_xcode[@]}" test -only-testing:PlyGroundTests -quiet "$@" }
 _pg_uitest()  { xcodebuild "${_pg_xcode[@]}" test -quiet "$@" }
+_pg_check() {
+  local step
+  for step in core test app apptest; do
+    print -P "%F{cyan}check: $step%f"
+    _pg_$step || { print -P "%F{red}check: $step failed%f"; return 1 }
+  done
+  print -P "%F{green}check: all passed%f"
+}
+# Git keeps hooks out of a clone until it's told where they are. Only when nothing else is set.
+[[ -n "$(git -C "$PLYGROUND_ROOT" config core.hooksPath)" ]] ||
+  git -C "$PLYGROUND_ROOT" config core.hooksPath .githooks
 # Release, because Debug Swift is several times slower and the CPU's number would mean nothing.
 # -enable-testing keeps @testable import working in Release. PLY_BENCH switches the suite on.
 _pg_yarnbench() { PLY_BENCH=1 swift test -c release -Xswiftc -enable-testing --package-path "$PLYGROUND_ROOT/PlyKit" --filter SwatchBench "$@" 2>&1 | grep --line-buffered -E 'yarnbench|error|passed after|failed after' }
@@ -75,6 +91,24 @@ _pg_lsp()     { _pg_lsp_ipad && ( cd "$PLYGROUND_ROOT" && xcode-build-server con
 # todos: grep runs from the project root so paths print short; sed does the color
 # (macOS grep colors only the match, not file or line). file cyan, line green, TODO: bold yellow.
 _pg_todos()   { ( cd "$PLYGROUND_ROOT" && grep -rnE --include='*.swift' --exclude-dir=.build 'TODO:' PlyKit PlyGround ) | sed -E $'s/^([^:]+):([0-9]+):/\e[36m\\1\e[90m:\e[32m\\2\e[90m:\e[0m /; s/TODO:/\e[1;33mTODO:\e[0m/' }
+# The docs' repository: its git folder is .docs.git, its files sit in place beside the public repository's.
+# -f because .gitignore keeps the same paths out of the public one. docsget refuses to overwrite files.
+_pg_docs_url="https://github.com/rconant6/PlyGround-docs.git"
+_pg_docsgit() { git --git-dir="$PLYGROUND_ROOT/.docs.git" --work-tree="$PLYGROUND_ROOT" -C "$PLYGROUND_ROOT" "$@" }
+_pg_docs() {
+  [[ "$1" == save ]] || { _pg_docsgit "$@"; return }
+  _pg_docsgit add -A -f -- claude-docs CLAUDE.md design ':(exclude,glob)**/.DS_Store' || return
+  _pg_docsgit diff --cached --quiet || _pg_docsgit commit -q -m "${2:-Update the docs}" || return
+  _pg_docsgit push -q -u origin main && print 'docs: saved'
+}
+_pg_docsget() {
+  [[ -e "$PLYGROUND_ROOT/.docs.git" ]] && { print 'docs: already here (docs pull)'; return 1 }
+  git clone -q --bare "$_pg_docs_url" "$PLYGROUND_ROOT/.docs.git" &&
+  _pg_docsgit config core.bare false &&
+  _pg_docsgit config status.showUntrackedFiles no &&
+  _pg_docsgit config remote.origin.fetch '+refs/heads/*:refs/remotes/origin/*' &&
+  _pg_docsgit fetch -q && _pg_docsgit branch -q -u origin/main && _pg_docsgit checkout main
+}
 _pg_ipad()    { xcodebuild -project "$PLYGROUND_ROOT/PlyGround/PlyGround.xcodeproj" -scheme PlyGround \
                   -destination "platform=iOS Simulator,name=$PLYGROUND_IPAD" \
                   -derivedDataPath "$PLYGROUND_ROOT/build/DerivedData-iOS" SWIFT_ENABLE_EXPLICIT_MODULES=NO \
@@ -107,6 +141,7 @@ alias run='_pg_run'
 alias build='_pg_build'
 alias apptest='_pg_apptest'
 alias apptest-ui='_pg_uitest'
+alias check='_pg_check'
 alias yarnbench='_pg_yarnbench'
 alias xc='open "$PLYGROUND_ROOT/PlyGround/PlyGround.xcodeproj"'
 alias lsp='_pg_lsp'
@@ -116,3 +151,5 @@ alias ipadtest='_pg_ipadtest'
 alias ipadinstall='_pg_ipadinstall'
 alias clean='_pg_clean'
 alias todos='_pg_todos'
+alias docs='_pg_docs'
+alias docsget='_pg_docsget'

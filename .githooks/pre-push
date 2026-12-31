@@ -1,0 +1,28 @@
+#!/bin/zsh
+# Runs `check` before a push, so a commit that doesn't build or fails its tests isn't pushed.
+# It builds the files on disk, so they must be the commit being pushed. git push --no-verify skips it.
+
+root=$(git rev-parse --show-toplevel) || exit 1
+head=$(git rev-parse HEAD)
+code=(PlyKit PlyGround .env.zsh .githooks)
+
+pushing=0
+while read -r _ sha _ _; do
+  [[ $sha == 0## ]] && continue  # deleting a branch
+  pushing=1
+  if [[ $(git rev-parse "$sha^{commit}") != $head ]]; then
+    print -u2 "pre-push: that isn't the commit you're on. Check it out so it can be tested, or use --no-verify."
+    exit 1
+  fi
+done
+(( pushing )) || exit 0
+
+if [[ -n $(git -C "$root" status --porcelain -- $code) ]]; then
+  print -u2 "pre-push: uncommitted changes, so the tests wouldn't be testing the commit. Commit or stash them, or use --no-verify."
+  exit 1
+fi
+
+# Git points these at this repository for the hook; the build tools' own git calls shouldn't see them.
+unset GIT_DIR GIT_WORK_TREE GIT_INDEX_FILE GIT_PREFIX
+source "$root/.env.zsh"
+_pg_check >&2

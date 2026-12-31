@@ -2,7 +2,9 @@
 # Kept: PlyKit/ (package, sources, tests), PlyGround/ (Xcode project, shared
 # scheme, app sources, AppIcon.icon, Assets.xcassets), .env.zsh, this file.
 
-# Plans, notes and working files (local only)
+# Plans, notes and working files: kept in the private PlyGround-docs repository,
+# through `docs` in .env.zsh. This repository is public, so they stay ignored here.
+.docs.git/
 claude-docs/
 CLAUDE.md
 .claude/
