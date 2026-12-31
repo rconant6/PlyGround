@@ -38,6 +38,14 @@ check   # build everything and run the tests
 | `PlyKit/Sources/PlyYarn` | Renders the yarn close-up |
 | `PlyGround` | The SwiftUI app |
 
+## License
+
+Copyright © 2026 Randy Conant.
+
+PlyGround is free software under the [GNU General Public License, version 3](LICENSE). If you share a changed version, you must share its source too. It comes with no warranty.
+
+The PlyGround name and icon aren't included in the license. This is a personal project, so I'm not taking pull requests.
+
 ## Credits
 
 Made by Randy Conant, with help from [Claude](https://claude.com/claude-code), Anthropic's AI model, on planning, code, tests and review.
