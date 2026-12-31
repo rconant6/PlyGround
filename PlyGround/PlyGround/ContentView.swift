@@ -48,13 +48,15 @@ struct ContentView: View {
           design: document.design,
           plan: document.derived.plan,
           yarn: document.derived.yarn,
+          misses: document.derived.misses,
           units: units,
         )
         // Room for the drawing's 180-point floor, the numbers under it (up to ~8 lines with
         // several colors) and the padding; less and the last lines are cut off.
-        .frame(minHeight: 340, idealHeight: 380)
+        // A size warning takes about 110 more, wrapped at the narrowest sidebar.
+        .frame(minHeight: 340 + missRoom, idealHeight: 380 + missRoom)
       } bottom: {
-        PatternView(lines: document.derived.pattern, current: currentLines)
+        PatternView(derived: document.derived, current: currentLines)
           .frame(minHeight: 200)
       }
       .navigationSplitViewColumnWidth(min: 300, ideal: 380, max: 560)
@@ -138,9 +140,17 @@ struct ContentView: View {
         }
       }
     #endif
+    .confirmationDialog(
+      "Export a pattern with mistakes?",
+      isPresented: $window.confirmExport
+    ) {
+      Button("Export Anyway") { window.exporting = true }
+    } message: {
+      Text(ChartIssue.messages(document.derived.blocking).joined(separator: "\n"))
+    }
     .fileExporter(
       isPresented: $window.exporting,
-      item: PatternText(lines: document.derived.pattern),
+      item: PatternText(document.derived),
       contentTypes: [.plainText],
       defaultFilename: exportName
     ) { result in
@@ -166,6 +176,9 @@ struct ContentView: View {
     .onChange(of: window.center) { storedCenter = window.center }
     .onChange(of: window.showSetup) { storedSetup = window.showSetup }
   }
+
+  /// Extra height for the size warnings, in points (a look).
+  private var missRoom: CGFloat { CGFloat(document.derived.misses.count) * 110 }
 
   /// The exported pattern's suggested name: the design's own file name, once it has one.
   private var exportName: String {

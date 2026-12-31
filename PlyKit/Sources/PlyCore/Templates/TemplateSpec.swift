@@ -20,6 +20,8 @@ public protocol TemplateSpec: Hashable, Codable, Sendable {
   func validate() throws(DesignError)
   /// The counts and real size for this chart and gauge. Throws when they can't be knit.
   func plan(body: Chart<some ChartCell>, materials: Materials) throws(DesignError) -> Planned
+  /// The plan's sizes that are too far from the ones asked for, in the order the form asks for them.
+  func misses(plan: Planned, chart: Chart<some ChartCell>, gauge: Gauge) -> [SizeMiss]
   /// The written pattern. Each spec hands off to PatternWriter.
   func pattern(plan: Planned, chart: Chart<some ChartCell>) -> [PatternLine]
   /// Every stitch of the piece. Each spec hands off to Fabric.

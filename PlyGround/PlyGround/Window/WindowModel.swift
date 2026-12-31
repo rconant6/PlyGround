@@ -29,12 +29,18 @@ import SwiftUI
   var brush = BrushMemory(.stitch(.purl))
   private(set) var zoom: Double  // always inside zoomRange
   var confirmRestart = false  // the Knit tab's "Start over?" is showing
+  var confirmExport = false  // "Export anyway?" is showing
   var exporting = false  // the export panel is showing
   var sheet: Sheet?  // nil when none
 
   init(document: KnitDocument, zoom: Double = 1) {
     self.document = document
     self.zoom = Self.held(zoom)
+  }
+
+  /// Opens the export panel, or asks first when a chart mistake makes the pattern wrong.
+  func export() {
+    if document.derived.blocking.isEmpty { exporting = true } else { confirmExport = true }
   }
 
   /// `zoom` held inside zoomRange.

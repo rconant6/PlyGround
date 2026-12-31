@@ -27,7 +27,7 @@ public struct KnitGuide: Hashable, Sendable {
   /// past the last row, the notes after it (the bind-off).
   public func lines(atRow row: Int) -> [Int] {
     guard let r = self.row(row) else { return row > count ? tail : lead }
-    let own = [r.line] + (r.repeatLine.map { [$0] } ?? [])
+    let own = [r.line, r.repeatLine].compactMap { $0 }
     return row == 1 ? lead + own : own
   }
 
@@ -59,7 +59,7 @@ public struct KnitGuide: Hashable, Sendable {
     var rows: [KnitRow] = []
     rows.reserveCapacity(count)
     for n in 1...count {
-      let line: Int
+      var line: Int? = nil  // stays nil for a row no line covers: the writers' tests rule that out
       var repeatLine: Int? = nil
       var pass: Int? = nil
       var passes: Int? = nil
@@ -75,13 +75,10 @@ public struct KnitGuide: Hashable, Sendable {
         let box = lines[k].repeating!, added = lines[k].rows!
         let h = box.count
         let offset = n - added.lowerBound
-        guard let i = lineFor[box.lowerBound + offset % h] else { continue }
-        line = i
+        line = lineFor[box.lowerBound + offset % h]
         repeatLine = k
         pass = 2 + offset / h
         passes = 1 + added.count / h
-      } else {
-        continue  // a row no line covers: the writers' tests rule this out
       }
 
       // The fabric has a row per pattern row (a test checks it for every template); 0 if it ever doesn't.
@@ -94,7 +91,7 @@ public struct KnitGuide: Hashable, Sendable {
           repeatLine: repeatLine,
           pass: pass,
           passes: passes,
-          chartRow: lines[line].chartRow,
+          chartRow: line.flatMap { lines[$0].chartRow },
           stitches: stitches,
         )
       )

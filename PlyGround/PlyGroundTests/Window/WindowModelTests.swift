@@ -24,6 +24,18 @@ import Testing
     #expect(!w.confirmRestart && !w.exporting && w.sheet == nil && w.undo == nil)
   }
 
+  @Test func exportAsksOnlyWhenTheChartHasMistakes() throws {
+    let fine = model()
+    fine.export()
+    #expect(fine.exporting && !fine.confirmExport)
+
+    var design = Design()
+    try design.chart.place(.yo, col: 0, row: 0)
+    let broken = WindowModel(document: KnitDocument(design: design))
+    broken.export()
+    #expect(!broken.exporting && broken.confirmExport)
+  }
+
   @Test(arguments: [(0.0, 0.5), (-2, 0.5), (0.5, 0.5), (1.5, 1.5), (3, 3), (99, 3)])
   func zoomIsHeldInRange(asked: Double, held: Double) {
     // 0.5 to 3: 12 to 72 points a cell around the base 24, the pinch's limits since M7.

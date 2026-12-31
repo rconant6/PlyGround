@@ -31,10 +31,14 @@ public struct EvenSpread: Hashable, Sendable {
     }
   }
 
-  /// Throws .invalidShaping for a count of 0 or less, or for more changes than one row can hold: a decrease
+  /// The counts a spread takes. The limit is only against slips and overflow: even the widest scarf at the
+  /// finest gauge allowed is 3000 stitches.
+  public static let okCount = 1...10_000
+
+  /// Throws .invalidShaping for a count outside okCount, or for more changes than one row can hold: a decrease
   /// needs 2 stitches of its own, an increase one to follow.
   public init(from: Int, to: Int, construction: Construction) throws(DesignError) {
-    guard from > 0, to > 0 else { throw .invalidShaping }
+    guard Self.okCount.contains(from), Self.okCount.contains(to) else { throw .invalidShaping }
 
     self.from = from
     self.to = to
@@ -77,7 +81,7 @@ public struct EvenSpread: Hashable, Sendable {
       //   .round (φ = 1):   a full gap before each change; the round closes on itself, so no tail.
       //   .flat  (φ = 1/2): half a gap at each edge, so the row is symmetric.
       // Integer `/` truncates toward zero, which equals floor only because every term is
-      // non-negative here (init guards from, to > 0). Keep that true if this ever takes signed input.
+      // non-negative here (init keeps from and to in okCount). Keep that true if this ever takes signed input.
       // The switch is exhaustive on purpose: a new Construction must choose its φ here.
       let upto =
         switch construction {

@@ -15,6 +15,10 @@ public enum DesignError: Error, Hashable, Sendable {
   /// A crown or spread that can't be knit: too short for its crown, or more changes than the stitches
   /// allow.
   case invalidShaping
+  /// A hat whose cast-on the chart's repeat forces so far past the size asked that the crown can't fit under
+  /// it. `rib` is the brim it must also divide by, if there is one; `castOn` the count they force; `fitting`
+  /// the nearest repeat widths that would do.
+  case repeatTooWide(stitches: Int, rib: Rib?, castOn: Int, fitting: [Int])
   /// A color component outside 0...1, a palette without 1 to 8 colors, or a cell whose color isn't in it.
   case invalidColor
   /// A box outside the chart, empty or all no-stitch, a round chart with edge columns, or a growing

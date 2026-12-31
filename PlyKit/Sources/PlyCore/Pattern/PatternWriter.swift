@@ -151,8 +151,13 @@ extension PatternWriter {
     let boxFirst = label
     for r in chart.box.rows { once(r) }
     if passes > 1 {
-      var text =
-        "Repeat \(construction.rowsWord.lowercased()) \(boxFirst)–\(label - 1) \(passes - 1) more times."
+      // "rows 7–8", or "row 8" for a box of one row
+      let which =
+        boxFirst == label - 1
+        ? "\(construction.rowWord.lowercased()) \(boxFirst)"
+        : "\(construction.rowsWord.lowercased()) \(boxFirst)–\(label - 1)"
+      let howOften = passes == 2 ? "once more" : "\(passes - 1) more times"
+      var text = "Repeat \(which) \(howOften)."
       if let note = repeatNote { text += " " + note }  // the shawl's: how the repeat grows
       // The rows it adds: every later pass of the box, numbered on from its first pass.
       let added = (passes - 1) * chart.box.rows.count

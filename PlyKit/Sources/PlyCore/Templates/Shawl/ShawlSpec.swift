@@ -99,6 +99,11 @@ public struct ShawlSpec: TemplateSpec {
     )
   }
 
+  public func misses(plan: ShawlPlan, chart: Chart<some ChartCell>, gauge: Gauge) -> [SizeMiss] {
+    // Only the depth is asked for, and it comes from whole passes of the rows: no repeat width helps.
+    [SizeMiss(.depth, askedCm: depthCm, knitCm: plan.spineCm)].compactMap { $0 }
+  }
+
   public func pattern(plan: ShawlPlan, chart: Chart<some ChartCell>) -> [PatternLine] {
     PatternWriter.shawl(spec: self, plan: plan, chart: chart)
   }

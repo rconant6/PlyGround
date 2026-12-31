@@ -26,12 +26,13 @@ struct AppCommands: Commands {
   }
 }
 
-/// File › Export Pattern…: opens the front window's save panel (ContentView's fileExporter).
+/// File › Export Pattern…: opens the front window's save panel (ContentView's fileExporter),
+/// after asking when the chart has mistakes.
 fileprivate struct ExportPatternItem: View {
   @FocusedValue(\.window) private var window
 
   var body: some View {
-    Button("Export Pattern…") { window?.exporting = true }
+    Button("Export Pattern…") { window?.export() }
       .disabled(window?.document.derived.pattern.isEmpty ?? true)
   }
 }
@@ -43,7 +44,7 @@ fileprivate struct CopyPatternItem: View {
   var body: some View {
     Button("Copy Pattern") {
       if let window {
-        Pasteboard.copy(PatternText(lines: window.document.derived.pattern).text)
+        Pasteboard.copy(PatternText(window.document.derived).text)
       }
     }
     .keyboardShortcut("c", modifiers: [.command, .shift])

@@ -136,6 +136,7 @@ public enum Template: Hashable, Codable, Sendable {
     return Derived(
       plan: planned.map(wrap),
       issues: chart.issues(for: spec.construction, growth: spec.growth),
+      misses: plan.map { spec.misses(plan: $0, chart: chart, gauge: materials.gauge) } ?? [],
       lines: lines,
       fabric: fabric,
       yarn: yarn,

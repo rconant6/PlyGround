@@ -65,11 +65,11 @@ import Testing
 
   // MARK: placing
 
-  @Test func placingACableWritesItsSpanAndKeepsColors() throws {
+  @Test func placingACableWritesItsSpanInItsFirstCellsColor() throws {
     var c = try Chart<ColorStitch>(rows: [(0..<6).map { ColorStitch(.knit, color: $0 % 2) }])
     try c.place(.c4f, col: 1, row: 0)
     #expect(c.row(0).map(\.stitch) == [k, .c4f, .c4f, .c4f, .c4f, k])
-    #expect(c.row(0).map(\.color) == [0, 1, 0, 1, 0, 1])
+    #expect(c.row(0).map(\.color) == [0, 1, 1, 1, 1, 1])  // one yarn; the rest untouched
   }
 
   @Test func aCableThatDoesntFitThrows() throws {
@@ -144,5 +144,17 @@ import Testing
       return
     }
     #expect(kinds.contains { if case .longFloat = $0 { true } else { false } })
+  }
+
+  // MARK: one yarn to a stitch
+
+  @Test func paintingPartOfACableColorsItAll() throws {
+    var c = Chart(try StitchChart(width: 6, height: 1))
+    try c.place(.c4f, col: 1, row: 0)
+    try c.paint(2, col: 3, row: 0)
+    #expect(c.row(0).map(\.color) == [0, 2, 2, 2, 2, 0])
+    try c.paint(1, col: 0, row: 0)  // a plain stitch is its own cell
+    #expect(c.row(0).map(\.color) == [1, 2, 2, 2, 2, 0])
+    #expect(throws: DesignError.outOfRange) { try c.paint(1, col: 6, row: 0) }
   }
 }

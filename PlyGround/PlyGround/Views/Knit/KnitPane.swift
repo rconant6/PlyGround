@@ -44,6 +44,11 @@ struct KnitPane: View {
     let lines = document.derived.lines
 
     return VStack(spacing: 16) {
+      ProblemList(
+        title: PatternText.warning,
+        problems: ChartIssue.messages(document.derived.blocking),
+      )
+      .frame(maxWidth: 720)
       VStack(spacing: 12) {
         if let row = guide.row(progress.row) {
           header(row, of: guide)
@@ -126,7 +131,7 @@ struct KnitPane: View {
   /// The line to work, large; on a later pass the repeat line under it; then the stitch count.
   private func instruction(_ row: KnitRow, lines: [PatternLine]) -> some View {
     VStack(spacing: 8) {
-      Text(lines[row.line].text)
+      Text(row.line.map { lines[$0].text } ?? "The pattern has no words for this row.")
         .font(instructionSize.font.monospaced())
         .multilineTextAlignment(.center)
         .textSelection(.enabled)
@@ -206,7 +211,7 @@ struct KnitPane: View {
         .font(.caption)
         .foregroundStyle(.secondary)
       ScrollView([.horizontal, .vertical]) {
-        Canvas { ctx, _ in drawing.draw(&ctx, issues: [], current: row?.chartRow) }
+        Canvas { ctx, _ in drawing.draw(&ctx, issues: document.derived.blocking, current: row?.chartRow) }
           .frame(width: drawing.size.width, height: drawing.size.height)
       }
     }

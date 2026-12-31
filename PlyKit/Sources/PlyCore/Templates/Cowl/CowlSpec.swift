@@ -64,6 +64,22 @@ public struct CowlSpec: TemplateSpec {
     )
   }
 
+  public func misses(plan: CowlPlan, chart: Chart<some ChartCell>, gauge: Gauge) -> [SizeMiss] {
+    [
+      SizeMiss(
+        .around,
+        askedCm: circumferenceCm,
+        knitCm: plan.circumferenceCm,
+        repeatWidths: RoundSizing.fitting(
+          near: chart.repeatStitches,
+          aroundCm: circumferenceCm,
+          gauge: gauge,
+        ),
+      ),
+      SizeMiss(.height, askedCm: heightCm, knitCm: plan.heightCm),
+    ].compactMap { $0 }
+  }
+
   public func pattern(plan: CowlPlan, chart: Chart<some ChartCell>) -> [PatternLine] {
     PatternWriter.cowl(spec: self, plan: plan, chart: chart)
   }

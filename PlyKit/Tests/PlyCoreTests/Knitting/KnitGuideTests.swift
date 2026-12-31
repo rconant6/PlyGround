@@ -32,8 +32,9 @@ import Testing
     let d = Self.derived(kind)
     let guide = try #require(d.guide)
     for row in guide.rows {
-      #expect(d.lines[row.line].rows != nil)
-      #expect(d.lines[row.line].repeating == nil)  // the box row's own line, never the repeat line
+      let line = try #require(row.line)  // every template's writer covers every row
+      #expect(d.lines[line].rows != nil)
+      #expect(d.lines[line].repeating == nil)  // the box row's own line, never the repeat line
       if let k = row.repeatLine { #expect(d.lines[k].repeating != nil) }
     }
   }
@@ -86,10 +87,10 @@ import Testing
   @Test func theLinesBeingRead() throws {
     let d = Self.derived(.scarf)
     let guide = try #require(d.guide)
-    #expect(guide.lines(atRow: 1) == guide.lead + [guide.row(1)!.line])  // cast on, then row 1
-    #expect(guide.lines(atRow: 2) == [guide.row(2)!.line])
+    #expect(guide.lines(atRow: 1) == guide.lead + [guide.row(1)!.line!])  // cast on, then row 1
+    #expect(guide.lines(atRow: 2) == [guide.row(2)!.line!])
     let later = try #require(guide.rows.first { $0.repeatLine != nil })
-    #expect(guide.lines(atRow: later.number) == [later.line, later.repeatLine!])
+    #expect(guide.lines(atRow: later.number) == [later.line!, later.repeatLine!])
     #expect(guide.lines(atRow: guide.count + 1) == guide.tail)  // bind off
   }
 
@@ -141,5 +142,17 @@ import Testing
 
   @Test func junkIsUnreadable() {
     #expect(throws: DesignError.unreadable) { try KnitProgress(fileData: Data("{}".utf8)) }
+  }
+
+  @Test func aRowNoLineCoversStillCounts() {
+    // Lines for rows 1 and 3 only: row 2 has no words, but row 3 must not become row 2.
+    let lines = [PatternLine("one", rows: 1...1), PatternLine("three", rows: 3...3)]
+    let k = ColorStitch(.knit)
+    let fabric = Fabric(rows: [[k], [k, k], [k, k, k]], gauge: testGauge)
+    let guide = KnitGuide(lines: lines, fabric: fabric, construction: .flat)
+    #expect(guide.rows.map(\.number) == [1, 2, 3])
+    #expect(guide.rows.map(\.line) == [0, nil, 1])
+    #expect(guide.rows.map(\.stitches) == [1, 2, 3])
+    #expect(guide.lines(atRow: 2).isEmpty)
   }
 }

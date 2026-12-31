@@ -102,4 +102,15 @@ import Testing
       try EvenSpread(from: 10, to: 0, construction: .flat)
     }
   }
+
+  @Test func hugeCountsAreRefused() throws {
+    // 19 digits used to overflow and crash; the largest count allowed still works.
+    #expect(throws: DesignError.invalidShaping) {
+      try EvenSpread(from: 1_000_000_000_000_000_000, to: 999_999_999_999_999_999, construction: .flat)
+    }
+    #expect(throws: DesignError.invalidShaping) {
+      try EvenSpread(from: 10_000, to: 10_001, construction: .round)
+    }
+    #expect(try EvenSpread(from: 10_000, to: 9_999, construction: .flat).worked.count == 9_999)
+  }
 }

@@ -10,6 +10,7 @@ struct SchematicView: View {
   let design: Design
   let plan: Result<Plan, DesignError>
   let yarn: [YarnUse]  // derived.yarn, one per palette color
+  let misses: [SizeMiss]  // derived.misses
   let units: Units
 
   var body: some View {
@@ -34,6 +35,7 @@ struct SchematicView: View {
         }
         numbers(castOn(plan) + (drawing?.lines(pen: pen) ?? []) + yarnLines())
           .fixedSize()
+        ProblemList(title: "Not the size you asked for", problems: misses.map { $0.message(units: units) })
       }
       .padding()
     }
@@ -99,7 +101,13 @@ struct SchematicView: View {
     ForEach(Template.Kind.allCases, id: \.self) { kind in
       let design = Design(template: .standard(kind))
       let derived = design.derive()
-      SchematicView(design: design, plan: derived.plan, yarn: derived.yarn, units: .metric)
+      SchematicView(
+        design: design,
+        plan: derived.plan,
+        yarn: derived.yarn,
+        misses: derived.misses,
+        units: .metric,
+      )
         .frame(width: 340, height: 420)
     }
   }

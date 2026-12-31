@@ -19,6 +19,13 @@ extension DesignError: @retroactive LocalizedError {
     case .invalidColor: "A design has 1 to 8 colors, and every chart cell must use one of them."
     case .invalidShaping:
       "The shaping doesn't fit: make the piece taller, or change fewer stitches."
+    case .repeatTooWide(let stitches, let rib, let castOn, let fitting):
+      [
+        rib.map {
+          "The \(stitches)-stitch repeat and the k\($0.knit), p\($0.purl) brim only meet at \(castOn) stitches: too many for this size."
+        } ?? "The \(stitches)-stitch repeat is too wide for this size.",
+        SizeMiss.suggestion(fitting) ?? "Try a narrower repeat.",
+      ].joined(separator: " ")
     case .unsupportedVersion(let v):
       "This design was saved by a newer PlyGround (file version \(v))."
     case .invalidRepeat:

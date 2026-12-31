@@ -49,21 +49,12 @@ struct ChartEditor: View {
           .updating($pinch) { v, state, _ in state = v.magnification }
           .onEnded { v in window.setZoom(window.zoom * v.magnification) }
       )
-      // Only flat charts can have an odd height issue: in the round every row is RS.
-      if issues.contains(where: { $0.kind == .oddHeight }) {
-        Text("Charts for flat knitting need an even number of repeated rows.")
-          .font(.caption)
-          .foregroundColor(.red)
+      // Not the rows that don't add up: the chart marks those, and a lace row is one until its last stitch.
+      ForEach(ChartIssue.messages(issues.filter { !$0.isRowCount && $0.severity == .blocking }), id: \.self) {
+        Text($0).font(.caption).foregroundColor(.red)
       }
-      ForEach(cableAndGrowthCaptions(issues), id: \.self) { caption in
-        Text(caption)
-          .font(.caption)
-          .foregroundColor(.red)
-      }
-      if let floats = floatCaption(issues) {
-        Text(floats)
-          .font(.caption)
-          .foregroundColor(.purple)
+      ForEach(ChartIssue.messages(issues.filter { $0.severity == .warning }), id: \.self) {
+        Text($0).font(.caption).foregroundColor(.purple)
       }
       // Two tool rows, centered along the bottom: the brush, then the chart's size, its repeat box
       // and the library, each under a small heading. In one row they're wider than the pane. On a
@@ -154,16 +145,14 @@ struct ChartEditor: View {
       switch window.brush.current {
       case .stitch(let s):
         // Through place, so a cable fills all its cells and painting over part of a cable turns
-        // the whole cable back to knits. Keeps each cell's color.
+        // the whole cable back to knits. A cable takes its first cell's color.
         if let last = lastPlaced, last.row == c.row, last.cols.contains(c.col) { continue }
         // A cable that doesn't fit at the right edge throws .outOfRange: skipped.
         guard (try? draft!.place(s, col: c.col, row: c.row)) != nil else { continue }
         lastPlaced = (c.row, c.col..<(c.col + s.span))
-      case .color:
-        // Cell by cell: a color brush keeps the cell's stitch.
-        var cell = draft![c.col, c.row]
-        window.brush.current.apply(to: &cell)
-        try? draft!.set(col: c.col, row: c.row, to: cell)
+      case .color(let color):
+        // Keeps the stitch, and colors all of a cable or a wrap: it's worked in one yarn.
+        try? draft!.paint(color, col: c.col, row: c.row)
       }
     }
 
@@ -220,35 +209,12 @@ struct ChartEditor: View {
     )
   }
 
-  /// One caption per kind of cable or growth problem in the chart, in a fixed order.
-  private func cableAndGrowthCaptions(_ issues: [ChartIssue]) -> [String] {
-    var captions: [String] = []
-    if issues.contains(where: { if case .brokenCable = $0.kind { true } else { false } }) {
-      captions.append("A cable or a wrap needs all its cells: this run doesn't make whole ones.")
-    }
-    if let growth = issues.first(where: { $0.kind == .growthNotWhole }) {
-      captions.append(
-        "These rows add \(growth.delta) stitches; the repeat is \(shown.repeatStitches). A shawl's rows must add whole repeats."
-      )
-    }
-    return captions
-  }
-  /// "Long floats (over 5 sts) in rows 3, 7: catch them or change the chart." nil when there are none.
-  private func floatCaption(_ issues: [ChartIssue]) -> String? {
-    let rows = Set(
-      issues.compactMap { issue -> Int? in
-        guard case .longFloat = issue.kind else { return nil }
-        return issue.row + 1  // 1-based, as the row numbers show
-      }
-    ).sorted()
-    guard !rows.isEmpty else { return nil }
-    let which = rows.count == 1 ? "row" : "rows"
-    let list = rows.map(String.init).joined(separator: ", ")
-    return
-      "Long floats (over \(ChartIssue.longestFloat) sts) in \(which) \(list): catch them or change the chart."
-  }
-
   private typealias Cell = ChartDrawing.Cell
+}
+
+extension ChartIssue {
+  /// A row whose stitches don't add up, by itself or with the row before. Serves only ChartEditor.
+  fileprivate var isRowCount: Bool { kind == .unbalanced || kind == .mismatch }
 }
 
 /// A small heading over one group of the chart's controls ("Chart size"). Serves only ChartEditor.

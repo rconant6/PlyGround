@@ -1,21 +1,25 @@
+import PlyCore
 import SwiftUI
 
 /// The written pattern, one line per row, with buttons that copy or share it all. The
-/// lines the knitter is reading are highlighted, and the list follows them as she knits.
+/// lines the knitter is reading are highlighted, and the list follows them as she knits. A chart mistake that
+/// makes the pattern wrong is said above it.
 struct PatternView: View {
-  let lines: [String]
+  let derived: Derived
   /// Indices of the lines to highlight: empty for none.
   var current: Set<Int> = []
 
   private var text: String {
-    PatternText(lines: lines).text
+    PatternText(derived).text
   }
 
   var body: some View {
     VStack {
+      ProblemList(title: PatternText.warning, problems: ChartIssue.messages(derived.blocking))
+        .padding([.horizontal, .top], 10)
       ScrollViewReader { proxy in
         List {
-          ForEach(lines.enumerated(), id: \.offset) { i, line in
+          ForEach(derived.pattern.enumerated(), id: \.offset) { i, line in
             Text(line).monospaced()
               .id(i)
               .listRowBackground(

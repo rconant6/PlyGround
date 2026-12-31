@@ -40,7 +40,7 @@ struct SpreadCalculator: View {
         case .failure:
           // Said for this tool: the design-wide message talks about making the piece taller.
           Text(
-            "Use counts above 0. One row can lose at most half its stitches (each k2tog makes 2 into 1) "
+            "Use counts from 1 to \(EvenSpread.okCount.upperBound). One row can lose at most half its stitches (each k2tog makes 2 into 1) "
               + "and gain at most double (one m1 per stitch)."
           )
           .foregroundStyle(.red)

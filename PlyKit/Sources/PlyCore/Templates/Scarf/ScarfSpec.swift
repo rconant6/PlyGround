@@ -98,6 +98,39 @@ public struct ScarfSpec: TemplateSpec {
     )
   }
 
+  public func misses(plan: ScarfPlan, chart: Chart<some ChartCell>, gauge: Gauge) -> [SizeMiss] {
+    let w = chart.repeatStitches
+    let ideal = gauge.stitches(forCm: widthCm)
+    let chartEdges = chart.castOnCount(repeats: 0)
+    let room = ideal - Double(chartEdges + 2 * edgeStitches)  // what the repeats fill
+
+    func isClose(_ stitches: Int) -> Bool {
+      SizeMiss.isClose(askedCm: widthCm, knitCm: gauge.widthCm(ofStitches: stitches))
+    }
+    // A repeat of `width` instead: rounded to whole repeats as plan() rounds them.
+    let widths = RepeatFit.widths(near: w) { width in
+      let across = max(1, Int((room / Double(width)).rounded()))
+      return isClose(across * width + chartEdges + 2 * edgeStitches)
+    }
+    // Or this repeat, as many times as fit inside the width, with garter making up the rest.
+    let across = Int(room / Double(w))
+    let edges = edgeStitches + Int(((room - Double(across * w)) / 2).rounded())
+    let edgesFit =
+      across >= 1 && Self.okEdgeStitches.contains(edges)
+      && isClose(across * w + chartEdges + 2 * edges)
+
+    return [
+      SizeMiss(
+        .width,
+        askedCm: widthCm,
+        knitCm: plan.widthCm,
+        repeatWidths: widths,
+        edgeStitches: edgesFit ? edges : nil,
+      ),
+      SizeMiss(.length, askedCm: lengthCm, knitCm: plan.lengthCm),
+    ].compactMap { $0 }
+  }
+
   public func pattern(plan: ScarfPlan, chart: Chart<some ChartCell>) -> [PatternLine] {
     PatternWriter.scarf(spec: self, plan: plan, chart: chart)
   }

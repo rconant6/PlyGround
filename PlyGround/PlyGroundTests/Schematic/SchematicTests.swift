@@ -40,4 +40,29 @@ import Testing
     #expect(SchematicPen(units: .metric).length(25.4) == "25.4 cm")
     #expect(SchematicPen(units: .imperial).length(25.4) == "10 in")
   }
+
+  // MARK: sizes that miss
+
+  @Test func aWideRepeatSaysTheSizeAndWhatWouldFit() throws {
+    var materials = Design().materials
+    materials.gauge = YarnWeight.worsted.typicalGauge
+    let d = Template.standard(.hat).derive(
+      chart: try Chart<Stitch>(width: 31, height: 2),
+      materials: materials,
+    )
+    #expect(
+      d.misses.first?.message(units: .metric)
+        == "Comes out 68.9 cm around, not 50.4 cm (37% too big). A repeat of 23 or 44 stitches would fit."
+    )
+    #expect(d.misses.first?.message(units: .imperial).hasPrefix("Comes out 27.1 in around, not 19.8 in") == true)
+  }
+
+  @Test func aRepeatTheRibCantMeetNamesBoth() {
+    let error = DesignError.repeatTooWide(stitches: 63, rib: .k2p2, castOn: 252, fitting: [48, 88])
+    #expect(
+      error.errorDescription
+        == "The 63-stitch repeat and the k2, p2 brim only meet at 252 stitches: too many for this size. "
+        + "A repeat of 48 or 88 stitches would fit."
+    )
+  }
 }

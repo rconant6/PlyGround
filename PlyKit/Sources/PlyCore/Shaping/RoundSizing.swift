@@ -17,6 +17,15 @@ enum RoundSizing {
     return n * step
   }
 
+  /// The repeat widths nearest `width` that come out close to `aroundCm`. `rib` is the brim's repeat, which
+  /// must divide the cast-on too; 1 for none.
+  static func fitting(near width: Int, aroundCm: Double, gauge: Gauge, rib: Int = 1) -> [Int] {
+    RepeatFit.widths(near: width) { w in
+      let n = castOn(aroundCm: aroundCm, gauge: gauge, repeats: [w, rib])
+      return SizeMiss.isClose(askedCm: aroundCm, knitCm: gauge.widthCm(ofStitches: n))
+    }
+  }
+
   /// Greatest common divisor, by Euclid's algorithm.
   private static func gcd(_ a: Int, _ b: Int) -> Int {
     var x = abs(a)

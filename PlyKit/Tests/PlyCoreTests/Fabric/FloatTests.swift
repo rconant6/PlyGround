@@ -117,4 +117,48 @@ import Testing
     let c = try Chart(rows: [one, one])
     #expect(c.issues(for: construction).map(\.delta) == [7, 7])
   }
+
+  // MARK: edges
+
+  /// Two rows of these colors with a box over `cols`, so a flat chart has no odd-height issue.
+  private func framed(_ colors: [Int], box cols: Range<Int>) throws -> Chart<ColorStitch> {
+    let one = colors.map { ColorStitch(.knit, color: $0) }
+    return try Chart(
+      width: one.count, height: 2, cells: one + one, box: RepeatBox(cols: cols, rows: 0..<2),
+    )
+  }
+
+  @Test func aColorOnlyInTheEdgesCrossesEveryRepeat() throws {
+    // B | A A A A | B: B is carried across the box however often it's worked. The box counts once.
+    let c = try framed([1, 0, 0, 0, 0, 1], box: 1..<5)
+    let found = floats(c, .flat)
+    #expect(found.map(\.row) == [0, 1])
+    #expect(found.first == ChartIssue(row: 0, kind: .longFloat(color: 1, cols: [1, 2, 3, 4]), delta: 4))
+  }
+
+  @Test func aFlatRowsEndMeetsNothing() throws {
+    // A A A | B A | A A A A: from the last B over five As to the end, then three more at the start.
+    let c = try framed([0, 0, 0, 1, 0, 0, 0, 0, 0], box: 3..<5)
+    #expect(floats(c, .flat).isEmpty)
+    #expect(floats(c, .round).first?.delta == 8)
+    // B in one edge only is never picked up again on a flat row.
+    let oneEdge = try framed([1, 0, 0, 0, 0, 0, 0, 0], box: 1..<8)
+    #expect(floats(oneEdge, .flat).isEmpty)
+    #expect(floats(oneEdge, .round).count == 2)
+  }
+
+  @Test func aShawlsSecondHalfFollowsTheFirst() throws {
+    // Flat, but its chart is worked twice across the row, so the end does meet a start.
+    let c = try framed([0, 0, 0, 1, 0, 0, 0, 0, 0], box: 3..<5)
+    let found = c.issues(for: .flat, growth: .growing).filter {
+      if case .longFloat = $0.kind { true } else { false }
+    }
+    #expect(found.map(\.delta) == [8, 8])
+  }
+
+  @Test func floatsRunFromAnEdgeIntoTheBox() throws {
+    // B A A A | A A A B: six As from the edge's B to the box's first; the copies are only 3 apart.
+    let c = try framed([1, 0, 0, 0, 0, 0, 0, 1], box: 4..<8)
+    #expect(floats(c, .flat).map(\.delta) == [6, 6])
+  }
 }

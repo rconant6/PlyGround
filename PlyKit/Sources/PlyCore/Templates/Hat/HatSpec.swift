@@ -54,8 +54,24 @@ public struct HatSpec: TemplateSpec {
     let crown = try HatSpec.makeCrown(from: castOn, sections: crownSections)
     let crownCm = g.heightCm(ofRows: crown.rounds)
 
-    let bodyCm = heightCm - g.heightCm(ofRows: brimRounds) - crownCm
-    guard bodyCm > 0 else { throw .invalidShaping }
+    let underCrownCm = heightCm - g.heightCm(ofRows: brimRounds)
+    let bodyCm = underCrownCm - crownCm
+    guard bodyCm > 0 else {
+      // Is it the height, or the repeat? The stitches the size alone asks for would leave room for a body
+      // only if it's the repeat that made the crown so tall.
+      let ideal = Int(g.stitches(forCm: targetCm).rounded())
+      if castOn > ideal, let own = try? HatSpec.makeCrown(from: ideal, sections: crownSections),
+        underCrownCm - g.heightCm(ofRows: own.rounds) > 0
+      {
+        throw .repeatTooWide(
+          stitches: w,
+          rib: brimCm > 0 ? rib : nil,
+          castOn: castOn,
+          fitting: fittingRepeats(near: w, gauge: g),
+        )
+      }
+      throw .invalidShaping
+    }
     // the box's rounds repeat to fill the body; set-up and finishing rounds are worked once each
     let ideal = g.rows(forCm: bodyCm) - Double(body.setupRows + body.finishingRows)
     let repeatsUp = max(1, Int((ideal / Double(body.box.rows.count)).rounded()))
@@ -76,6 +92,28 @@ public struct HatSpec: TemplateSpec {
       heightCm: heightCm,
       crownCm: crownCm,
     )
+  }
+
+  /// The repeat widths nearest `width` that this head and brim suit.
+  private func fittingRepeats(near width: Int, gauge: Gauge) -> [Int] {
+    RoundSizing.fitting(
+      near: width,
+      aroundCm: targetCm,
+      gauge: gauge,
+      rib: brimCm > 0 ? rib.repeatWidth : 1,
+    )
+  }
+
+  public func misses(plan: HatPlan, chart: Chart<some ChartCell>, gauge: Gauge) -> [SizeMiss] {
+    [
+      SizeMiss(
+        .around,
+        askedCm: targetCm,
+        knitCm: plan.circumferenceCm,
+        repeatWidths: fittingRepeats(near: chart.repeatStitches, gauge: gauge),
+      ),
+      SizeMiss(.height, askedCm: heightCm, knitCm: plan.heightCm),
+    ].compactMap { $0 }
   }
 
   public func pattern(plan: HatPlan, chart: Chart<some ChartCell>) -> [PatternLine] {

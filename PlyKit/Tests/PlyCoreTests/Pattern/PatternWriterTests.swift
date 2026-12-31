@@ -129,4 +129,16 @@ import Testing
       ]
     )
   }
+
+  @Test func theRepeatLineCountsAndNumbersInWords() throws {
+    func repeatLine(rows: Int, passes: Int, _ construction: Construction) throws -> String? {
+      PatternWriter.chartLines(
+        try StitchChart(width: 2, height: rows), firstLabel: 7, passes: passes, construction: construction,
+      ) { _, _ in "" }.first { $0.repeating != nil }?.text
+    }
+    #expect(try repeatLine(rows: 2, passes: 2, .flat) == "Repeat rows 7–8 once more.")
+    #expect(try repeatLine(rows: 1, passes: 46, .round) == "Repeat rnd 7 45 more times.")
+    #expect(try repeatLine(rows: 1, passes: 2, .round) == "Repeat rnd 7 once more.")
+    #expect(try repeatLine(rows: 2, passes: 1, .flat) == nil)
+  }
 }

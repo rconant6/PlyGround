@@ -12,8 +12,9 @@ public struct KnitRow: Hashable, Sendable {
   /// Flat, rows alternate from an RS first row; in the round every row is worked from the RS.
   public let side: Side
   /// The index, in Derived.lines, of the line that says how to work this row. For a row a repeat line
-  /// covers, it's the line of the box row it repeats.
-  public let line: Int
+  /// covers, it's the line of the box row it repeats. Nil when no line covers it: the row still counts, so
+  /// the ones after it keep their numbers.
+  public let line: Int?
   /// The repeat line's index, when this row is a later pass of the box.
   public let repeatLine: Int?
   /// Which time through the repeat box (from 1), for a row of a box that's worked more than once.
@@ -28,7 +29,7 @@ public struct KnitRow: Hashable, Sendable {
   public init(
     number: Int,
     side: Side,
-    line: Int,
+    line: Int?,
     repeatLine: Int? = nil,
     pass: Int? = nil,
     passes: Int? = nil,
