@@ -30,6 +30,7 @@ extension DesignError: @retroactive LocalizedError {
       "This design was saved by a newer PlyGround (file version \(v))."
     case .invalidRepeat:
       "The repeat box doesn't work here: it must lie inside the chart, span every column in the round, and, in a shawl, add whole repeats each time its rows are worked."
+    case .unworkable: "These stitches can't be worked in this order."
     }
   }
 }

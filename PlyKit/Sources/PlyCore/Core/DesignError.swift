@@ -24,4 +24,6 @@ public enum DesignError: Error, Hashable, Sendable {
   /// A box outside the chart, empty or all no-stitch, a round chart with edge columns, or a growing
   /// chart whose rows don't add whole repeats.
   case invalidRepeat
+  /// A move hands can't make: too few loops, a marker in the way, or a tool not held.
+  case unworkable
 }

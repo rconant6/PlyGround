@@ -236,3 +236,13 @@ extension Stitch: ChartCell {
     0
   }
 }
+
+extension Stitch {
+  public var shown: [Stitch] {
+    switch self {
+    case .noStitch: []
+    case .kfb: [.purl, .knit]
+    default: Array(repeating: stitch, count: span)
+    }
+  }
+}

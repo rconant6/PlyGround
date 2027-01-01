@@ -6,6 +6,22 @@
 // PlyYarn renders yarn, on the CPU and with Metal. It imports PlyCore; nothing imports it but the app.
 import PackageDescription
 
+// M10.6's test steps in the package. Uncomment each one, in this order, when you start it: its suites turn on.
+// Each needs the ones above it. T5 also turns off everything that tests the old functions.
+// Retired, with the #if lines, when the stage closes.
+let m106Steps: [String] = [
+  "M10_6_H1",  // hands: tools, loops, markers, moves
+  // "M10_6_H2",  // cables, bobbles and wraps as moves
+  // "M10_6_P1",  // Work and Row
+  // "M10_6_P2",  // Piece, sections, a chart as sections
+  // "M10_6_P3",  // the words, the fabric, the guide
+  // "M10_6_T1",  // the hat
+  // "M10_6_T2",  // the cowl
+  // "M10_6_T3",  // the scarf
+  // "M10_6_T4",  // the shawl
+  // "M10_6_T5",  // the switch, and what dies
+]
+
 let package = Package(
   name: "PlyKit",
   platforms: [.macOS("27.0"), .iOS("27.0")],
@@ -23,6 +39,7 @@ let package = Package(
     .testTarget(
       name: "PlyCoreTests",
       dependencies: ["PlyCore"],
+      swiftSettings: m106Steps.map { .define($0) },
     ),
 
     // PlyRender's shaders: the .metal files are copied as text and compiled at runtime with
