@@ -43,19 +43,4 @@ public struct Bobble: Hashable, Sendable {
   public var extraStitches: Int {
     stitches * (1 + rows) - 1
   }
-
-  /// How it's worked on a row of that side, in one sentence. Knits and purls swap on a WS row, so the ball is
-  /// smooth on the RS either way. The wording is to confirm.
-  public func howTo(on side: Side) -> String {
-    let (front, back) = side == .rs ? ("k", "p") : ("p", "k")
-
-    let increase = Array(repeating: "\(front)1", count: (stitches + 1) / 2).joined(separator: ", yo, ")
-    let short = String(
-      repeating: "turn, \(back)\(stitches), turn, \(front)\(stitches), ",
-      count: rows / 2,
-    )
-
-    return
-      "(\(increase)) into one stitch, \(short)then pass the other \(stitches - 1) over the last one worked."
-  }
 }

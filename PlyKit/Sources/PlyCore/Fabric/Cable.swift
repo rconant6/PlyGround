@@ -115,27 +115,6 @@ public struct Cable: Hashable, Sendable {
   public var name: String {
     "\(size) \(cross == .front ? "left" : "right")\(purled ? " purl" : "") \(twisted ? "twist" : "cross")"
   }
-  /// How it's worked on a row of that side, in one sentence. The group reached first goes on the cable needle:
-  /// the bottom right of the picture on an RS row, the bottom left on a WS row, where knits and purls also
-  /// swap. The wording is to confirm.
-  public func howTo(on side: Side) -> String {
-    func words(_ count: Int, purled: Bool) -> String {
-      let purl = purled == (side == .ws) ? "k" : "p"
-      let tbl = !purled && twisted ? " tbl" : ""
-
-      return "\(purl)\(count)\(tbl)"
-    }
-
-    let top = words(over, purled: false)
-    let bottom = words(under, purled: purled && middle == 0)
-    let (waits, first, last) =
-      (cross == .front) == (side == .rs) ? (over, bottom, top) : (under, top, bottom)
-    let hold = cross == .front ? "hold in front" : "hold in back"
-
-    return middle == 0
-      ? "Slip \(waits) to a cable needle, \(hold), \(first), then \(last) from the cable needle."
-      : "Slip \(waits + middle) to a cable needle, \(hold), \(first), slip the last \(middle) from the cable needle back to the left needle, \(words(middle, purled: purled)), then \(last) from the cable needle."
-  }
   /// Knit throughout with equal sides, no middle and no twist: these are named by their total, C4F for 2 over 2.
   private var isPlain: Bool { over == under && middle == 0 && !purled && !twisted }
   private var size: String {

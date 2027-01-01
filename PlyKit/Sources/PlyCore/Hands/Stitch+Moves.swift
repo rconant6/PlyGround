@@ -22,4 +22,27 @@ extension Stitch {
       false
     }
   }
+
+  /// How `count` of it are worked on a row of that side.
+  public func moves(on side: Side, count: Int = 1, color: Int = 0) -> [Move] {
+    let once: [Move]
+    switch self {
+    case .noStitch: return []
+    case .cable(let c): once = c.moves(on: side, color: color)
+    case .bobble(let b): once = b.moves(color: color)
+    case .wrap(let w): once = w.moves(color: color)
+    case .slip:
+      // The strand it leaves hides on the WS: behind on an RS row, in front on a WS one (to confirm).
+      once = [.yarn(side == .rs ? .back : .front), .slip(1, from: .left, to: .right)]
+    default: return [.work(self, count: count, color: color)]
+    }
+    return Array(repeating: once, count: count).flatMap { $0 }
+  }
+  /// How to work it, on the side it's worked from. Nil for a stitch its name already explains.
+  public func howTo(on side: Side) -> String? {
+    switch self {
+    case .cable, .bobble, .wrap: moves(on: side).sentence(on: side)
+    default: nil
+    }
+  }
 }

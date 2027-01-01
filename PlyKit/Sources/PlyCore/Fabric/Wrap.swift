@@ -40,13 +40,4 @@ public struct Wrap: Hashable, Sendable {
   /// Yarn around the stitches, in stitch widths: each turn crosses the front and the back. An estimate: it
   /// leaves out the fabric's thickness, and how far a snug wrap pulls the stitches in (to confirm).
   public var yarnWidths: Int { turns * 2 * stitches }
-
-  /// How it's worked on a row of that side, in one sentence. The stitches show as knits on the RS,
-  /// so they're purled on a WS row. The wording is to confirm.
-  public func howTo(on side: Side) -> String {
-    let st = side == .rs ? "k" : "p"
-    let t = turns == 1 ? "time" : "times"
-    return
-      "Slip \(stitches) to a cable needle, wrap the yarn around them \(turns) \(t), then \(st)\(stitches) from the cable needle."
-  }
 }

@@ -167,16 +167,6 @@ public enum Stitch: Hashable, Sendable {
     case .wrap(let w): w.name
     }
   }
-
-  /// How to work it, on the side it's worked from. Nil for a stitch its name already explains.
-  public func howTo(on side: Side) -> String? {
-    switch self {
-    case .bobble(let b): b.howTo(on: side)
-    case .cable(let c): c.howTo(on: side)
-    case .wrap(let w): w.howTo(on: side)
-    default: nil
-    }
-  }
 }
 
 /// In a file a stitch is one bare string, its code.
