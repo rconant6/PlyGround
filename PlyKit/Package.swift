@@ -12,7 +12,7 @@ import PackageDescription
 let m106Steps: [String] = [
   "M10_6_H1",  // hands: tools, loops, markers, moves
   "M10_6_H2",  // cables, bobbles and wraps as moves
-  // "M10_6_P1",  // Work and Row
+  "M10_6_P1",  // Work and Row
   // "M10_6_P2",  // Piece, sections, a chart as sections
   // "M10_6_P3",  // the words, the fabric, the guide
   // "M10_6_T1",  // the hat
